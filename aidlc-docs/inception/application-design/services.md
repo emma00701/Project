@@ -8,7 +8,7 @@ Every AI recommendation (daily, occasion, trip, refinement) follows the same fiv
 
 1. **Gather context in code**: ContextBuilder geocodes, fetches weather, looks up places and dress-code guidance, and loads the profile and a ranked closet subset.
 2. **Decide with the agent**: `AgentEngine.run(config, context, user_data)`. The agent may call read-only tools (at most 8 calls) and returns a structured output.
-3. **Validate in code**: `validate_outfit` (owned IDs only), `check_composition` (D8), `check_weather_fit` (NFR-Q.2). If validation fails, the agent is called once more with the reasons; a second failure raises `LLM_OUTPUT_INVALID` and **nothing is saved**.
+3. **Validate in code**: `validate_outfit` (owned IDs only), `check_composition` (D8), `check_weather_fit` (NFR-Q.2). If validation fails, the agent gets one more LLM turn in the same conversation, with the reasons and tools disabled (updated 2026-12-11, U1 FD Q4); partial outputs are validated the same way; a second failure raises `LLM_OUTPUT_INVALID` and **nothing is saved**.
 4. **Gaps in code**: `detect_gaps`. If there are gaps, `GapService` asks the LLM for the buying details.
 5. **Save and return**: a repository saves the result; trips also run `PackingService`.
 
@@ -63,9 +63,11 @@ The LLM adapter raises `LLMUnavailableError` / `LLMNotConfiguredError` → servi
 | Failure | Behavior | Code |
 | --- | --- | --- |
 | No API key | App starts; AI services fail fast | `LLM_NOT_CONFIGURED` (502) |
-| OpenAI 429/5xx after retries | Request fails; nothing saved; tagging job re-queued | `LLM_UNAVAILABLE` (502) |
+| OpenAI 429/5xx after retries | Request fails; nothing saved; tagging job waits and retries with capped backoff | `LLM_UNAVAILABLE` (502) |
+| Key rejected or credits used up (added 2026-12-11, U1 FD) | Request fails; banner with "Resume AI"; tagging jobs pause; trip job fails at once | `LLM_AUTH_FAILED` / `LLM_QUOTA_EXHAUSTED` (502) |
 | Invalid LLM output twice | Fail closed; the previous plan is kept | `LLM_OUTPUT_INVALID` (502) |
-| Forecast fails | Fall back to typical weather, labeled | — |
+| Forecast fails | Fall back to typical weather, labeled with the reason | — |
+| Service fails, expired cache entry < 1 year past expiry (not forecasts) | Use it, labeled as cached and possibly outdated (added 2026-12-11, U1 FD) | — |
 | Forecast and historical both fail | Daily: error; trip: that day marked "weather unavailable" | `WEATHER_UNAVAILABLE` |
 | Nominatim fails or not found | Generic activity guidance, labeled | — |
 | Tool-call cap reached | Partial output with a note | — (`partial = true`) |

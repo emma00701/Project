@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Privacy notice</h1>
+<p>ClosetCast runs on your computer. To use AI features, it sends some of your data to OpenAI:</p>
+<ul data-testid="privacy-items">
+  {% for item in notice.items_sent %}<li>{{ item }}</li>{% endfor %}
+</ul>
+<p>OpenAI's handling of API data is described in its
+  <a href="https://openai.com/policies/" rel="noopener noreferrer" data-testid="privacy-openai-policy-link">policies</a>.
+  Features that don't use AI (browsing your closet, editing items and your profile, viewing saved plans) send nothing.</p>
+<p><small>Notice version {{ notice.version }}</small></p>
+{% if acknowledgement %}
+<p data-testid="privacy-accepted-text">You accepted this notice on {{ acknowledgement.acknowledged_at.day }} {{ acknowledgement.acknowledged_at.strftime("%B %Y") }}.</p>
+{% else %}
+<form method="post" action="/privacy-notice">
+  <input type="hidden" name="version" value="{{ notice.version }}">
+  <input type="hidden" name="next" value="{{ next_path }}">
+  <button type="submit" data-testid="privacy-accept-button">I understand</button>
+</form>
+{% endif %}
+{% endblock %}

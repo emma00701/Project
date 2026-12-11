@@ -1,0 +1,46 @@
+/* Small additions to Pico CSS. No inline styles are used (CSP style-src 'self'). */
+
+.skip-link {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.skip-link:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0.5rem;
+}
+
+.ai-banner {
+  border-left: 0.3rem solid #b45309;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  background: #fffbeb;
+  color: #1f2937;
+}
+
+.ai-banner form {
+  margin: 0;
+}
+
+.inline-alert {
+  border-left: 0.3rem solid #b91c1c;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  background: #fef2f2;
+  color: #1f2937;
+}
+
+.job-status ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.weather-label {
+  color: #374151;
+}

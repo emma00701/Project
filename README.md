@@ -52,6 +52,82 @@ AI-DLC Inception split the work into four units of work, built in order during C
 - **Between meetings:** an iMessage group chat for quick questions; GitHub Issues for tasks. Everyone reads newly generated AI-DLC documents before the next session.
 - **Construction:** each member owns AI-DLC units of work: **U1** Foundation & Agent Core (whole team), **U2** Closet, Profile & Gaps (May Wu), **U3** Daily, Occasion & Refine (Katherine Yang), and **U4** Trip, Packing & Trip Refinement (Emma Dai). The unit owner drives that unit's AI-DLC session, works on a feature branch, and gets PRs reviewed by a teammate before merging to `main`. Everyone shares testing, the demo video and the presentation.
 
+## Running ClosetCast
+
+ClosetCast is a local web app for one user. The server always binds to `127.0.0.1`; it is never exposed on your network.
+
+### Setup
+
+1. Install [uv](https://docs.astral.sh/uv/) (Python 3.12 is installed by uv from `.python-version`).
+2. Install the locked dependencies: `uv sync --locked`
+3. Copy the settings file: `cp .env.example .env`. `.env` is gitignored; never commit it or paste its contents anywhere.
+4. Optional: put **your own** OpenAI API key in `OPENAI_API_KEY` (set a monthly budget in the OpenAI dashboard). Without a key the app still runs, and AI features show "AI features are not configured".
+5. **Laptops:** check that full-disk encryption is on (FileVault on macOS, BitLocker or Device Encryption on Windows, LUKS on Linux). `data/` holds your closet photos and plans.
+
+### Run
+
+```bash
+uv run closetcast
+```
+
+Open <http://127.0.0.1:8000> (or the port set in `PORT`). Invalid settings stop the app with a message that names the setting, never its value. `/health` reports `ok` or `degraded`.
+
+### GitHub Codespaces
+
+1. In the codespace terminal, set the trusted origin from the codespace's own variables:
+   ```bash
+   echo "TRUSTED_ORIGIN=https://${CODESPACE_NAME}-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}" >> .env
+   ```
+   It must be the exact HTTPS URL of the forwarded port: no path, no trailing slash, no wildcard. Requests with any other `Host` or `Origin` are rejected.
+2. Run `uv run closetcast` and open the forwarded port from the **Ports** tab.
+3. **Keep port 8000's visibility Private** (the default). Never set it to Public or to your organization: Private means only you, signed in to GitHub, can reach it. Check with `gh codespace ports`.
+4. Data at rest: in a codespace, `data/` (photos, plans, logs) is stored in GitHub's environment, not on your laptop. Use only photos and plans you are comfortable storing there, and delete the codespace when you no longer need it.
+
+### Backup and restore of `data/`
+
+Everything ClosetCast stores is in `DATA_DIR` (default `data/`): the SQLite database `closetcast.db`, uploaded images and `logs/`.
+
+- **Back up:** stop the app (Ctrl+C), then copy the whole folder, e.g. `cp -a data "closetcast-backup-$(date +%Y%m%d)"`. Stopping first makes sure the database and its WAL file are consistent.
+- **Restore:** stop the app, replace `data/` with the backup copy, start the app again.
+- Keep backups somewhere encrypted; they contain your photos.
+
+### Quality gate (also run by CI on every pull request and push to `main`)
+
+```bash
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run mypy --strict src tests
+HYPOTHESIS_PROFILE=ci uv run pytest --cov            # fails under 60% overall
+uv run coverage report --include="src/closetcast/domain/*" --fail-under=80
+uv run coverage report --include="src/closetcast/tools/*" --fail-under=80
+```
+
+Tests use a fake LLM and fake HTTP: they need no key and make no network calls.
+
+### Live smoke test (Checkpoint 1)
+
+Makes a few small real calls to OpenAI and Open-Meteo with the key in your `.env` (cost: a few cents). Never run in CI.
+
+```bash
+RUN_LIVE_TESTS=1 uv run pytest -m live tests/live
+```
+
+It prints the latency of each check and writes `data/live-smoke-results.json` (check names, outcomes, latency and model names only; no key, prompt or response content).
+
+### Supply chain
+
+- Dependency audit (before each milestone, and in CI):
+  ```bash
+  uv export --locked --no-emit-project --format requirements-txt > /tmp/requirements.txt
+  uv run pip-audit --strict --disable-pip --requirement /tmp/requirements.txt
+  ```
+- CycloneDX SBOM (at each milestone):
+  ```bash
+  uv export --locked --no-emit-project --format requirements-txt > /tmp/requirements.txt
+  uv run cyclonedx-py requirements /tmp/requirements.txt --of JSON -o closetcast-sbom.cdx.json
+  ```
+- Front-end libraries (HTMX, Pico CSS) are vendored with recorded checksums: [`src/closetcast/web/static/vendor/VENDORED.md`](src/closetcast/web/static/vendor/VENDORED.md).
+
 ## Repository structure
 
 ```text
@@ -59,17 +135,27 @@ README.md                  # This file
 CLAUDE.md                  # AI-DLC v1.0.1 core workflow (copy of core-workflow.md)
 .aidlc-rule-details/       # AI-DLC v1.0.1 stage rules (unmodified release files)
 .env.example               # Placeholder settings; real keys go in a gitignored .env
+pyproject.toml, uv.lock    # Project metadata and locked dependencies
+.github/workflows/ci.yml   # Quality gate and dependency audit
+src/closetcast/            # Application code
+  domain/                  # Pure models and rules (no I/O)
+  db/                      # SQLite tables and repositories
+  tools/                   # Open-Meteo geocoding and weather, shared HTTP client
+  agent/                   # LLM client, agent engine, tool registry, use cases, prompts
+  jobs/                    # Background job runner
+  services/                # AI status, privacy notice, health, deadline, context builder
+  security/                # Middleware and upload handling
+  api/                     # JSON routes and error responses
+  web/                     # Page routes, templates, static files
+tests/                     # unit/, integration/, live/, plus fakes, strategies and support
 docs/
   vision.md                # Input to AI-DLC
   technical-environment.md # Input to AI-DLC
 aidlc-docs/                # Generated by AI-DLC
   audit.md                 # Every question, answer and approval, with timestamps
   aidlc-state.md           # Stage progress (completed / skipped / in progress)
-  inception/
-    requirements/          # requirements.md and the answered question files
-    user-stories/          # stories.md, personas.md
-    plans/                 # execution-plan.md and per-stage plans
-    application-design/    # components, services, dependencies, units of work
+  inception/               # Requirements, user stories, plans, application design
+  construction/            # Per-unit design, code summaries and plans
 ```
 
-Application code (`src/`, `tests/`) is added at the repo root during Construction, never inside `aidlc-docs/`.
+Application code lives at the repo root (`src/`, `tests/`), never inside `aidlc-docs/`. There are no database migration scripts: tables are created at startup.

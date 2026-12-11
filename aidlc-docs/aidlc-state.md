@@ -4,15 +4,15 @@
 - **Project Name**: ClosetCast
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
-- **Current Phase**: INCEPTION
-- **Current Stage**: INCEPTION complete (Units Generation approved 2026-11-23T01:53:14Z); paused before CONSTRUCTION at user's request
+- **Current Phase**: CONSTRUCTION
+- **Current Stage**: U1 Foundation & Agent Core - Code Generation Part 2 (Generation) **PAUSED for handoff** at 2026-12-11T23:29:55Z. Plan approved 2026-12-11T22:23:58Z. Steps 1-21 of 23 complete. Step 22 (Codespaces verification): automated checks passed, team browser confirmation NOT done. Step 23 (live smoke test): NOT run, no OPENAI_API_KEY in .env. Checkpoint 1 NOT met. U1 Code Generation NOT approved; U2 must not start. Handoff: reports/u1-handoff.md
 
 ## Workspace State
-- **Existing Code**: No
-- **Programming Languages**: None yet (Python 3.12+ planned per docs/technical-environment.md)
+- **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
+- **Programming Languages**: Python 3.12 (`.python-version`); Jinja2 templates; vendored HTMX and Pico CSS
 - **LLM Provider**: OpenAI (changed from Gemini on 2026-11-19; see requirements.md D19)
-- **Build System**: None yet (uv planned)
-- **Project Structure**: Empty (documentation only: README.md, docs/vision.md, docs/technical-environment.md)
+- **Build System**: uv (`pyproject.toml`, `uv.lock`); CI in `.github/workflows/ci.yml`
+- **Project Structure**: `src/closetcast/` (application), `tests/` (unit, property, integration, live), docs in `docs/` and `aidlc-docs/`
 - **Reverse Engineering Needed**: No
 - **Workspace Root**: /workspaces/INFO5940-Project
 
@@ -47,10 +47,10 @@
 Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for all units (local app, no cloud)
 
 #### U1 Foundation & Agent Core (owner: whole team)
-- [ ] Functional Design
-- [ ] NFR Requirements
-- [ ] NFR Design
-- [ ] Code Generation
+- [x] Functional Design (approved 2026-12-11T21:30:06Z)
+- [x] NFR Requirements (approved 2026-12-11T22:11:23Z)
+- [x] NFR Design (approved 2026-12-11T22:17:58Z)
+- [ ] Code Generation (IN PROGRESS, PAUSED 2026-12-11T23:29:55Z: Part 1 plan approved 2026-12-11T22:23:58Z; Part 2 Steps 1-21 of 23 done; Steps 22-23 open; NOT approved)
 
 #### U2 Closet, Profile & Gaps (owner: May Wu)
 - [ ] Functional Design

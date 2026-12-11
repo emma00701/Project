@@ -1,0 +1,24 @@
+{# Shared macros (frontend-components 2.4, 2.5, 2.9, 2.10). #}
+
+{% macro ai_button(label, action_url, ai_enabled, testid, next_path="/") -%}
+<form method="post" action="{{ action_url }}">
+  <input type="hidden" name="next" value="{{ next_path }}">
+  {% if ai_enabled %}
+  <button type="submit" data-testid="{{ testid }}">{{ label }}</button>
+  {% else %}
+  <button type="submit" data-testid="{{ testid }}" disabled aria-describedby="ai-banner-text">{{ label }}</button>
+  {% endif %}
+</form>
+{%- endmacro %}
+
+{% macro inline_alert(alert) -%}
+{% include "partials/alert.html" %}
+{%- endmacro %}
+
+{% macro temperature(value_c, unit="celsius", label=None) -%}
+<span class="temperature">{{ value_c | temperature(unit) }}</span>{% if label %} <small class="weather-label">{{ label }}</small>{% endif %}
+{%- endmacro %}
+
+{% macro job_progress(statuses, poll_url=None, poll_seconds=2, retry_url=None) -%}
+{% include "partials/job_status.html" %}
+{%- endmacro %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Something went wrong</h1>
+<p>Try again. If it keeps happening, report this reference: <code data-testid="error-request-id">{{ request_id }}</code></p>
+<p><a href="/" data-testid="error-home-link">Go to Home</a></p>
+{% endblock %}

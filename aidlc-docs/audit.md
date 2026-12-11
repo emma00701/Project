@@ -386,3 +386,517 @@ X) Other (please describe after [Answer]: tag below)
 **Context**: INCEPTION (complete) - input document and README update; workflow remains paused before CONSTRUCTION
 
 ---
+
+## Session Resumption - Start CONSTRUCTION (U1 Functional Design)
+**Timestamp**: 2026-12-11T20:51:15Z
+**User Input**: "We are continuing the existing AI-DLC v1.0.1 workflow for ClosetCast from the mid-semester milestone.
+Please read aidlc-docs/aidlc-state.md, the execution plan, and the unit-of-work documents. We are ready to begin Construction with U1: Foundation & Agent Core.
+Find the first unchecked AI-DLC stage for U1 and resume from there. Follow the existing AI-DLC workflow exactly and do not skip any required design, approval, code-generation, or documentation steps.
+Before making implementation decisions, ask us any questions you need. Every time a design decision changes, check whether requirements, user stories, or other design documents also need to be updated."
+**AI Response**: "Read aidlc-state.md (INCEPTION complete; first unchecked stage = CONSTRUCTION U1 Foundation & Agent Core - Functional Design). Loaded common rules (process-overview, session-continuity, content-validation, question-format-guide, overconfidence-prevention), construction/functional-design.md, enabled extension rules (Security Baseline; Property-Based Testing, full), and prior artifacts: requirements.md, stories.md (US-9.1-9.5), application-design.md, components.md, component-methods.md, services.md, component-dependency.md, unit-of-work.md, unit-of-work-dependency.md, unit-of-work-story-map.md, execution-plan.md, docs/technical-environment.md. Welcome-back A/B prompt not presented because the user explicitly asked to resume at the first unchecked stage. Starting Functional Design Steps 1-4: created aidlc-docs/construction/plans/u1-foundation-agent-core-functional-design-plan.md with plan checkboxes and clarification questions. Recorded user's standing instruction: on every design-decision change, check requirements, stories and other design documents for needed updates."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Functional Design, Steps 1-4 (plan + questions)
+
+---
+
+## U1 Functional Design - Team Answers to Plan Questions (Q1-Q26)
+**Timestamp**: 2026-12-11T21:15:50Z
+**User Input**: "We have completed all 26 questions in the U1 Functional Design plan.
+
+Before proceeding:
+
+1. Read every answer and its reasoning carefully. Check for contradictions, ambiguities, and conflicts with the existing requirements, user stories, and application design.
+2. Pay particular attention to our modified answers for Q10, Q15, and Q17. Assess their impact on downstream units and ask us for clarification if necessary.
+3. Record all 26 questions and our complete answers, including their reasoning, in audit.md. Do not simply summarize the interaction as "the user completed the questions."
+4. Verify that the recorded answers match the actual answers in the Functional Design plan.
+5. Update aidlc-state.md appropriately.
+6. Continue with the required Functional Design artifacts, but stop at the next approval gate for our review.
+
+Do not skip any required AI-DLC stages or begin code generation without our explicit approval."
+
+**Answers as recorded in** `aidlc-docs/construction/plans/u1-foundation-agent-core-functional-design-plan.md` (raw `[Answer]:` text copied verbatim; for letter answers the full text of the chosen option is included):
+
+- **Q1**: `validate_outfit` and the weather rules need some clothing fields now, but U2 owns the full tagging schema. How much of the `ClosetItem` model should U1 fix as a shared contract?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** U1 fixes the fields that cross-unit rules need: `id`, `category` (fixed list: `top`, `bottom`, `dress`, `outerwear`, `shoes`, `accessory`), `warmth` (1–5), `rain_suitable` (bool), `formality` (1–5), `deleted` flag. U2 adds the rest (subcategory, colors, pattern, seasons, photo) in its own Functional Design using the additive-only rule.
+- **Q2**: Should a "one-piece" category exist besides `dress` (for example jumpsuits and overalls), so that D8's "top and bottom, or a dress" rule covers them?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** No separate category. Jumpsuits and overalls are tagged `dress` (described in U2 as "one-piece"); D8 wording stays as is.
+- **Q3**: What should `validate_outfit` (U1, security-critical) check? Composition (D8) is owned by U3's `check_composition`.
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Ownership only: every ID exists in the closet, is not deleted, and appears once. Composition and weather are separate checks that services run after it.
+- **Q4**: US-9.2 says that when validation fails "the AI is asked to retry once". What does one retry mean?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** One extra LLM turn in the same conversation: the engine sends back the validation errors (for example "item 42 is not in the closet") and asks for a corrected final answer with tools disabled. If that also fails, the request fails with `LLM_OUTPUT_INVALID` and nothing is saved.
+- **Q5**: How should the 8-tool-call cap be counted when the model asks for several tools in one turn (parallel tool calls)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Each tool call counts as one. If a turn asks for more calls than remain, the engine runs only the calls that fit (in the order given), returns "cap reached" results for the rest, and moves to the partial-answer step. The 9th call is never executed.
+- **Q6**: When the cap is reached, how does the engine produce "the best partial plan with a note" (US-9.5)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** It makes one final LLM turn with tools disabled, asking for the structured output from what it has so far. The result is marked `partial = true`, and a note says what is incomplete (written by the model, with a fixed fallback text). The partial output still goes through validation (fail closed).
+- **Q7**: What happens when a tool fails during the agent loop (for example `get_weather` raises `WEATHER_UNAVAILABLE`, or the model sends invalid arguments)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** The registry returns a structured error result to the model (code and short message, no internals). It counts toward the cap, and the model decides what to do next. Only LLM failures (`LLM_UNAVAILABLE`, `LLM_NOT_CONFIGURED`) end the request.
+- **Q8**: NFR-Q.2 says "no coat when the high is > 27 °C (80 °F)". Which items count as a "coat" for this rule?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Any `outerwear` with `warmth ≥ 3`. Light outerwear (warmth 1–2, for example a light rain shell or a thin cardigan) is still allowed in hot weather.
+- **Q9**: NFR-Q.2 says "a rain layer when rain probability ≥ 60%". What satisfies this rule?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** At least one `outerwear` item with `rain_suitable = true`. If the closet has none, the rule is reported as a gap ("to buy", D13) instead of failing the outfit.
+- **Q10**: D8 says outerwear is included "only when weather or dress code needs it". When does the weather require outerwear?
+  - **Raw answer (verbatim)**: "D — Follow A, but when the daily high exceeds the adjusted coat threshold and the daily low requires outerwear, recommend lightweight removable layers rather than heavy coats. If suitable layers are unavailable, report the limitation."
+  - **Option D is**: Other (please describe after [Answer]: tag below)
+  - **Referenced option A ("Follow A")**: **(Recommended)** When the day's **low** is below 12 °C (54 °F), or the rain rule applies. The threshold is adjusted by the profile's temperature sensitivity: "runs cold" +3 °C, "runs warm" −3 °C. The coat rule (Q8) is also adjusted the same way.
+- **Q11**: How is "typical weather" (D5: average of the same calendar dates over the past 5 years) computed? The archive API has temperatures and precipitation amounts, but no precipitation **probability**.
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Use a ±3-day window around the same date in each of the past 5 years (35 days of data). High and low are the means of the daily max and min. Rain probability is the percentage of those days with ≥ 1 mm of precipitation.
+- **Q12**: Which date counts as "today" for the 16-day forecast horizon, the daily outfit ("today or tomorrow") and the worn log, especially when the user overrides the city (US-3.5)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** The local date of the computer running ClosetCast, from an injectable clock. A city override changes the place, not the date. The forecast horizon is today through today + 15 days.
+- **Q13**: How are temperatures shown in the user's unit (NFR-U.4)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Stored as °C with one decimal place. Shown as whole degrees in the preferred unit (rounded half up), with the unit symbol. Thresholds in the rules always use the stored °C value, never the rounded display value.
+- **Q14**: When a city name matches several places (for example "Portland" or "Paris"), what does geocoding do?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Pick the top result from Open-Meteo (it ranks by population), and always show the resolved name and country (for example "Portland, Oregon, United States") so the user can correct it by typing "Portland, Maine".
+- **Q15**: When the upstream service fails and only an **expired** cache entry exists, what should happen?
+  - **Raw answer (verbatim)**: "C, Follow A, but label results that rely on expired cache entries as cached or potentially outdated. Never use expired forecasts as current weather information. Clearly label historical weather when used as a fallback."
+  - **Option C is**: Other (please describe after [Answer]: tag below)
+  - **Referenced option A ("Follow A")**: **(Recommended)** Expired entries are never used for forecasts (the normal fallback to typical weather applies). For geocoding, historical weather and places, an expired entry may be used when the service fails, because these change slowly; the result is used as-is without a label.
+- **Q16**: Which job states should exist? (Used by `tag_photo` in U2 and `plan_trip` in U4; shown to the user through polling.)
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** `queued` → `running` → `succeeded` or `failed`, plus `waiting_retry` (with a "next attempt at" time) for temporary failures. No cancel action in the MVP.
+- **Q17**: US-9.3 says tagging "resumes when the AI is available again". How long does a job keep retrying when OpenAI is down?
+  - **Raw answer (verbatim)**: "C, Follow A, but use capped exponential backoff for temporary photo-tagging failures. Suspend retries when credentials are invalid or credits are exhausted until the configuration is corrected. Trip planning should stop after three attempts and allow the user to retry manually. Permanent input errors should fail immediately."
+  - **Option C is**: Other (please describe after [Answer]: tag below)
+  - **Referenced option A ("Follow A")**: **(Recommended)** Temporary failures (`LLM_UNAVAILABLE`, network errors) move the job to `waiting_retry` with growing delays, with no attempt limit for `tag_photo`; the UI shows "waiting for AI". `plan_trip` fails after a few attempts because the user is waiting for it. `LLM_NOT_CONFIGURED` jobs stay waiting until the app restarts with a key. Permanent errors (for example `not_clothing`, invalid image) fail at once.
+- **Q18**: What happens to jobs that were `running` when the app stopped (crash or Ctrl+C)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** At startup they go back to `queued` and run again. This does not count as a failed attempt. Handlers must be safe to run twice (for example, tagging overwrites the same item's tags; trip planning replaces the same draft plan).
+- **Q19**: Besides photos and itineraries, event descriptions, daily plans text and refinement feedback are also sent to OpenAI. What should the privacy notice cover, and when is it shown?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** One notice that lists everything sent to OpenAI (photos, itinerary text and PDFs, event descriptions, plans text, feedback, and the closet item tags used for recommendations). It is shown before the **first AI action of any kind**; it must be acknowledged once; the acknowledgement is stored in the database. The notice has a version number; if the text changes, it is shown again.
+- **Q20**: How should the privacy notice look in the UI (no inline scripts are allowed, NFR-S.3)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** A full page (`/privacy-notice`) that the user is redirected to, with an "I understand" button (form POST) that returns them to where they were. A "Privacy" link in the footer shows it again at any time.
+- **Q21**: How should errors look to the user in the HTML pages?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** An inline alert at the top of the affected area (an HTMX partial with `role="alert"`) showing the plain message and the stable code in small text (for example "AI features are not configured (LLM_NOT_CONFIGURED)"), plus a "Try again" button when a retry makes sense. Full error pages are only for 404 and 500.
+- **Q22**: FastAPI's default response for invalid input is a 422 with its own format. Should invalid input use the project error format too?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Yes. Invalid input returns 422 with `{"detail": {"code": "VALIDATION_ERROR", "message": ..., "fields": [{"field", "problem"}]}}`, without echoing the submitted values back.
+- **Q23**: When the AI is not configured or unavailable, should AI buttons be disabled ahead of time, or only fail when pressed?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** When no key is configured, pages show a banner "AI features are not configured" and AI buttons are disabled with an explanation. For outages (which can't be known in advance), buttons stay enabled and show the `LLM_UNAVAILABLE` alert when they fail.
+- **Q24**: What should `GET /health` report?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** `status` (`ok` or `degraded`), `database` (ok or error), `llm_configured` (true or false), and `job_runner` (running or stopped, with the number of queued jobs). No external calls (it never contacts OpenAI or Open-Meteo), no secrets, no version numbers (SECURITY-09).
+- **Q25**: What should the shared navigation in the base layout contain? (Feature pages are filled in by U2–U4; U1 only builds the layout and placeholder pages.)
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Home (`/`), Today, Closet, Occasions, Trips, Gaps, Profile, plus a footer with Privacy and the health status. Links to pages that aren't built yet show a "Coming soon" placeholder until their unit is done.
+- **Q26**: The unit-of-work plan lists U1's PBT targets: `validate_outfit` invariants, weather rule checks, °C/°F round trip, Pydantic serialization round trips, cache time-to-live logic, and job state transitions (stateful PBT, PBT-06). Should the agent engine's cap be added as a property (random fake-LLM scripts: the engine never executes more than 8 tool calls, and always ends with a full, partial or error result)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Yes, add it as an invariant property using a scripted `FakeLLMClient`.
+
+**AI Response**: "Verified all 26 [Answer]: tags are filled with valid choices (23 x A; Q10 = D/Other, Q15 = C/Other, Q17 = C/Other, each with custom text). Checked answers for contradictions and ambiguities and against requirements.md, stories.md and the application design. Found: (1) Q10 adjusted coat threshold conflicts with the fixed 27 C ceiling in NFR-Q.2; (2) Q10 'lightweight removable layer' and 'report the limitation' undefined; (3) Q15 label placement, maximum staleness and historical-fallback label reason undefined; (4) Q17 'capped' backoff ambiguous (delay cap vs attempt cap), suspension detection/resume mechanism undefined, suspension state conflicts with Q16 = A (no extra states), no error codes exist for rejected key or exhausted credits, 'three attempts' ambiguous, plan_trip behavior on credential/quota errors unspecified. Created aidlc-docs/construction/plans/u1-foundation-agent-core-functional-design-clarification-questions.md (12 questions, with downstream impact assessment for Q10, Q15, Q17 and the list of Inception documents that will need updates). Functional Design artifacts NOT generated yet: per functional-design.md Step 5, generation waits until all ambiguities are resolved."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Functional Design, Step 5 (collect and analyze answers); clarification required
+
+---
+
+## U1 Functional Design - Team Answers to Clarification Questions (CQ1-CQ12)
+**Timestamp**: 2026-12-11T21:20:44Z
+**User Input**: "We have completed all 12 clarification questions.
+
+Please review our answers for consistency with the existing Functional Design decisions, requirements, user stories, and application design.
+
+For Q5 and Q9, we selected alternative options to prevent excessively outdated cache data and avoid unnecessary changes to the job state model.
+
+Please record all 12 questions and our complete answers, including reasoning, verbatim in audit.md. Verify that the recorded answers match the clarification file and update aidlc-state.md accordingly.
+
+If there are no remaining material conflicts or ambiguities, proceed with the Functional Design documents and stop at the approval gate for our review. Avoid introducing additional complexity beyond the agreed MVP scope."
+
+**Answers as recorded in** `aidlc-docs/construction/plans/u1-foundation-agent-core-functional-design-clarification-questions.md` (raw `[Answer]:` text verbatim, with the full text of the chosen option):
+
+- **CQ1**: (Conflict 1, Q10 vs. NFR-Q.2) How should temperature sensitivity affect the **coat** limit (no coat when the high is above the limit)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** The limit can move **down** but never above 27 °C: "runs warm" 24 °C, "normal" and "runs cold" 27 °C. The "outerwear needed" threshold still moves both ways (runs cold: low < 15 °C; normal: < 12 °C; runs warm: < 9 °C). NFR-Q.2 stays unchanged and always holds.
+- **CQ2**: (Ambiguity 1, Q10) What counts as a "lightweight removable layer"?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Any `outerwear` item with `warmth` 1–2, the same line Q8 draws between a coat and light outerwear. No new tag. U2's tagging guidance makes sure cardigans, light jackets and shells worn over a top are tagged `outerwear` with warmth 1–2.
+- **CQ3**: (Ambiguity 2, Q10) On a day that needs a light layer (cool low, hot high) when the closet has no suitable light layer, what does the outfit do?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** The outfit has no outerwear (a heavy coat is never added above the coat limit). The explanation says something like "Cool morning (9 °C): you have no light layer for it". A "to buy" gap for a light layer is created (D13, U2 `detect_gaps`).
+- **CQ4**: (Ambiguity 3, Q15) Where does the "cached, possibly outdated" label for expired cache data appear?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** It is stored with the data (`fetched_at` and `stale = true`), shown to the user next to the affected value (for example "Typical weather (cached data from 2 Oct 2026)", or "Place type from saved data; may be outdated"), saved with the plan, and given to the agent in its context.
+- **CQ5**: (Ambiguity 3, Q15) Is there a maximum age after which an expired entry (geocoding, historical weather or places) is no longer used, even with a label?
+  - **Raw answer**: `B`
+  - **Chosen option B**: Expired entries are used only up to 1 year after they expire; older entries count as missing, and the normal failure rules apply.
+  - **Team reasoning (verbatim from user message)**: "For Q5 and Q9, we selected alternative options to prevent excessively outdated cache data and avoid unnecessary changes to the job state model."
+- **CQ6**: (Ambiguity 4, Q15) Should the typical-weather label say **why** typical weather was used?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Yes. A `fallback_reason` is stored, giving two labels: "Typical weather: the date is more than 16 days away" and "Typical weather: the forecast is unavailable right now".
+- **CQ7**: (Ambiguity 5, Q17) What does "capped exponential backoff" for photo tagging mean?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** The **delay** between attempts grows and then stops growing at a maximum (the exact values are set in NFR Requirements). The **number** of attempts has no limit while the failure is temporary, so tagging resumes on its own when OpenAI recovers (US-9.3).
+- **CQ8**: (Ambiguity 6, Q17) When the key is rejected or the credits run out, how do suspended tagging jobs resume once the problem is fixed?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Any of these resumes all suspended jobs: (1) restarting the app (needed after changing the key in `.env`); (2) a "Resume AI" button in the banner (after adding credits in the OpenAI dashboard); (3) any later successful OpenAI call by the app. There is no automatic background checking.
+- **CQ9**: (Conflict 2, Q17 vs. Q16) How is a suspended job represented? This changes the job state model fixed in Q16.
+  - **Raw answer**: `B`
+  - **Chosen option B**: Keep Q16's states. A suspended job is `waiting_retry` with no next-attempt time and a reason code.
+  - **Team reasoning (verbatim from user message)**: "For Q5 and Q9, we selected alternative options to prevent excessively outdated cache data and avoid unnecessary changes to the job state model."
+- **CQ10**: (Ambiguity 7, Q17) Which error codes and UI should a rejected key or exhausted credits get?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Add two stable codes (502): `LLM_AUTH_FAILED` ("OpenAI rejected the API key") and `LLM_QUOTA_EXHAUSTED` ("OpenAI credits or the spending limit are used up"). When either happens, a banner shows the problem with a "Resume AI" button. AI buttons stay enabled, so a later success clears the banner by itself. `LLM_UNAVAILABLE` stays for temporary outages.
+- **CQ11**: (Ambiguity 8, Q17) What do "three attempts" for trip planning mean?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** 3 attempts **in total** (the first try plus 2 automatic retries with backoff). Retries inside one LLM call (NFR-R.2) count as part of a single attempt. After the 3rd failure the job is `failed` with the last error code. "Retry" starts a new job from the same confirmed itinerary, luggage size and re-wear rules, with no re-parsing.
+- **CQ12**: (Ambiguity 9, Q17) What does trip planning do when the key is rejected or the credits run out?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** It fails at once (no automatic retries, because they cannot succeed) with `LLM_AUTH_FAILED` or `LLM_QUOTA_EXHAUSTED`. The user fixes the problem and presses "Retry". Only tagging jobs are suspended.
+
+**AI Response**: "Verified all 12 [Answer]: tags (CQ1-4, 6-8, 10-12 = A; CQ5 = B; CQ9 = B). Consistency check against plan answers Q1-Q26, requirements, stories and application design: no remaining material conflicts. CQ5 = B (expired geocoding/historical/places entries usable up to 1 year after expiry, then treated as missing) is consistent with Q15 and CQ4 (labels show the fetch date). CQ9 = B keeps the Q16 = A state set; suspended jobs are waiting_retry with no next-attempt time and a reason code, resumed by the CQ8 triggers; Q17 LLM_NOT_CONFIGURED waiting uses the same representation. One derived precedence rule documented (not a new decision): on a hot rainy day the coat limit (Q8, CQ1) overrides the rain rule (Q9); a warm rain coat is not allowed, so a missing light rain layer becomes a gap (Q9 = A, CQ3 = A). Proceeding with plan steps B2-B10: Inception document updates and Functional Design artifacts."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Functional Design, Step 5 complete (all ambiguities resolved); proceeding to Step 6
+
+---
+
+## U1 Functional Design - Artifacts Generated and Approval Prompt
+**Timestamp**: 2026-12-11T21:26:28Z
+**User Input**: (none - executing plan steps B2-B10 after clarification answers)
+**AI Response**: "B2: applied decision-driven updates to approved Inception documents, each marked '(updated 2026-12-11, U1 Functional Design)': requirements.md (D5, D8, FR-1.4, FR-3.4, FR-9.6, NFR-P.2, NFR-Q.2 note, NFR-R.3, NFR-R.4, NFR-R.5; new section 10 Change Log); stories.md (US-1.2 AC3 replaced because 'maximum retries' contradicted CQ7, plus a waiting-for-AI AC; US-9.1 story text and ACs widened per Q19; US-9.3 two new ACs per Q23/CQ10; US-9.4 typical-weather label per CQ6 and stale-cache AC per CQ4/CQ5); component-methods.md (LLMClient errors, AgentEngine.run validator parameter per Q4, check_weather_fit signature and new weather_needs, ProfileRepository notice version, JobRepository methods, CacheRepository get, error codes VALIDATION_ERROR, NOT_FOUND, HOST_NOT_ALLOWED, ORIGIN_NOT_ALLOWED, BODY_TOO_LARGE, PRIVACY_NOTICE_REQUIRED, LLM_AUTH_FAILED, LLM_QUOTA_EXHAUSTED, INTERNAL_ERROR); services.md (validation retry wording, degradation rows); components.md (C1 banners and routes, C12 waiting/paused jobs); unit-of-work.md (agent-cap PBT target per Q26). NFR-Q.2 success metric unchanged. B3-B6: created aidlc-docs/construction/u1-foundation-agent-core/functional-design/domain-entities.md, business-rules.md, business-logic-model.md, frontend-components.md. B7: misuse cases in business-rules.md. B8: Testable Properties in business-logic-model.md section 7. B9: Mermaid and ASCII content validated (node IDs, quoting, ASCII-only text block, no tabs); text alternatives included. B10: Security Baseline - compliant: 01, 03, 04, 05, 08, 09, 11, 13, 15; N/A: 02, 06, 07, 10, 12, 14 (no blocking findings). PBT - PBT-01 compliant; PBT-02 to PBT-10 N/A at this stage (apply from NFR Requirements and Code Generation). Presented the standard 2-option Functional Design completion message (Request Changes / Continue to Next Stage: U1 NFR Requirements)."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Functional Design, Step 7 (completion message); awaiting explicit approval (Step 8)
+
+---
+
+## U1 Functional Design - Approval
+**Timestamp**: 2026-12-11T21:30:06Z
+**AI Prompt**: "Functional Design complete for U1 Foundation & Agent Core. Review aidlc-docs/construction/u1-foundation-agent-core/functional-design/ and choose Request Changes or Continue to Next Stage (NFR Requirements, U1)."
+**User Response**: "We have reviewed the U1 Functional Design artifacts and agree with the design decisions and the corresponding updates to the Inception documents."
+**Status**: Approved
+**AI Response**: "Recorded approval of the U1 Functional Design artifacts and of the Inception document updates (requirements.md, stories.md including U2-owned US-1.2, component-methods.md, services.md, components.md, unit-of-work.md). Marked U1 Functional Design complete in aidlc-state.md. The response approves the design but does not explicitly ask to start the next stage, so U1 NFR Requirements has not been started; asked the team to confirm before beginning it."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Functional Design APPROVED; next stage U1 NFR Requirements pending go-ahead
+
+---
+
+## U1 NFR Requirements - Start
+**Timestamp**: 2026-12-11T21:32:16Z
+**AI Prompt**: "Should I start U1 NFR Requirements now?"
+**User Input**: "yes"
+**AI Response**: "Started CONSTRUCTION - U1 NFR Requirements. Loaded construction/nfr-requirements.md, the approved U1 functional design artifacts, requirements.md section 5 (NFRs) and docs/technical-environment.md. Created aidlc-docs/construction/plans/u1-foundation-agent-core-nfr-requirements-plan.md with plan checkboxes and questions (Steps 1-4)."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - NFR Requirements, Steps 1-4
+
+---
+
+## U1 NFR Requirements - Team Answers to Plan Questions (Q1-Q19)
+**Timestamp**: 2026-12-11T22:05:08Z
+**User Input**: "We have completed all 19 NFR Requirements questions."
+
+**Answers as recorded in** `aidlc-docs/construction/plans/u1-foundation-agent-core-nfr-requirements-plan.md` (raw `[Answer]:` text verbatim, with the full text of the chosen option):
+
+- **Q1**: NFR-P.1 sets a ≤ 15 s target for a daily outfit. How should a single synchronous AI request (daily, occasion, refinement) be bounded so the page never hangs?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Per-call LLM timeouts (Q2) plus an overall **60 s** hard deadline per synchronous AI request; past it, the request ends with `LLM_UNAVAILABLE` and nothing is saved. The 15 s target is measured (Q3), not enforced.
+- **Q2**: What timeouts should LLM calls use (NFR-R.1 asks for "a configurable timeout suited to the model")?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** `fast` model (tagging, parsing): 30 s per call. `agent` model: 45 s per call. Both are settings in `.env` with these defaults.
+- **Q3**: How should the performance targets (daily ≤ 15 s, 7-day trip ≤ 90 s) and non-AI page speed be verified?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** AI targets: measured in the live smoke tests (median of 5 runs, recorded in the build-and-test docs). Non-AI pages: an automated test with a seeded closet of 500 items checks that closet, profile and saved-plan pages respond in ≤ 1 s with the fake LLM. Latency is logged per request.
+- **Q4**: How should retries **inside one LLM call** work (NFR-R.2)? The OpenAI SDK has its own built-in retries.
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Turn off the SDK's retries and use **tenacity** in the adapter, so all retries are in one place and logged: up to 3 attempts in total, exponential backoff starting at 1 s with random jitter, respecting a `Retry-After` header up to 20 s. Retry only rate limits (429 that is not "quota exhausted"), 5xx and network or timeout errors. Never retry 401/403 (`LLM_AUTH_FAILED`), quota exhausted (`LLM_QUOTA_EXHAUSTED`) or 400.
+- **Q5**: How should retries work for Open-Meteo (forecast, archive, geocoding)? The timeout is fixed at 10 s (NFR-R.1).
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Up to 2 attempts in total (one retry after 1 s) on 5xx and network or timeout errors; no retry on 4xx. Then the functional fallbacks apply (BR-F, BR-C).
+- **Q6**: How many background jobs may run at the same time (NFR-P.3: "configurable, with a conservative default")?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** `tag_photo`: 3 at a time; `plan_trip`: 1 at a time. Both are settings. The runner checks for due jobs every 1 s.
+- **Q7**: What backoff values should the job runner use (CQ7: "capped exponential backoff")?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** `tag_photo`: first retry after 15 s, doubling each time, capped at **15 minutes**, with ±20% random jitter. `plan_trip`: 10 s, then 20 s (its 3-attempt limit, CQ11).
+- **Q8**: Old cache entries and finished jobs pile up in SQLite. Should they be cleaned up?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** At startup, delete cache entries that expired 1 year ago or more (they can't be used anymore, CQ5) and finished jobs (`succeeded` or `failed`) older than 30 days. No other automatic deletion of user data.
+- **Q9**: NFR-S.5 allows either an `Origin` check or a CSRF token for state-changing requests. Which one?
+  - **Raw answer**: `C`
+  - **Chosen option C**: Other (please describe after [Answer]: tag below)
+  - **Note**: option C is 'Other'; no description was written after the [Answer]: tag.
+- **Q10**: What request body size limits should apply (NFR-S.4: "sized for 20 × 10 MB uploads")?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Per route: photo batch upload 210 MB; itinerary PDF upload 6 MB; every other request 1 MB. Requests over the limit get 413 `BODY_TOO_LARGE` before the body is read.
+- **Q11**: What may logs contain about LLM calls (NFR-S.2, NFR-R.7)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Per call: request ID, use case, model, token counts (input, output), latency, number of attempts and the result code. **Never** prompt or response content, not even in debug mode. User text is logged only as its length.
+- **Q12**: Nominatim requires an identifying `User-Agent`, and its policy recommends contact details. U1 sets up the shared HTTP client. What should it send?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** `ClosetCast/0.1 (student project; local use)`, plus a contact string only if the user sets an optional `NOMINATIM_CONTACT` value in `.env`. No personal data by default.
+- **Q13**: Which OpenAI API style should the adapter use? Both support image input, function calling and JSON-schema structured output. Whichever is chosen is hidden behind the `LLMClient` Protocol and confirmed by the live smoke test (Checkpoint 1).
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** The **Responses API** (`client.responses`), OpenAI's recommended API for new projects.
+- **Q14**: How should code reach SQLite? FastAPI routes and the job runner are async; SQLModel sessions are synchronous by default.
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Synchronous SQLModel repositories, called directly from async code. Local SQLite queries take milliseconds and there is only one user. SQLite runs in WAL mode with a busy timeout of 5 s and foreign keys on. No extra dependency.
+- **Q15**: Which Python version should the project target?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Python **3.12** minimum (`requires-python = ">=3.12"`); development and CI use 3.12. Library versions: the latest stable releases at Code Generation time, pinned in `uv.lock`.
+- **Q16**: PBT-09 requires choosing and configuring a property-based testing framework (NFR-M.5 names Hypothesis). How should Hypothesis be configured?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Hypothesis with two settings profiles: `dev` (100 examples per property, random seed, the seed and the shrunk example printed on failure) and `ci` (200 examples, `derandomize=True`, so every CI run is reproducible). Shrinking is never turned off. The `ci` profile is selected by an environment variable. Shared generators live in `tests/strategies/`.
+- **Q17**: Should the quality gate run in CI? PBT-08 asks for property tests in CI, and SECURITY-10 asks for scanning in the build pipeline.
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Add a GitHub Actions workflow on every pull request and push to `main`: `ruff check`, `ruff format --check`, `mypy --strict src`, `pytest` (with the `ci` Hypothesis profile and coverage thresholds), and `pip-audit`. Action versions are pinned by commit SHA. Live tests never run in CI.
+- **Q18**: What should the live smoke test at Checkpoint 1 cover? It costs a few cents per run and is never run automatically.
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Five checks: (1) structured text output with the `fast` model; (2) structured output from an image with the `fast` model; (3) one tool-calling round trip with the `agent` model; (4) Open-Meteo forecast and archive for one city; (5) Open-Meteo geocoding. Each records latency.
+- **Q19**: The approved Functional Design already fixes U1's usability rules (WCAG 2.1 AA shell, banners, inline alerts, polling every 2 s). Should U1 also include automated HTML accessibility checks (NFR-U.2) for its own pages now?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Yes. U1 provides a reusable pytest helper (every `<img>` has `alt`, every input has a label, `lang` is set, exactly one `<h1>`) and runs it on every U1 page (home, privacy notice, placeholders, 404, 500). Later units call it on their pages.
+
+**AI Response**: "Verified all 19 [Answer]: tags are filled (Q1-Q8 and Q10-Q19 = A; Q9 = C). Q9 option C is 'Other (please describe after [Answer]: tag below)' but no description was provided, so the answer is incomplete; per question-format-guide.md (ambiguous answers) and nfr-requirements.md Step 5, created aidlc-docs/construction/plans/u1-foundation-agent-core-nfr-requirements-clarification-questions.md with one clarification question for Q9. Consistency check of the other 18 answers against requirements, stories, application design and the approved U1 functional design found no contradictions. Derived notes (no decision needed): job rows are deleted after 30 days (Q8), so U2 must keep each closet item's tagging status on the item, not only in the job table; Q17 = A (CI) and Q12 = A (NOMINATIM_CONTACT setting) will require updates to docs/technical-environment.md and .env.example during plan step A2. NFR artifacts not generated yet."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - NFR Requirements, Step 5 (collect and analyze answers); clarification required for Q9
+
+---
+
+## U1 NFR Requirements - Team Answer to Clarification Question 1 (Q9)
+**Timestamp**: 2026-12-11T22:07:49Z
+**User Input**: "I have completed the Q9 clarification. Our intention is to support GitHub Codespaces development while preserving strict origin validation, not to relax the security requirements for non-browser clients.
+
+Please record the complete answer and reasoning in audit.md, verify consistency with the existing security requirements, generate the NFR documents, and stop at the approval gate."
+
+- **Clarification Question 1 (Q9)**: Which protection should state-changing requests (POST, PUT, PATCH, DELETE) use?
+  - **Raw answer (verbatim)**: "D — Follow option A, but allow an explicitly configured trusted HTTPS origin for GitHub Codespaces development. Keep localhost as the default, reject missing or untrusted origins, and prohibit wildcard origins. Configure the host allowlist consistently with the trusted origin."
+  - **Option D is**: Other (please describe after [Answer]: tag below)
+  - **Referenced option A ("Follow option A")**: `Origin` check only, strict: `Origin` must be `http://127.0.0.1:8000` or `http://localhost:8000` (port from settings); a missing `Origin` is rejected with 403 `ORIGIN_NOT_ALLOWED`. Tests and `curl` users must send the header. (Q9 option A.)
+  - **Team reasoning (verbatim from user message)**: "Our intention is to support GitHub Codespaces development while preserving strict origin validation, not to relax the security requirements for non-browser clients."
+
+**AI Response**: "Answer is complete and unambiguous. Consistency check against NFR-S.1, NFR-S.5 and Security Baseline: no conflict with the strict Origin rule, 127.0.0.1 binding (Codespaces forwards the port from inside the container) or no-CORS rule. Two conditions documented as requirements (not new decisions): (1) because the app has no authentication, the trusted Codespaces origin may only be used with the forwarded port's visibility set to Private, so GitHub authentication protects it (SECURITY-08 exception rationale); (2) in Codespaces, data at rest lives in GitHub's environment rather than on a full-disk-encrypted laptop (NFR-S.1/D23), so the setup docs must say so. Proceeding with NFR plan steps A2-A5."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - NFR Requirements, Step 5 complete; proceeding to Step 6
+
+---
+
+## U1 NFR Requirements - Artifacts Generated and Approval Prompt
+**Timestamp**: 2026-12-11T22:09:27Z
+**User Input**: (none - executing plan steps A2-A5 after the Q9 clarification)
+**AI Response**: "A2: updated approved documents, each marked '(updated 2026-12-11, U1 NFR Requirements)': requirements.md (NFR-S.1 Codespaces data-at-rest note; NFR-S.5 strict Origin check, single explicit HTTPS TRUSTED_ORIGIN, no wildcards, Host allowlist includes the trusted host, Private forwarded port, no CSRF token; NFR-R.1 timeouts and 60 s deadline; NFR-R.2 attempt counts; NFR-M.3 GitHub Actions CI; change-log row); docs/technical-environment.md (change-log entry: Responses API, Python 3.12, sync SQLModel with WAL, GitHub Actions CI, no inline scripts and vendored HTMX, Codespaces trusted origin); component-methods.md (HostAllowlistMiddleware and OriginCheckMiddleware descriptions). No requirement removed or weakened. U1 functional design needed no change. A3-A4: created aidlc-docs/construction/u1-foundation-agent-core/nfr-requirements/nfr-requirements.md and tech-stack-decisions.md. One new dev dependency proposed: cyclonedx-bom (SBOM tool required by NFR-S.7 but not named in the technical environment). A5: Security Baseline - compliant: 01, 03, 04, 05, 08 (partly N/A), 09, 10, 11, 13, 15; partly N/A: 14; N/A: 02, 06, 07 (equivalent control), 12 (except credentials). No blocking findings. PBT - PBT-09 compliant (Hypothesis with dev/ci profiles); PBT-08 compliant as planned; others N/A at this stage. Presented the standard 2-option NFR Requirements completion message (Request Changes / Continue to Next Stage: U1 NFR Design)."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - NFR Requirements, Step 7 (completion message); awaiting explicit approval (Step 8)
+
+---
+
+## U1 NFR Requirements - Approval
+**Timestamp**: 2026-12-11T22:11:23Z
+**AI Prompt**: "NFR Requirements complete for U1 Foundation & Agent Core. Review aidlc-docs/construction/u1-foundation-agent-core/nfr-requirements/ and choose Request Changes or Continue to Next Stage (NFR Design, U1)."
+**User Response**: "continue"
+**Status**: Approved
+**AI Response**: "Recorded approval of U1 NFR Requirements (including the updates to requirements.md, docs/technical-environment.md and component-methods.md, and the cyclonedx-bom dev dependency). Marked NFR Requirements complete in aidlc-state.md. Started U1 NFR Design: loaded construction/nfr-design.md and the approved NFR requirements; created aidlc-docs/construction/plans/u1-foundation-agent-core-nfr-design-plan.md with plan checkboxes and questions (Steps 1-4)."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - NFR Requirements APPROVED; NFR Design Steps 1-4
+
+---
+
+## U1 NFR Design - Team Answers to Plan Questions (Q1-Q13)
+**Timestamp**: 2026-12-11T22:15:02Z
+**User Input**: "We have completed all 13 NFR Design questions and included our reasoning.
+
+For Q1, please ensure that security headers are also applied to error responses generated by the error catcher itself."
+
+**Answers as recorded in** `aidlc-docs/construction/plans/u1-foundation-agent-core-nfr-design-plan.md` (raw `[Answer]:` text verbatim, with the full text of the chosen option):
+
+- **Q1**: In what order should the HTTP middleware run (outermost first)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** (1) Request ID and logging context → (2) error catcher (turns any exception into a safe response) → (3) security headers (added to **every** response, including errors) → (4) Host allowlist → (5) body size limit → (6) `Origin` check → routes. Rejections from (4)–(6) still get a request ID, security headers and a log line.
+  - **Team instruction (verbatim from user message)**: "For Q1, please ensure that security headers are also applied to error responses generated by the error catcher itself."
+- **Q2**: Where does the request ID come from?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** The app always generates its own random ID per request and ignores any incoming `X-Request-ID` (so a client can't inject values into logs). The ID is returned in an `X-Request-ID` response header and shown on the 500 page.
+- **Q3**: Uvicorn's own access log records full URLs, including query strings, which may contain user text. How should request logging work?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Turn off Uvicorn's access log. The app writes one JSON line per request itself: request ID, method, path **without** the query string, status, latency, and the error code if any. All app logs are JSON on both the console and the file.
+- **Q4**: How should an error decide between a JSON response and an HTML response?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** By route: `/api/...` and `/health` always get JSON (`{"detail": {...}}`). Other routes get HTML: an HTMX request (with the `HX-Request` header) gets the inline alert partial; a normal page request gets the full page with the alert, or the 404/500 page. One central error mapper uses the error catalog for all of them.
+- **Q5**: How should the integrity of vendored HTMX and Pico CSS files be protected (SECURITY-13)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Record each file's source URL, version and SHA-256 checksum in `web/static/vendor/VENDORED.md`. A unit test recomputes the checksums and fails if a file changes without the record being updated.
+- **Q6**: Should there be a circuit breaker for OpenAI temporary outages (stop calling for a while after repeated failures)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** No circuit breaker. Per-call retries, the 60 s deadline and job backoff already limit wasted calls, and the AI status (`paused_auth`, `paused_quota`) already stops calls for errors that retries can't fix.
+- **Q7**: How should the 60 s deadline for synchronous AI requests (U1-P1) be enforced?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** One wrapper in the service layer around the whole planning flow (context gathering, agent run, validation). When time runs out, all pending calls are cancelled, the request ends with `LLM_UNAVAILABLE`, nothing is saved, and the log line records "deadline exceeded".
+- **Q8**: What happens to running background jobs when the app shuts down (Ctrl+C)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** The runner stops claiming new jobs, waits up to **5 s** for running jobs to finish, then cancels the rest. Cancelled jobs stay `running` in the database and go back to `queued` at the next startup (Q18). Handlers are idempotent, so running twice is safe.
+- **Q9**: How should database sessions be used with synchronous repositories called from async code (Q14)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Each repository method opens a short session, does its work, commits or rolls back, and closes it, so a session is **never held across an `await`**. Multi-step writes that must be atomic happen inside one repository method. One engine is shared by the whole app.
+- **Q10**: When two requests need the same uncached weather or city at the same moment, should the second wait for the first fetch?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** No. Both fetch, and the later write replaces the earlier one (cache writes are idempotent, BR-C6). With one user this is rare and costs at most one extra free API call.
+- **Q11**: Are any scalability patterns needed beyond the limits already decided (bounded job concurrency, body limits, tool-call cap, 20-photo batches)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** No. ClosetCast is single-user and local; scalability is documented as N/A, with those limits as the only load controls.
+- **Q12**: Nominatim allows at most 1 request per second (NFR-P.2, technical environment). U3 owns the places tool, but U1 owns the shared HTTP client. Where should the rate limiter live?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** U1 provides a small reusable async **minimum-interval limiter** (waits so that calls to one service are at least N seconds apart) in the shared HTTP layer. U3 uses it with 1 s for Nominatim. U1 tests it with a fake clock.
+- **Q13**: How should the job runner notice new jobs (U1-R6 says it checks every 1 s)?
+  - **Raw answer**: `A`
+  - **Chosen option A**: **(Recommended)** Both: `enqueue` wakes the runner at once through an in-process signal, and the runner also checks every 1 s for jobs whose retry time has come (and as a safety net).
+
+**Note on reasoning**: the plan file contains only the answer letters (no reasoning text was found after any [Answer]: tag or elsewhere in the file); the only reasoning provided is the Q1 instruction in the user message, recorded above.
+
+**AI Response**: "Verified all 13 [Answer]: tags (all A). Consistency check against requirements, stories, application design, U1 functional design and U1 NFR requirements: no contradictions. Q1 refinement to honor the team instruction: in Q1 = A the error catcher (2) is outside the security-headers step (3), so responses built by the catcher would miss the headers, and Starlette's built-in last-resort 500 handler sits outside all app middleware. Resolution (implements Q1 = A's intent 'added to every response, including errors'; no other change): order becomes (1) request ID and logging context, (2) security headers, (3) error catcher, (4) Host allowlist, (5) body size limit, (6) Origin check; additionally the error catcher applies the same shared header function to every response it builds, and it catches all exceptions so the framework's default 500 handler is never used. Q12 = A adds a U1-provided rate limiter used by U3: unit-of-work-dependency.md to be updated (step A2). Proceeding with NFR Design steps A2-A5."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - NFR Design, Step 5 complete; proceeding to Step 6
+
+---
+
+## U1 NFR Design - Artifacts Generated and Approval Prompt
+**Timestamp**: 2026-12-11T22:16:36Z
+**User Input**: (none - executing plan steps A1-A5)
+**AI Response**: "A1: answers analyzed (see previous entry). A2: updated unit-of-work-dependency.md (U3 uses the U1 minimum-interval limiter for Nominatim, Q12) and component-methods.md (middleware order row, including the error catcher applying security headers). No requirement or story changed. A3-A4: created aidlc-docs/construction/u1-foundation-agent-core/nfr-design/nfr-design-patterns.md (middleware chain with security headers outside the error catcher plus the catcher applying the shared header function; strict origin and host computation; request ID; error mapper by route; vendored-asset checksums and HTMX config; timeouts, retries, LLM error translation, 60 s deadline wrapper, no circuit breaker, job recovery and shutdown; short DB sessions; no in-flight de-duplication; job wake-up; scalability N/A; JSON logging with redaction; testability seams) and logical-components.md (24 logical components with locations and interfaces, startup and shutdown order, key interaction paths, ownership for later units). New module locations not listed in unit-of-work.md code organization (additive): domain/clock.py, api/errors.py, services/ai_status.py, services/deadline.py, services/privacy.py, tools/http.py, db/cache.py, db/jobs.py. A5: Mermaid validated (node IDs, quoting), text alternatives included. Security Baseline - compliant: 01, 03, 04, 05, 08 (partly N/A), 09, 10, 11, 13, 15; partly N/A: 14; N/A: 02, 06, 07 (equivalent), 12 (except credentials); no blocking findings. PBT - N/A at this stage; two new pure functions (backoff delay, TRUSTED_ORIGIN parser) noted as PBT candidates for Code Generation. Presented the standard 2-option NFR Design completion message (Request Changes / Continue to Next Stage: U1 Code Generation)."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - NFR Design, Step 7 (completion message); awaiting explicit approval (Step 8)
+
+---
+
+## U1 NFR Design - Approval
+**Timestamp**: 2026-12-11T22:17:58Z
+**AI Prompt**: "NFR Design complete for U1 Foundation & Agent Core. Review aidlc-docs/construction/u1-foundation-agent-core/nfr-design/ and choose Request Changes or Continue to Next Stage (Code Generation, U1)."
+**User Response**: "continue"
+**Status**: Approved
+**AI Response**: "Recorded approval of U1 NFR Design. Marked NFR Design complete in aidlc-state.md. Infrastructure Design is skipped for U1 per the approved execution plan (local app, no cloud). Started Code Generation Part 1 (Planning): loaded construction/code-generation.md; checked tooling (uv not installed; Python 3.12 available at /usr/bin/python3.12)."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - NFR Design APPROVED; Code Generation Part 1 started
+
+---
+
+## U1 Code Generation - Part 1 Plan Created and Approval Prompt
+**Timestamp**: 2026-12-11T22:19:16Z
+**User Input**: (none - Code Generation Part 1 planning)
+**AI Response**: "Created aidlc-docs/construction/plans/u1-foundation-agent-core-code-generation-plan.md: unit context (workspace root, layered src/closetcast/ and tests/ per approved code organization, contracts provided, entities owned: job, cache_entry, notice_acknowledgement), story traceability for US-9.1 to US-9.5, PBT property mapping, environment notes (uv not installed, network needed for dependency lock, vendored assets and Action SHAs), and 21 numbered steps: project setup; domain errors/models/rules; domain tests and PBT; business logic summary; settings, logging, database; repositories; repository tests and stateful PBT; repository summary; HTTP tools, LLM adapter, agent engine and registry with tests and PBT; job runner; services; security middleware, uploads, error mapping, container, app, API routes with integration tests; API summary; web shell; vendored assets; frontend tests; frontend summary; live smoke tests and CI; README and code docs (migration scripts N/A); sanity quality-gate run. Items flagged for approval: python-multipart runtime dependency (required by FastAPI for forms and uploads; not named in the technical environment); U1-P3 seeded-closet page timing moves to U2 because the closet table is U2's (U1 provides the timing helper and item generator)."
+**AI Prompt**: "Code generation plan for U1 Foundation & Agent Core is ready at aidlc-docs/construction/plans/u1-foundation-agent-core-code-generation-plan.md. Approve the plan to start Part 2 (Generation), or request changes."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 1 (Planning), Step 6; awaiting explicit approval (Step 7)
+
+---
+
+## U1 Code Generation - Part 1 Plan Feedback (Request Changes)
+**Timestamp**: 2026-12-11T22:22:32Z
+**User Input**: "We have reviewed the U1 Code Generation Plan. The overall structure and implementation scope look good.
+
+Before approval, please address three minor points:
+
+1. Ensure that the live smoke tests are actually executed before U1 is handed off to U2, with real results recorded, rather than only generating the test files.
+2. Verify that the application can run through GitHub Codespaces private port forwarding with the configured TRUSTED_ORIGIN and host allowlist.
+3. Verify and correct the story-to-step traceability references in the code generation plan.
+
+Please keep the existing architecture and MVP scope unchanged. Record our feedback in audit.md, update the plan accordingly, and present it for final approval."
+**Status**: Changes requested (plan not yet approved)
+**AI Response**: "Updating the code generation plan: (1) add a step that executes the live smoke tests with a real key and records results before U1 hand-off (Checkpoint 1); (2) add Codespaces verification: automated integration tests with Codespaces-style Host and Origin headers, plus a real run in this codespace (CODESPACES=true, forwarding domain app.github.dev) with TRUSTED_ORIGIN set, port visibility checked as Private, and results recorded; (3) re-derive story-to-step traceability from each step's actual content and correct both the story list and the per-step story tags. Architecture and MVP scope unchanged."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 1 (Planning), Step 7 (changes requested)
+
+---
+
+## U1 Code Generation - Part 1 Plan Revised and Approval Prompt
+**Timestamp**: 2026-12-11T22:23:12Z
+**User Input**: (none - applying the team's requested changes)
+**AI Response**: "Updated aidlc-docs/construction/plans/u1-foundation-agent-core-code-generation-plan.md. (1) Added Step 23 'Live smoke test execution' (Checkpoint 1): runs RUN_LIVE_TESTS=1 pytest -m live with a team member's key from .env and records real results (per-check pass/fail, latency, approximate tokens, adapter fixes) in code/live-smoke-results.md; if no key is available the step stays unchecked and U1 is not handed off to U2. (2) Added Codespaces-style Host/Origin integration tests to Step 13 and Step 22 'Codespaces private port forwarding verification': TRUSTED_ORIGIN built from CODESPACE_NAME and GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, port visibility confirmed Private via gh (never made public), accepted/rejected request checks, unauthenticated forwarded request must not reach the app, browser confirmation by a team member, results recorded in code/codespaces-verification.md. (3) Re-derived story-to-step traceability from step content: US-9.1 Steps 2, 3, 4, 7, 8, 12, 13, 15, 17 (was 10, 13, 14, 15); US-9.2 Steps 2, 3, 4, 10 (was 3, 4, 9); US-9.3 Steps 2, 3, 4, 7, 8, 10, 11, 12, 13, 15, 17, 22 (was 8, 9, 11, 12, 13, 14, 15); US-9.4 Steps 2, 3, 4, 7, 8, 10, 12, 13 (was 3, 4, 7, 8, 13); US-9.5 Steps 2, 10 (was 9, 10); corrected per-step story tags (removed the wrong US-9.1 tag from Step 10); noted parts delivered by U3/U4 (place-lookup fallback, showing the partial note). Script check: story list and step tags are consistent. Architecture and MVP scope unchanged; plan now has 23 steps."
+**AI Prompt**: "Revised U1 code generation plan ready for final approval. Approve to start Part 2 (Generation), or request changes."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 1 (Planning), Step 6 (re-presented); awaiting explicit approval (Step 7)
+
+---
+
+## U1 Code Generation - Part 1 Plan Approval
+**Timestamp**: 2026-12-11T22:23:58Z
+**AI Prompt**: "Do you approve this revised plan (Steps 1-23) so I can start Part 2 and generate the U1 code?"
+**User Response**: "Approve & Continue to Code Generation.
+
+Please execute the approved U1 Code Generation Plan in order. Check off each step only after it is completed, keep audit.md and aidlc-state.md up to date, and run the required tests.
+
+Do not begin U2 until we have reviewed and approved the completed U1 implementation."
+**Status**: Approved (plan Steps 1-23, including python-multipart, U1-P3 split to U2, and network use during generation)
+**AI Response**: "Recorded approval. Marked Code Generation Part 1 complete in aidlc-state.md. Starting Part 2 at Step 1. U2 will not be started."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 1 APPROVED; Part 2 started
+
+---
+
+## U1 Code Generation - Part 2 Progress: Steps 1-5 Complete
+**Timestamp**: 2026-12-11T22:34:40Z
+**User Input**: (none - executing the approved plan)
+**AI Response**: "Completed and checked off plan Steps 1-5. Step 1 (project setup): pyproject.toml (uv, hatchling, runtime and dev dependency groups, ruff/mypy strict/pytest/coverage config, 'live' marker excluded by default), .python-version 3.12, uv.lock, .env.example rewritten with all U1 settings (OPENAI_API_KEY left empty), package and test directory skeleton. Step 2 (domain models and errors): domain/errors.py (catalog incl. new codes), clock.py, models.py, outfits.py; mypy strict clean. Step 3 (domain rules): units.py, weather_rules.py, typical_weather.py, geocoding_rules.py, jobs.py, privacy.py; ruff and mypy clean. Step 4 (business logic tests): tests/conftest.py (Hypothesis dev/ci profiles), tests/strategies/domain.py, tests/support/fixed.py, 9 example test files in tests/unit/domain/, 8 property test files in tests/unit/property/ (weather oracle, monotonicity, coat limit, exactly-one outcome, commutativity, round trips for every shared model, backoff bounds, safe_next, qualifier invariant). Results: 142 passed (dev profile) and 142 passed (HYPOTHESIS_PROFILE=ci); domain coverage 99%; ruff check, ruff format --check and mypy --strict on src and tests clean. One test bug found and fixed during the run (argument order in a weather property test); no production-code defects found. Step 5: code/business-logic-summary.md (modules, rule-to-function map, test list, results); cited rule IDs verified against business-rules.md."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2, Steps 1-5 of 23 complete; continuing with Step 6
+
+---
+
+## U1 Code Generation - Part 2 Progress: Steps 6-9 Complete
+**Timestamp**: 2026-12-11T22:41:40Z
+**User Input**: (none - executing the approved plan)
+**AI Response**: "Completed and checked off plan Steps 6-9. Step 6: config.py (Settings via pydantic-settings; strict TRUSTED_ORIGIN parser accepting only https://<dns-name>[:port], lowercased, port 443 dropped; allowed_origins and allowed_hosts computed once; load_settings raises SettingsError naming invalid settings without echoing values; key held as SecretStr; model names and NOMINATIM_CONTACT restricted to printable ASCII), logging_config.py (JSON formatter, recursive redaction of sensitive keys, request/job context variables, console plus daily rotating file with 90 backups, Uvicorn access log off), db/session.py (WAL, busy_timeout 5000 ms, foreign keys, short sessions), db/tables.py (jobs, cache_entries, notice_acknowledgements; aware-UTC timestamp type). Step 7: db/cache.py, db/jobs.py (compare-and-set transitions; apply_failure stores the domain policy outcome), db/profile.py (notice acknowledgement only; idempotent, race-safe). Step 8: example tests for config, logging, session and the three repositories; property test for the TRUSTED_ORIGIN parser; stateful PBT for the cache and job repository; acknowledgement idempotence property. Results: 217 passed (dev) and 217 passed (ci profile); ruff, ruff format and mypy --strict clean. Test isolation: an autouse fixture removes all ClosetCast settings from the environment and test settings never read .env (no .env exists in the workspace; no key was read). Step 9: code/repository-layer-summary.md. Open point carried to Step 22: record which Host header the Codespaces forwarding proxy delivers (both localhost and TRUSTED_ORIGIN hosts are allowed)."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2, Steps 1-9 of 23 complete; continuing with Step 10
+
+---
+
+## U1 Code Generation - Part 2 Progress: Step 10 Complete
+**Timestamp**: 2026-12-11T22:52:03Z
+**User Input**: (none - executing the approved plan)
+**AI Response**: "Completed and checked off Step 10 (HTTP tools, LLM adapter, agent engine, tool registry). Created tools/http.py (shared httpx client with the U1-S11 User-Agent, no redirects; Open-Meteo policy of 2 attempts with a 1 s wait on 5xx/network/timeout only; MinIntervalLimiter), tools/geocoding.py (Open-Meteo geocoding with qualifier selection, cache, stale fallback; not-found results are not cached), tools/weather.py (forecast within 16 days, typical weather from one archive request over the 5-year window, stale fallback for typical weather only, WEATHER_UNAVAILABLE; GetWeatherArgs agent tool), agent/llm.py (provider-neutral message types; LLMClient protocol; OpenAILLMClient on the Responses API with store=False, SDK retries off, tenacity 3 attempts honoring Retry-After capped at 20 s, error translation per NFR Design 2.2, AIStatusListener hook, metadata-only logging), agent/tools_registry.py, agent/prompts (shared rules, delimiter handling that neutralizes delimiter look-alikes), agent/usecases.py, agent/engine.py (181 lines). Findings during generation: (1) the installed OpenAI SDK 3.67 uses its own httpx2 package, so adapter tests use an httpx2 MockTransport instead of respx; (2) a field/type name clash in GetWeatherArgs was caught by the tests and fixed; (3) one engine property was corrected: refused or invalid tool calls count toward the cap, so the invariant is executed <= counted <= 8. Tests: tools (http, geocoding, weather), agent (adapter, registry, engine, use cases), engine properties (bounded turns and calls with a model that never stops calling tools; always-rejecting validator ends in LLM_OUTPUT_INVALID). Results: 286 passed (dev) and 286 passed (ci profile); ruff, ruff format and mypy --strict clean; coverage of domain, tools and agent 96%. No network and no key were used."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2, Steps 1-10 of 23 complete; continuing with Step 11
+
+---
+
+## U1 Code Generation - Part 2 Progress: Steps 11-12 Complete
+**Timestamp**: 2026-12-11T22:55:28Z
+**User Input**: (none - executing the approved plan)
+**AI Response**: "Completed and checked off Steps 11 and 12. Step 11: jobs/runner.py (handler registry with payload models validated on enqueue and at claim; wake-up event plus 1 s check; per-type concurrency 3/1; failures through domain.jobs.after_failure; resume_blocked; graceful shutdown with 5 s grace, cancelled jobs stay running and are re-queued at the next startup; dispatch/drain for deterministic tests). Tests: test_runner.py (success, payload validation, temporary retry after backoff, blocked pause and resume, plan_trip 3 attempts, plan_trip blocked fails at once, crash -> INTERNAL_ERROR, concurrency limits, background loop wake-up, shutdown and restart re-queue) and the stateful test_runner_stateful.py (runner + repository vs. a model with a fake clock; concurrency limits). Step 12: services/ai_status.py (BR-D1-D5; implements the adapter's AIStatusListener; resume hook to the runner), services/deadline.py (60 s wrapper -> LLM_UNAVAILABLE 'deadline exceeded', pending work cancelled), services/privacy.py (gate, acknowledge, return path), services/health.py (BR-H1-H4), services/context_builder.py (geocode, weather per unique day in parallel, WeatherNeeds per day, labels for typical/stale data, past days rejected before any weather call). Tests for each service plus the privacy-gate property (allowed iff the current version is acknowledged). Results: full unit suite 317 passed; ruff, ruff format and mypy --strict clean."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2, Steps 1-12 of 23 complete; continuing with Step 13
+
+---
+
+## U1 Code Generation - Part 2 Progress: Steps 13-14 Complete
+**Timestamp**: 2026-12-11T23:02:27Z
+**User Input**: (none - executing the approved plan)
+**AI Response**: "Completed and checked off Steps 13 and 14. Step 13: security/middleware.py (six pure-ASGI layers in the NFR Design order; shared apply_security_headers used by the headers layer and the error catcher; per-route BodyLimits table with U1 constants for the photo batch (210 MB) and PDF (6 MB) routes that U2/U4 register, so U1 does not fix their paths), security/uploads.py (image cleaning and storage, PDF text extraction), api/errors.py (error mapper and responder: JSON for /api and /health, alert partial with HX-Retarget for HTMX requests, full page otherwise), api/routes/health.py, api/routes/jobs.py, api/deps.py, container.py (startup steps 3-8, Overrides test seams), main.py (create_app, lifespan, run() binding to 127.0.0.1 with proxy_headers off). Decisions made within the approved design and recorded in code/api-layer-summary.md: (1) HTMX error partials keep the real HTTP status and Step 15 configures HTMX to swap error responses (the functional design does not specify the mechanism); (2) unknown JSON keys are reported as 'unknown field' so client-chosen key names are never reflected (stricter reading of BR-E2, found by the error-body property test); (3) FastAPI wraps body-read failures in an HTTP 400, so the mapper uses the wrapped ClosetCastError (keeps BODY_TOO_LARGE). Two test mistakes found and fixed during the run (wrong expected status for CITY_NOT_FOUND; a startup test that seeded a different database file). Tests: integration tests for middleware (incl. Codespaces Host/Origin cases and X-Forwarded-Host never widening the allowlist), errors, health, jobs API and startup; upload unit tests; error-body property test. Results: 392 passed (dev) and 392 passed (ci profile); ruff, ruff format and mypy --strict clean. Step 14: code/api-layer-summary.md."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2, Steps 1-14 of 23 complete; continuing with Step 15
+
+---
+
+## U1 Code Generation - Part 2 Progress: Steps 15-17 Complete
+**Timestamp**: 2026-12-11T23:09:54Z
+**User Input**: (none - executing the approved plan)
+**AI Response**: "Completed and checked off Steps 15, 16 and 17. Step 15 (web shell): web/templating.py (NAV, PageContext, base context with AI banner, health text and alerts; TemplateErrorRenderer), web/routes/pages.py (home, privacy notice GET/POST with safe next handling and version check, POST /ai/resume, job status partial that polls every 2 s until the job is final, placeholder pages for paths no unit has claimed yet, ensure_ai_allowed for later units), templates (base, macros, home, privacy notice, placeholder, errors/404, errors/500, partials/alert, partials/job_status), static app.js and app.css (no inline scripts or styles, CSP-compatible). Decisions made within the approved design: (1) added templates/errors/error.html, a generic full-page error template for mapped errors other than 404/500 (not listed in the plan; needed so every ClosetCastError has a non-HTMX page); (2) AI banner texts aligned word for word with frontend-components 2.3; (3) added ProfileRepository.notice_acknowledgement and PrivacyService.acknowledgement so the notice page can show when it was accepted; (4) HTMX configured through the htmx-config meta tag (responseHandling swaps 4xx/5xx responses, allowEval false, selfRequestsOnly true), which is the mechanism referenced in the Step 13 entry; (5) next values longer than the limit fall back to '/' instead of a 422, and redirect targets are URL-encoded; (6) the accepted date is rendered without the platform-specific %-d format. Step 16 (vendored assets): htmx.min.js 2.0.11 (0BSD) and pico.min.css 2.1.1 (MIT) copied from the npm registry tarballs after checking the tarball sha512 integrity and that the CDN copies are byte-identical; SHA-256 checksums, sources, licenses and update procedure recorded in static/vendor/VENDORED.md. Step 17 (frontend tests): tests/support/a11y.py (lang, one h1, landmarks, img alt, labelled inputs, named buttons and links, unique ids, no inline script/style, data-testid on interactive elements), tests/support/timing.py, tests/integration/test_pages.py (a11y on every U1 page incl. accepted notice and error pages; not_configured, paused_auth and paused_quota banners; AI button macro disabled only when not configured; privacy redirect and unsafe next values; out-of-date notice version; cross-site POST refused; Resume AI; job status partial polls until final, failed job shows its code; HTMX 404 partial; 404 and 500 pages; non-AI pages under 1 s), tests/unit/test_vendored_assets.py, tests/unit/test_test_support.py (the a11y checker reports each problem it claims to; the 500-item closet generator is valid). One test mistake found and fixed: a test expected AI buttons to be disabled while AI is paused, but CQ10 keeps them enabled when paused (only not_configured disables them); the code was right. Note for Step 19: the installed ruff also formats Python code blocks inside Markdown, so the format check (here and in CI) is scoped to src and tests to leave the design documents unchanged. Results: 447 passed (dev) and 447 passed (ci profile); ruff check, ruff format --check src tests and mypy --strict clean. No network and no key were used by the tests."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2, Steps 1-17 of 23 complete; continuing with Step 18
+
+---
+
+## U1 Code Generation - Part 2 Progress: Steps 18-21 Complete
+**Timestamp**: 2026-12-11T23:17:56Z
+**User Input**: (none - executing the approved plan)
+**AI Response**: "Completed and checked off Steps 18 to 21. Step 18: code/frontend-summary.md. Step 19: tests/live/conftest.py and tests/live/test_smoke.py (the five U1-M4 checks: structured text with the fast model, structured output from an image with the fast model, a get_weather tool round trip through the real AgentEngine with the agent model, Open-Meteo forecast and archive, Open-Meteo geocoding; latency per check printed and written to data/live-smoke-results.json with check names, outcomes, latency and model names only, never the key, prompts or responses; the key is read only from the gitignored .env; deselected by default through addopts and skipped unless RUN_LIVE_TESTS=1; fails rather than skips if RUN_LIVE_TESTS=1 and no key is set, so Checkpoint 1 cannot pass by accident). .github/workflows/ci.yml: pull requests and pushes to main; read-only token; actions/checkout v7.0.1 and astral-sh/setup-uv v10.4.2 pinned by commit SHA (resolved with git ls-remote; input names checked against each action.yml at that SHA); uv pinned to 0.9.30; uv sync --locked; ruff check and format check; mypy --strict src tests; pytest with HYPOTHESIS_PROFILE=ci and coverage (60% overall, 80% for domain/ and tools/ as separate coverage report steps); pip-audit --strict on a hash-pinned uv export. Decision: pip-audit runs with --disable-pip on the hash-pinned export because building its temporary venv failed in the codespace; this audits the same locked set. Every CI command was run locally and passed. Step 20: README.md gained Running ClosetCast (setup with uv, .env, full-disk-encryption check, run, Codespaces with TRUSTED_ORIGIN built from CODESPACE_NAME and GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, port kept Private, data-at-rest note, backup and restore of data/, quality gate, live smoke test, pip-audit, SBOM via cyclonedx-py, tested) and an updated repository structure; code/README.md (summary index, deployment artifacts with migration scripts N/A, story-to-code map, property-to-test map). Step 21: quality-gate sanity run recorded in code/README.md: ruff and format clean, mypy --strict clean (140 files), 447 passed in the dev and ci profiles, coverage 96% overall, 99% domain, 94% tools, pip-audit no known vulnerabilities."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2, Steps 1-21 of 23 complete; continuing with Step 22
+
+---
+
+## U1 Code Generation - Part 2 Progress: Step 22 Automated Checks Done; Browser Confirmation and Step 23 Pending
+**Timestamp**: 2026-12-11T23:22:13Z
+**User Input**: (none - executing the approved plan)
+**AI Response**: "Step 22 (Codespaces private port forwarding verification) executed up to the point that needs a team member. Two gaps were found and fixed before the run: (1) NFR Design 3.4 says token counts are summed per request in the request context, but the request log line did not have them. Added logging_config.TokenUsage, track_tokens() and record_llm_call(); the LLM adapter records each call; the request log line now has llm_calls, tokens_in and tokens_out. (2) Step 22 requires reading the Host and Origin the app received from its request log, but NFR Design 5 did not list them as request-log fields. Added host and origin (as received, before the allowlist checks, capped at 200 characters; they identify the app's own URL, not user data). nfr-design-patterns.md section 5 and code/api-layer-summary.md were updated. Checked whether requirements and user stories needed changes: none needed, because U1-P4 and U1-S9 already require per-request latency and per-call token logging and this change adds no user data to logs. Tests were added: test_logging_config (totals from parallel tasks, no-op outside a request), test_llm_adapter (one call adds its tokens), and test_middleware (the log line records the received host and origin and is capped; the query string is never logged). The live smoke test now also records per-check LLM calls and token totals, which Step 23 needs for 'approximate token usage'. Results: 450 passed (dev and ci profiles); ruff, format and mypy --strict clean. Step 22 run: the app was started with uv run closetcast, TRUSTED_ORIGIN built from CODESPACE_NAME and GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, no OpenAI key, and a scratch DATA_DIR. It listens on 127.0.0.1:8000 only. gh codespace ports shows port 8000 as private (checked twice; visibility never changed). All 12 automated Host/Origin checks against 127.0.0.1:8000 matched the expected behaviour with all security headers present: Codespaces Host plus trusted Origin POSTs gave 303; missing, other-codespace, other-port and null Origins gave 403 ORIGIN_NOT_ALLOWED; unknown Hosts gave 400 HOST_NOT_ALLOWED, including when X-Forwarded-Host held the trusted host. Unauthenticated requests to the real forwarded URL received 302 to GitHub sign-in (GET) and 401 (POST), and the app's request log line count did not change. Results are recorded in code/codespaces-verification.md. The app was restarted with fresh data and is running for the team browser check. Step 22 stays unchecked until a team member confirms in the browser (home page with the not-configured banner, privacy 'I understand' POST, /health ok); the Host and Origin received through the proxy will then be read from the request log. Step 23 (live smoke test) cannot run yet: there is no .env with an OPENAI_API_KEY in the workspace. Per the plan, the step stays unchecked, Checkpoint 1 is not met, and U1 is not handed off to U2."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2, Steps 1-21 of 23 complete; Step 22 waiting for team browser confirmation; Step 23 waiting for a team member's OpenAI key in .env
+
+---
+
+## U1 Code Generation - Session Paused for Handoff
+**Timestamp**: 2026-12-11T23:29:55Z
+**User Input**: "We are pausing the U1 Construction session here and handing off the remaining verification steps to another team member.
+
+Before we stop, please:
+
+1. Verify that audit.md contains all questions, answers, reasoning, discussions, design changes, approvals, and implementation decisions from today's session.
+2. Verify that aidlc-state.md accurately reflects our current progress. Steps 22 and 23 must remain incomplete, and U1 must not be marked as approved.
+3. Create a handoff document at reports/u1-handoff.md containing:
+   - Completed stages and implementation steps
+   - Current testing and coverage results
+   - Remaining tasks for Steps 22 and 23
+   - Exact instructions and commands for completing the browser verification and live smoke tests
+   - Relevant files and documentation
+   - Instructions for resuming AI-DLC in a fresh Claude Code session
+4. Check that no API keys or secrets are included in the repository.
+5. Do not proceed with further implementation or begin U2."
+**AI Response**: "(1) audit.md check: today's session has entries for the session start, the Functional Design answers (Q1-Q26) and clarifications (CQ1-CQ12), the NFR Requirements answers (Q1-Q19) and the Q9 clarification, the NFR Design answers (Q1-Q13), each artifact-generation and approval prompt, the four approvals with verbatim responses, the plan feedback and revision, and progress entries for Steps 1-22 with the decisions and design changes made during generation. Every message the team typed in this session was compared with audit.md and appears verbatim; the only text not in the log is editor context attached by the IDE (opened file names, and the plan text selected when the plan feedback was sent), which was not typed by the team. This message is logged here. (2) aidlc-state.md: stage progress was already correct (Steps 22-23 open, U1 Code Generation unchecked). The Current Stage line now says the session is paused for handoff with Checkpoint 1 not met and U1 not approved. The Workspace State section, which still described the empty pre-construction workspace, was updated to the current code, language and build system. Plan checkboxes are unchanged: Steps 22 and 23 and US-9.1 to US-9.5 remain unchecked. (3) Created reports/u1-handoff.md, covering completed stages and steps, generation decisions, test and coverage results, the remaining work for Steps 22 and 23 with exact commands, relevant files, and a resume prompt for a fresh Claude Code session. The handoff warns that all U1 work is still uncommitted in this codespace and must be committed and pushed before another team member, who has to use their own codespace, can continue. One claim in it (an empty OPENAI_API_KEY environment variable overrides a key in .env) was verified with a throwaway .env in the scratch folder. (4) Secrets check: 236 repository files (tracked and untracked, not ignored) and the full git history were scanned for OpenAI, GitHub, AWS and Slack token patterns, private keys and non-empty key assignments; none were found. There is no .env and no data/ folder in the repository; .env.example has an empty OPENAI_API_KEY; the only key-like strings are obvious fakes in tests; the codespace name does not appear in any repository file. (5) No further implementation: the only code-adjacent action was stopping the ClosetCast server started for the browser check. Final quality gate before the pause: ruff, format and mypy --strict clean; 450 passed (ci profile); coverage 96% overall, domain 99%, tools 94%. U2 was not started."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2 PAUSED; Steps 1-21 of 23 complete; Steps 22-23 open; Checkpoint 1 not met; U1 not approved
+
+---

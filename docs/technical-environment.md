@@ -3,6 +3,7 @@
 > **Change log**
 > - **2026-11-19 (AI-DLC Requirements Analysis):** LLM provider changed from Google Gemini to **OpenAI** by team decision (requirement-verification Q18, clarification Q2–Q4; see `aidlc-docs/audit.md`). All Gemini / `google-genai` references below were replaced with OpenAI / `openai` equivalents.
 > - **2026-11-23 (after Inception):** Planned OpenAI models named by team decision: `gpt-6-luna` for `OPENAI_MODEL_FAST` and `gpt-6.2-sol` for `OPENAI_MODEL_AGENT` (see `aidlc-docs/audit.md`). No requirement, story, design, or unit changed.
+> - **2026-12-11 (U1 NFR Requirements):** by team decision (see `aidlc-docs/construction/u1-foundation-agent-core/nfr-requirements/`): the OpenAI adapter uses the **Responses API**; Python **3.12** minimum; database access uses synchronous SQLModel repositories with SQLite in WAL mode; the quality gate also runs in a **GitHub Actions** workflow; **all JavaScript lives in vendored static files** (no inline scripts, per NFR-S.3; this replaces the "small inline scripts" allowance below) and HTMX is **vendored** (no CDN); development in **GitHub Codespaces** is supported through one explicitly configured trusted HTTPS origin, with the forwarded port kept Private.
 
 ## Project Technical Summary
 

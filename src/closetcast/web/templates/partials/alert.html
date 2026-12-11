@@ -1,0 +1,12 @@
+<div role="alert" class="inline-alert" data-testid="alert-message">
+  <p>{{ alert.message }}{% if alert.code %} <small data-testid="alert-code">({{ alert.code }})</small>{% endif %}</p>
+  {% if alert.fields %}
+  <ul data-testid="alert-field-list">
+    {% for field, problem in alert.fields %}<li><strong>{{ field }}</strong>: {{ problem }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if alert.request_id %}<p><small>Reference: <span data-testid="alert-request-id">{{ alert.request_id }}</span></small></p>{% endif %}
+  {% if alert.retry_url %}
+  <form method="post" action="{{ alert.retry_url }}"><button type="submit" data-testid="alert-retry-button">Try again</button></form>
+  {% endif %}
+</div>

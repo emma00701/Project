@@ -38,7 +38,7 @@ Security-critical components (NFR-S.8) are marked 🔒.
 
 ### C1 Web UI (`web/`)
 - **Purpose**: Server-rendered pages and HTMX partials for every user flow.
-- **Responsibilities**: Render pages (`/`, `/closet`, `/profile`, `/today`, `/occasions`, `/occasions/{id}`, `/trips`, `/trips/{id}`, `/gaps`); handle form posts; return partials for polling and inline edits; show stable error messages; render the privacy notice (US-9.1).
+- **Responsibilities**: Render pages (`/`, `/closet`, `/profile`, `/today`, `/occasions`, `/occasions/{id}`, `/trips`, `/trips/{id}`, `/gaps`); handle form posts; return partials for polling and inline edits; show stable error messages; render the privacy notice page `/privacy-notice` (US-9.1); handle "Resume AI" (`POST /ai/resume`); show the "AI not configured" and "AI paused" banners (updated 2026-12-11, U1 FD).
 - **Interfaces**: HTTP (HTML). Calls services (C5) only. Templates use Jinja2 autoescaping; static assets (HTMX, Pico CSS, app JS) are vendored, with no inline scripts (NFR-S.3).
 
 ### C2 JSON API (`api/routes/`)
@@ -93,7 +93,7 @@ Security-critical components (NFR-S.8) are marked 🔒.
 
 ### C12 Job Runner (`jobs/`)
 - **Purpose**: Background work with concurrency limits that survives restarts (AD-4).
-- **Responsibilities**: Store jobs in the `job` table; one asyncio worker loop with a configurable concurrency limit; dispatch to handlers (`tag_photo`, `plan_trip`); update progress and status; retry with backoff; resume pending jobs at startup; when the LLM is unavailable, keep tagging jobs queued and retry them later (US-9.3).
+- **Responsibilities**: Store jobs in the `job` table; one asyncio worker loop with a configurable concurrency limit; dispatch to handlers (`tag_photo`, `plan_trip`); update progress and status; retry with backoff; resume pending jobs at startup; when the LLM is unavailable, keep tagging jobs in `waiting_retry` and retry them later; on a missing or rejected key or used-up credits, pause them (`waiting_retry` with no next-attempt time) until resumed (US-9.3; updated 2026-12-11, U1 FD).
 - **Interfaces**: `JobRunner.enqueue(...)`, `JobRunner.get(...)`, `start()`, `stop()`.
 
 ### C13 Knowledge (`knowledge/`)

@@ -84,7 +84,7 @@ The critical path is never cut: closet (U2) → daily outfit (U3) → trip (U4) 
 - **Components**: C1 (base layout, error pages, privacy notice), C2 (`/health`, error mapping), C3, C4, C6, C7, C8, C9 (weather, geocoding), C10 (models, errors, `validate_outfit`, weather rules, units), C11 (session, base tables, JobRepository, CacheRepository), C12, C14, ContextBuilder (weather and geocoding parts), HealthService.
 - **Provides**: all shared contracts; `AppContainer`; `FakeLLMClient`; test fixtures; the confirmed OpenAI call shapes (live smoke test).
 - **Construction stages**: Functional Design ✔ (shared models, error codes, weather rules, job lifecycle) · NFR Requirements ✔ (security controls, Hypothesis PBT-09, timeouts and retries, OpenAI models) · NFR Design ✔ (middleware order, logging, retry and backoff, job runner) · Code Generation ✔
-- **PBT targets**: `validate_outfit` (invariants), weather rule checks, °C/°F round-trip, Pydantic model serialization round-trips, cache time-to-live logic, job state transitions (stateful PBT, PBT-06).
+- **PBT targets**: `validate_outfit` (invariants), weather rule checks, °C/°F round-trip, Pydantic model serialization round-trips, cache time-to-live logic, job state transitions (stateful PBT, PBT-06), agent engine tool-call cap with a scripted fake LLM (added 2026-12-11, U1 FD Q26).
 
 ## U2: Closet, Profile & Gaps
 - **Owner**: May Wu · **Stories**: US-1.1–1.6, US-2.1–2.3, US-7.1, US-7.2

@@ -16,7 +16,8 @@ class LLMClient(Protocol):
         self, *, system: str, messages: list[AgentMessage],
         tools: list[ToolDeclaration], output_schema: type[T],
     ) -> ToolCallRequest | FinalOutput[T]: ...
-    # Raises LLMNotConfiguredError, LLMUnavailableError, LLMOutputInvalidError
+    # Raises LLMNotConfiguredError, LLMUnavailableError, LLMAuthFailedError,
+    #        LLMQuotaExhaustedError, LLMOutputInvalidError (updated 2026-12-11, U1 FD)
 
 class Clock(Protocol):
     def today(self) -> date: ...   # injectable for deterministic tests
@@ -26,7 +27,7 @@ class Clock(Protocol):
 
 | Method | Input | Output | Notes |
 | --- | --- | --- | --- |
-| `AgentEngine.run(config, context, user_data)` | `UseCaseConfig`, pre-gathered `PlanningContext`, delimited user text | `AgentResult[T]` (`output: T`, `partial: bool`, `note: str \| None`, `tool_calls: int`) | Enforces the 8-call cap; user data never goes into the system prompt |
+| `AgentEngine.run(config, context, user_data, validator)` | `UseCaseConfig`, pre-gathered `PlanningContext`, delimited user text, `validator: Callable[[T], list[str]]` supplied by the service (updated 2026-12-11, U1 FD Q4) | `AgentResult[T]` (`output: T`, `partial: bool`, `note: str \| None`, `tool_calls: int`, `validation_retry_used: bool`) | Enforces the 8-call cap; user data never goes into the system prompt; on validator problems, one corrective turn with tools disabled, then `LLM_OUTPUT_INVALID` |
 | `UseCaseConfig` (dataclass) | `name`, `system_prompt`, `allowed_tools`, `output_schema`, `model_role` | — | Configs: `DAILY`, `OCCASION`, `TRIP`, `REFINE`, `GAP_DETAILS` |
 
 ## C7 Tool Registry
@@ -62,7 +63,8 @@ class Clock(Protocol):
 | --- | --- | --- |
 | `validate_outfit(outfit, closet_ids)` | `Outfit`, `Iterable[int]` | `Outfit` or raises `UNKNOWN_CLOSET_ITEM` / `DUPLICATE_CLOSET_ITEM` |
 | `check_composition(outfit, items, needs)` | `Outfit`, `list[ClosetItem]`, `OutfitNeeds` | `list[CompositionIssue]` (D8) |
-| `check_weather_fit(outfit, items, weather)` | … | `list[WeatherViolation]` (NFR-Q.2) |
+| `check_weather_fit(outfit, items, weather, sensitivity)` | `Outfit`, `list[ClosetItem]`, `DailyWeather`, `TemperatureSensitivity` | `WeatherFitResult` (violations and unmet needs; NFR-Q.2; updated 2026-12-11, U1 FD) |
+| `weather_needs(weather, sensitivity)` | `DailyWeather`, `TemperatureSensitivity` | `WeatherNeeds` (outerwear required, light layer only, rain layer required) (added 2026-12-11, U1 FD) |
 | `recently_worn(worn_log, day, window_days=3)` | … | `set[int]` (A3) |
 | `rank_items(items, preferences, recently_worn)` | … | `list[ClosetItem]` (D9, D10) |
 | `optimize_packing(days, items, budget, rewear_rules)` | `list[DayOutfit]`, `list[ClosetItem]`, `LuggageBudget`, `RewearRules` | `PackingResult` (checklist, matrix, overflow explanation); deterministic |
@@ -74,10 +76,10 @@ class Clock(Protocol):
 | Repository | Key methods |
 | --- | --- |
 | `ClosetRepository` | `add(item)`, `get(id)`, `list(filters)`, `update(id, changes)` (writes change log), `delete(id)` (soft-marks in plans), `ids()` |
-| `ProfileRepository` | `get_profile()`, `save_profile(p)`, `add_rating(r)`, `ratings_summary(limit)`, `preferences()`, `log_worn(date, item_ids)`, `worn_log(since)`, `notice_acknowledged()`, `acknowledge_notice()` |
+| `ProfileRepository` | `get_profile()`, `save_profile(p)`, `add_rating(r)`, `ratings_summary(limit)`, `preferences()`, `log_worn(date, item_ids)`, `worn_log(since)`, `notice_acknowledged(version)`, `acknowledge_notice(version)` |
 | `PlanRepository` | `get_daily(date)`, `save_daily(date, rec)`, `save_occasion(p)`, `get_occasion(id)`, `list_occasions()`, `save_trip(p)`, `get_trip(id)`, `list_trips()`, `save_packing(trip_id, r)`, `save_gaps(plan_ref, gaps)` |
-| `JobRepository` | `create(type, payload)`, `claim_next()`, `update_progress(id, …)`, `complete(id, result)`, `fail(id, code)`, `pending()` |
-| `CacheRepository` | `get(kind, key)`, `put(kind, key, value, ttl)` |
+| `JobRepository` | `create(type, payload)`, `claim_next(now)`, `update_progress(id, …)`, `complete(id, result)`, `fail(id, code)`, `schedule_retry(id, code, next_attempt_at \| None)`, `resume_blocked()`, `requeue_running()`, `counts()` (updated 2026-12-11, U1 FD) |
+| `CacheRepository` | `get(kind, key, now) → CacheHit \| None` (fresh or expired-within-grace, with `fetched_at` and `stale`), `put(kind, key, value, ttl)` (updated 2026-12-11, U1 FD) |
 
 ## C12 Job Runner
 
@@ -108,12 +110,13 @@ class Clock(Protocol):
 | Function / class | Purpose |
 | --- | --- |
 | `SecurityHeadersMiddleware` | Adds the NFR-S.3 headers |
-| `HostAllowlistMiddleware` | Rejects Hosts other than `127.0.0.1` / `localhost` (400) |
-| `OriginCheckMiddleware` | Rejects state-changing requests with a foreign or missing `Origin` (403), or uses a CSRF token |
+| `HostAllowlistMiddleware` | Rejects Hosts other than `127.0.0.1` / `localhost` and the host of the optional `TRUSTED_ORIGIN` (400 `HOST_NOT_ALLOWED`) (updated 2026-12-11, U1 NFR Requirements) |
+| `OriginCheckMiddleware` | Rejects state-changing requests whose `Origin` is missing or not in the allowed set (localhost origins plus the optional HTTPS `TRUSTED_ORIGIN`; no wildcards) (403 `ORIGIN_NOT_ALLOWED`); no CSRF token (updated 2026-12-11, U1 NFR Requirements) |
 | `BodySizeLimitMiddleware` | Rejects bodies over the configured maximum (413) |
 | `RequestIdMiddleware` | Assigns a request ID and binds it to the log context |
+| Middleware order (added 2026-12-11, U1 NFR Design) | Outermost first: RequestId → SecurityHeaders → error catcher → HostAllowlist → BodySizeLimit → OriginCheck → routes. The error catcher also applies the shared header function to every response it builds |
 | `validate_and_store_image(upload) → StoredImage` | Pillow check, EXIF strip, downscale, UUID name |
 | `extract_pdf_text(upload) → str` | Size and page limits, pypdf |
 
 ## Error Codes (stable, initial set)
-`INVALID_IMAGE`, `IMAGE_TOO_LARGE`, `BATCH_TOO_LARGE`, `PDF_TOO_LARGE`, `PDF_NO_TEXT`, `CITY_NOT_FOUND`, `PROFILE_MISSING`, `CLOSET_EMPTY`, `ITINERARY_UNPARSEABLE`, `EVENT_INCOMPLETE`, `UNKNOWN_CLOSET_ITEM`, `DUPLICATE_CLOSET_ITEM`, `LLM_NOT_CONFIGURED`, `LLM_UNAVAILABLE`, `LLM_OUTPUT_INVALID`, `WEATHER_UNAVAILABLE`, `PLACES_UNAVAILABLE`, `GEOCODING_UNAVAILABLE`, `TAGGING_FAILED`, `JOB_NOT_FOUND`, `PLAN_NOT_FOUND`. Functional Design may add codes; existing codes never change meaning.
+`INVALID_IMAGE`, `IMAGE_TOO_LARGE`, `BATCH_TOO_LARGE`, `PDF_TOO_LARGE`, `PDF_NO_TEXT`, `CITY_NOT_FOUND`, `PROFILE_MISSING`, `CLOSET_EMPTY`, `ITINERARY_UNPARSEABLE`, `EVENT_INCOMPLETE`, `UNKNOWN_CLOSET_ITEM`, `DUPLICATE_CLOSET_ITEM`, `LLM_NOT_CONFIGURED`, `LLM_UNAVAILABLE`, `LLM_OUTPUT_INVALID`, `WEATHER_UNAVAILABLE`, `PLACES_UNAVAILABLE`, `GEOCODING_UNAVAILABLE`, `TAGGING_FAILED`, `JOB_NOT_FOUND`, `PLAN_NOT_FOUND`, and (added 2026-12-11, U1 FD) `VALIDATION_ERROR`, `NOT_FOUND`, `HOST_NOT_ALLOWED`, `ORIGIN_NOT_ALLOWED`, `BODY_TOO_LARGE`, `PRIVACY_NOTICE_REQUIRED`, `LLM_AUTH_FAILED`, `LLM_QUOTA_EXHAUSTED`, `INTERNAL_ERROR`. The full catalog with HTTP status and user message is in `construction/u1-foundation-agent-core/functional-design/domain-entities.md`. Functional Design may add codes; existing codes never change meaning.

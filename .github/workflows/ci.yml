@@ -1,0 +1,60 @@
+# ClosetCast quality gate (U1-M1, NFR-M.3). Live tests (OpenAI, Open-Meteo) never run here.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      HYPOTHESIS_PROFILE: ci
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.30"
+          python-version: "3.12"
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check src tests
+
+      - name: Format check
+        # Scoped to code: this ruff version would also reformat Python blocks in Markdown docs.
+        run: uv run ruff format --check src tests
+
+      - name: Type check
+        run: uv run mypy --strict src tests
+
+      - name: Tests with coverage (overall >= 60%)
+        run: uv run pytest --cov --cov-report=term
+
+      - name: Coverage of domain/ >= 80%
+        run: uv run coverage report --include="src/closetcast/domain/*" --fail-under=80
+
+      - name: Coverage of tools/ >= 80%
+        run: uv run coverage report --include="src/closetcast/tools/*" --fail-under=80
+
+      - name: Dependency audit
+        run: |
+          # Hash-pinned export of uv.lock; --disable-pip audits it without building a venv.
+          uv export --locked --no-emit-project --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
+          uv run pip-audit --strict --disable-pip --requirement "$RUNNER_TEMP/requirements.txt"

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import ai_button %}
+{% block content %}
+<h1>ClosetCast</h1>
+<p>Plan outfits from the clothes you already own, for today, for events and for trips.</p>
+<ul>
+  <li><a href="/closet" data-testid="home-closet-link">Build your closet</a> from photos.</li>
+  <li><a href="/today" data-testid="home-today-link">Get today's outfit</a> for your weather and plans.</li>
+  <li><a href="/occasions" data-testid="home-occasions-link">Plan for an event</a>.</li>
+  <li><a href="/trips" data-testid="home-trips-link">Plan a trip</a> and a packing list.</li>
+</ul>
+{% endblock %}

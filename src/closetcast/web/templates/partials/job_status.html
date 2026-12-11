@@ -1,0 +1,17 @@
+<div class="job-status" aria-live="polite" data-testid="job-status"{% if poll_url %} hx-get="{{ poll_url }}" hx-trigger="every {{ poll_seconds }}s" hx-swap="outerHTML"{% endif %}>
+  <ul>
+    {% for status in statuses %}
+    <li data-testid="job-status-row" data-job-id="{{ status.id }}">
+      <span>{{ "Photo tagging" if status.type == "tag_photo" else "Trip planning" }}</span>:
+      <strong data-testid="job-status-text">{{ status.display_status }}</strong>
+      {% if status.type == "plan_trip" and not status.final %}
+      <progress max="100" value="{{ status.progress }}" aria-label="Trip planning progress">{{ status.progress }}%</progress>
+      {% endif %}
+      {% if status.state == "failed" %}
+      <small data-testid="job-status-error">({{ status.last_error_code or "INTERNAL_ERROR" }})</small>
+      {% if retry_url %}<form method="post" action="{{ retry_url }}"><button type="submit" data-testid="job-status-retry-button">Retry</button></form>{% endif %}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>

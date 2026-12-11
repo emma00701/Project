@@ -30,10 +30,10 @@ Source key: **V** = `docs/vision.md`, **T** = `docs/technical-environment.md`, *
 | D2 | Batch photo upload: up to **20 photos per batch**, tagged in a background queue with limited concurrency and retry/backoff on rate limits | Q2 = X, CQ1 = C |
 | D3 | Trips may span multiple cities; each day has its own city | Q3 = A |
 | D4 | Daily outfit uses the home city from the profile, with an optional per-request city override | Q4 = A |
-| D5 | Forecast within 16 days; beyond that, the average of the same calendar dates over the past 5 years, labeled "based on typical weather" | Q5 = A |
+| D5 | Forecast within 16 days; beyond that, the average of the same calendar dates over the past 5 years, labeled "based on typical weather". The label also states why typical weather was used (date more than 16 days away, or forecast unavailable) (updated 2026-12-11, U1 Functional Design) | Q5 = A, U1 FD CQ6 |
 | D6 | Dress-code guidance: curated local guide first; the LLM fills gaps from its own knowledge, labeled "low confidence" and leaning more formal | Q6 = A |
 | D7 | Curated guide covers about 15–20 common event and venue types | Q7 = A |
-| D8 | Every outfit includes a top and bottom (or a dress) plus shoes; outerwear only when weather or dress code needs it; accessories optional | Q8 = A |
+| D8 | Every outfit includes a top and bottom (or a dress) plus shoes; outerwear only when weather or dress code needs it; accessories optional. One-piece garments (jumpsuits, overalls) are tagged `dress`. Weather thresholds for outerwear, coats and light layers are defined in `construction/u1-foundation-agent-core/functional-design/business-rules.md` (updated 2026-12-11, U1 Functional Design) | Q8 = A, U1 FD Q2, Q8–Q10, CQ1–CQ3 |
 | D9 | Ratings affect later recommendations both as structured preferences used by code and as a summary given to the agent | Q9 = C |
 | D10 | Variety: an "I wore this" button logs worn items; recently worn items are avoided | Q10 = B |
 | D11 | Luggage capacity uses a bulk score per category and warmth, with a capacity budget per luggage size | Q11 = B |
@@ -75,7 +75,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 - **FR-1.1** The user can upload clothing photos (JPEG, PNG or WebP; ≤ 10 MB each; one item per photo), up to **20 per batch** (D2).
 - **FR-1.2** Each photo is checked by Pillow (not by file extension), EXIF-stripped, re-oriented, downscaled to ≤ 1024 px on the long side, and stored as `data/images/<uuid>.jpg`.
 - **FR-1.3** Tagging runs in a background queue with limited concurrency and retry with exponential backoff on `429` and temporary errors. The UI polls the status every 2 seconds and shows per-photo progress (pending / tagged / failed).
-- **FR-1.4** The vision model (`OPENAI_MODEL_FAST`) returns structured tags: category, subcategory, primary and secondary color, pattern, formality (1–5), warmth (1–5), season(s) and rain suitability. These are validated against a Pydantic schema.
+- **FR-1.4** The vision model (`OPENAI_MODEL_FAST`) returns structured tags: category, subcategory, primary and secondary color, pattern, formality (1–5), warmth (1–5), season(s) and rain suitability. These are validated against a Pydantic schema. `not_clothing` is a tagging result only and is never stored as an item category; stored categories are `top`, `bottom`, `dress`, `outerwear`, `shoes`, `accessory` (updated 2026-12-11, U1 Functional Design).
 - **FR-1.5** If a photo is not clothing (`category = not_clothing`), the item is not saved and the user is told why.
 - **FR-1.6** The user can review and edit every tag, and add items manually without a photo.
 - **FR-1.7** The user can delete items. An item used in a saved plan is marked "removed from closet" in that plan, not silently dropped.
@@ -95,7 +95,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 - **FR-3.1** The user chooses a **target date: today or tomorrow** (D17) and can optionally describe their plans (≤ 1,000 characters).
 - **FR-3.2** The location defaults to the profile home city and can be overridden per request (D4).
 - **FR-3.3** The agent fetches weather for the target date and location, then returns a **primary outfit and one alternative**, each with an explanation covering weather, activities and style.
-- **FR-3.4** Outfit composition follows D8: a top and bottom (or a dress) plus shoes; outerwear only when the weather or dress code requires it; accessories optional.
+- **FR-3.4** Outfit composition follows D8: a top and bottom (or a dress) plus shoes; outerwear only when the weather or dress code requires it; accessories optional. Outerwear is required when the day's low is below 12 °C, adjusted by temperature sensitivity (runs cold: 15 °C; runs warm: 9 °C), or when the rain rule applies. When the high is above the coat limit, only light layers (outerwear with warmth 1–2) are used (updated 2026-12-11, U1 Functional Design).
 - **FR-3.5** Recently worn items are avoided where possible (D10).
 - **FR-3.6** The recommendation is **saved by target date**. Opening the daily page for a date that already has a saved outfit shows it, with a **"Regenerate"** button that replaces it (D17).
 - **FR-3.7** An **"I wore this"** button logs the outfit's items as worn on that date (D10).
@@ -153,7 +153,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 - **FR-9.3** Every LLM response that the program uses is parsed into a Pydantic model through OpenAI JSON-schema structured output (T, D19).
 - **FR-9.4** User-supplied text (itineraries, events, feedback) is passed to the LLM as clearly delimited data, never placed inside system instructions. Tool arguments are validated by Pydantic before execution. Tools are read-only except `save_plan` (T).
 - **FR-9.5** Agent tools (final set decided in Application Design): `get_weather`, `geocode`, `lookup_place`, `get_dress_code_guidance`, `search_closet`, `get_style_profile`, `optimize_packing`, `build_search_link`, `save_plan`.
-- **FR-9.6** A one-time notice explains that clothing photos and itinerary text are sent to OpenAI's API (T).
+- **FR-9.6** A notice explains everything that is sent to OpenAI's API: clothing photos, itinerary text and PDFs, event descriptions, plans text, refinement feedback, and the closet item tags used for recommendations. It is shown before the first AI action of any kind and must be acknowledged once; the acknowledgement is stored with the notice version, and the notice is shown again if its version changes (T; (updated 2026-12-11, U1 Functional Design)).
 
 ---
 
@@ -164,7 +164,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 | ID | Requirement | Source |
 | --- | --- | --- |
 | NFR-P.1 | Daily outfit ≤ 15 s; 7-day trip plan ≤ 90 s on a laptop with a normal connection | V |
-| NFR-P.2 | Weather, geocoding and place lookups cached in SQLite (forecast: 3 h; historical, geocoding, places: 30 days) | T |
+| NFR-P.2 | Weather, geocoding and place lookups cached in SQLite (forecast: 3 h; historical, geocoding, places: 30 days). Expired forecasts are never used. When the service fails, an expired geocoding, historical or places entry may be used for up to 1 year after it expired, labeled as cached and possibly outdated with its fetch date; older entries count as missing (updated 2026-12-11, U1 Functional Design) | T, U1 FD Q15, CQ4, CQ5 |
 | NFR-P.3 | Photo tagging queue throughput is limited by the user's OpenAI tier. Concurrency is configurable, with a conservative default | D2 |
 
 ### 5.2 Quality of Results (Success Metrics)
@@ -172,7 +172,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 | ID | Requirement | Measured by |
 | --- | --- | --- |
 | NFR-Q.1 | ≥ 85% of items tagged with the correct category and primary color without edits | 60-photo labeled test set (V) |
-| NFR-Q.2 | 0 weather-contradicting outfits (no coat when the high is > 27 °C / 80 °F; a rain layer when rain probability ≥ 60%) | Rule-based validator, 20 scenarios (V) |
+| NFR-Q.2 | 0 weather-contradicting outfits (no coat when the high is > 27 °C / 80 °F; a rain layer when rain probability ≥ 60%). The 27 °C coat limit never moves up; for "runs warm" profiles a stricter 24 °C limit applies (updated 2026-12-11, U1 Functional Design) | Rule-based validator, 20 scenarios (V) |
 | NFR-Q.3 | 100% closet faithfulness (only owned items; everything else labeled "to buy") | Automated tests (V) |
 | NFR-Q.4 | 100% trip-day coverage; the packing list contains every item used | 10 sample itineraries (V) |
 | NFR-Q.5 | 5-day carry-on: ≤ 12 items → ≥ 5 distinct outfits | Optimizer tests (V) |
@@ -182,11 +182,11 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 
 | ID | Requirement | Rule |
 | --- | --- | --- |
-| NFR-S.1 | Encryption at rest is provided by OS full-disk encryption. The setup instructions require it and explain how to verify it on macOS, Windows and Linux. All outbound calls use HTTPS | SECURITY-01, D23 |
+| NFR-S.1 | Encryption at rest is provided by OS full-disk encryption. The setup instructions require it and explain how to verify it on macOS, Windows and Linux. All outbound calls use HTTPS. When developing in GitHub Codespaces, data at rest is stored in GitHub's environment instead of a full-disk-encrypted laptop; the setup docs say so, and team members use only data they are comfortable storing there (updated 2026-12-11, U1 NFR Requirements) | SECURITY-01, D23 |
 | NFR-S.2 | Structured JSON logging (timestamp, request ID, level, message) to a rotating file in `data/logs/` and the console, kept for 90 days. No API keys, photo bytes or full itinerary text in logs | SECURITY-03, -14, D24 |
 | NFR-S.3 | HTML responses set `Content-Security-Policy` (at least `default-src 'self'`, with no `unsafe-inline`/`unsafe-eval`), `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: strict-origin-when-cross-origin`. To meet the CSP, **HTMX and Pico CSS are vendored** into `web/static/` (not loaded from a CDN), and **all JavaScript lives in static files** (no inline scripts; this tightens T, which allowed small inline scripts) | SECURITY-04, -13 |
 | NFR-S.4 | All inputs are validated by Pydantic with explicit length limits (free text ≤ 2,000; plans ≤ 1,000; itinerary ≤ 20,000). There is a request body size limit (sized for 20 × 10 MB uploads). Uploads are checked by content. SQL only through SQLModel. Jinja2 autoescaping stays on | SECURITY-05 |
-| NFR-S.5 | The server binds to `127.0.0.1` only. **Host-header allowlist** (`127.0.0.1`, `localhost`) to block DNS-rebinding attacks. **No CORS** (no cross-origin origins allowed). State-changing requests check the `Origin` header (or use a CSRF token) so other websites open in the browser cannot trigger actions | SECURITY-08, -11 |
+| NFR-S.5 | The server binds to `127.0.0.1` only. **Host-header allowlist** (`127.0.0.1`, `localhost`) to block DNS-rebinding attacks. **No CORS** (no cross-origin origins allowed). State-changing requests must carry an `Origin` of `http://127.0.0.1:<port>` or `http://localhost:<port>`; a missing or untrusted `Origin` is rejected (403 `ORIGIN_NOT_ALLOWED`); no CSRF token. For GitHub Codespaces development, one extra **HTTPS** origin may be configured explicitly (`TRUSTED_ORIGIN`); wildcards are prohibited, localhost stays the default, and that origin's host is added to the Host allowlist. The Codespaces forwarded port must stay **Private** (GitHub sign-in required), because the app has no login (updated 2026-12-11, U1 NFR Requirements) | SECURITY-08, -11 |
 | NFR-S.6 | Debug mode is off by default. The OpenAPI docs (`/docs`) are enabled only when a `DEBUG`/dev setting is true. User-facing errors are generic, with stable codes (`{"detail": {"code", "message"}}`), and never include stack traces, paths or keys | SECURITY-09 |
 | NFR-S.7 | Dependencies are pinned in a committed `uv.lock`. `pip-audit` runs before each milestone. A CycloneDX SBOM is generated at each milestone. No unused dependencies | SECURITY-10 |
 | NFR-S.8 | Security-critical logic is kept in dedicated modules: upload validation, LLM output validation (`validate_outfit`, schema parsing), tool-argument validation and HTTP security middleware. Misuse cases documented in design: prompt injection via itinerary text, malicious uploads, cross-site requests to localhost, runaway agent loops (tool-call cap) | SECURITY-11 |
@@ -198,11 +198,11 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 
 | ID | Requirement |
 | --- | --- |
-| NFR-R.1 | Every external HTTP call has an explicit timeout (weather and places: 10 s; LLM: a configurable timeout suited to the model) |
-| NFR-R.2 | Retry with exponential backoff (tenacity) on `429` and temporary 5xx/network errors from OpenAI and Open-Meteo, with a bounded number of attempts |
-| NFR-R.3 | Graceful degradation (D18): with no API key, quota exhausted or an outage, closet browsing, manual entry, tag editing, the profile and saved plans still work. AI features return 502 with a stable code (e.g., `LLM_UNAVAILABLE`, `LLM_NOT_CONFIGURED`). The app still starts without a key |
-| NFR-R.4 | When the forecast is unavailable, fall back to historical averages with the "typical weather" label. When Nominatim is unavailable, use generic guidance labeled as such |
-| NFR-R.5 | A `GET /health` endpoint reports the process status and the database connection, and whether an LLM key is configured (never the key itself) |
+| NFR-R.1 | Every external HTTP call has an explicit timeout (weather and places: 10 s; LLM: 30 s for the fast model and 45 s for the agent model, configurable). Synchronous AI requests have a 60 s overall deadline (updated 2026-12-11, U1 NFR Requirements) |
+| NFR-R.2 | Retry with exponential backoff (tenacity) on `429` and temporary 5xx/network errors from OpenAI and Open-Meteo, with a bounded number of attempts (OpenAI: 3 in total, SDK retries off; Open-Meteo: 2 in total) (updated 2026-12-11, U1 NFR Requirements) |
+| NFR-R.3 | Graceful degradation (D18): with no API key, quota exhausted or an outage, closet browsing, manual entry, tag editing, the profile and saved plans still work. AI features return 502 with a stable code (`LLM_UNAVAILABLE` for temporary failures, `LLM_NOT_CONFIGURED` for no key, `LLM_AUTH_FAILED` for a rejected key, `LLM_QUOTA_EXHAUSTED` for used-up credits). The app still starts without a key. Photo tagging waits through temporary failures with capped backoff and no attempt limit, and pauses on a missing or rejected key or used-up credits until the app restarts, the user presses "Resume AI", or another AI call succeeds. Trip planning stops after 3 attempts (at once on key or credit errors) and offers a manual retry (updated 2026-12-11, U1 Functional Design) |
+| NFR-R.4 | When the forecast is unavailable, fall back to historical averages with the "typical weather" label, which states the reason. When Nominatim is unavailable, use generic guidance labeled as such. Stale cached data follows NFR-P.2 (updated 2026-12-11, U1 Functional Design) |
+| NFR-R.5 | A `GET /health` endpoint reports the process status and the database connection, and whether an LLM key is configured (never the key itself), plus whether the job runner is running and how many jobs are queued. It makes no external calls and reports no versions (updated 2026-12-11, U1 Functional Design) |
 | NFR-R.6 | Backup: the setup docs explain how to back up and restore the `data/` folder (copy while the server is stopped) |
 | NFR-R.7 | The approximate token usage of each LLM request is logged, so it can be compared against the OpenAI dashboard budget (D21) |
 
@@ -221,7 +221,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 | --- | --- |
 | NFR-M.1 | Layered modular monolith in `src/closetcast/` as defined in T. Tests live in `tests/unit` and `tests/integration` |
 | NFR-M.2 | The LLM client sits behind a `Protocol`, so all tests run with a fake client and no API key or network (T) |
-| NFR-M.3 | Quality gate before every merge: `ruff check`, `ruff format --check`, `mypy --strict src`, `pytest` (T) |
+| NFR-M.3 | Quality gate before every merge: `ruff check`, `ruff format --check`, `mypy --strict src`, `pytest` (T). It also runs in a GitHub Actions workflow on every pull request and push to `main`, with `pip-audit` and the `ci` Hypothesis profile (updated 2026-12-11, U1 NFR Requirements) |
 | NFR-M.4 | Coverage ≥ 80% for `domain/` and `tools/`; ≥ 60% overall (T) |
 | NFR-M.5 | **Property-based testing (enabled, full enforcement):** Hypothesis is added as a dev dependency. PBT covers at least the packing optimizer (invariants: every day covered, capacity respected, re-wear rules respected, deterministic output), outfit validation, unit conversion round-trips and Pydantic serialization round-trips. Example-based tests are kept alongside (PBT-10). Properties are identified in Functional Design (PBT-01) |
 | NFR-M.6 | Live smoke tests (`@pytest.mark.live`, `RUN_LIVE_TESTS=1`) call the real OpenAI and Open-Meteo APIs and are run manually before the demo |
@@ -285,3 +285,12 @@ As listed in V: price comparison and scraping, checkout and affiliate links, vir
 ### Resiliency Baseline
 
 Disabled by team decision (CQ9 = B). The local-relevant concerns are covered by NFR-R.1 to NFR-R.7.
+
+---
+
+## 10. Change Log
+
+| Date | Change | Source |
+| --- | --- | --- |
+| 2026-12-11 | D5, D8, FR-1.4, FR-3.4, FR-9.6, NFR-P.2, NFR-Q.2, NFR-R.3, NFR-R.4, NFR-R.5 refined with decisions from U1 Functional Design (thresholds, typical-weather reason label, stale cache rule, privacy notice scope, new LLM error codes, job retry behavior, health fields). No requirement was removed; the NFR-Q.2 success metric is unchanged | `construction/plans/u1-foundation-agent-core-functional-design-plan.md` (Q1–Q26), `…-clarification-questions.md` (CQ1–CQ12) |
+| 2026-12-11 | NFR-S.1, NFR-S.5, NFR-R.1, NFR-R.2, NFR-M.3 refined with decisions from U1 NFR Requirements (Codespaces trusted origin and private port, strict Origin check, timeouts and retry counts, CI). No requirement was removed or weakened | `construction/plans/u1-foundation-agent-core-nfr-requirements-plan.md` (Q1–Q19), `…-nfr-requirements-clarification-questions.md` |

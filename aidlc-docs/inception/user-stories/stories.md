@@ -36,7 +36,8 @@
 **Acceptance criteria**
 - **Given** a batch is being tagged, **when** I stay on the closet page, **then** each photo shows pending, tagged or failed, refreshed about every 2 seconds without reloading the page.
 - **Given** OpenAI returns a rate-limit error for a photo, **when** the queue retries with backoff and then succeeds, **then** the photo ends as tagged and I never see the temporary error.
-- **Given** a photo still fails after the maximum retries, **when** I view it, **then** it shows failed with a "Retry" button, and pressing it re-queues only that photo.
+- **Given** tagging a photo fails with a permanent error (for example the AI's answer cannot be used), **when** I view it, **then** it shows failed with a "Retry" button, and pressing it re-queues only that photo. (updated 2026-12-11, U1 Functional Design)
+- **Given** OpenAI is down, or the key is missing or rejected, or the credits are used up, **when** I view the batch, **then** the photos show "waiting for AI" (not failed) and are tagged automatically once the AI is available again. (updated 2026-12-11, U1 Functional Design)
 
 ### US-1.3 Review and edit AI tags
 **Personas**: P1, P2, P3 · **Size**: S · **Refs**: FR-1.4, FR-1.6, FR-1.8
@@ -418,11 +419,13 @@
 ### US-9.1 Know what is sent to OpenAI
 **Personas**: P1, P2, P3 · **Size**: S · **Refs**: FR-9.6, NFR-S.1
 
-**As a** user, **I want to** be told before my first upload that photos and itinerary text are sent to OpenAI, **so that** I can decide what to share.
+**As a** user, **I want to** be told before I first use any AI feature what is sent to OpenAI, **so that** I can decide what to share.
 
 **Acceptance criteria**
-- **Given** I haven't seen the notice, **when** I go to upload a photo or itinerary for the first time, **then** I see the notice and must acknowledge it before continuing.
-- **Given** I acknowledged it, **when** I upload again, **then** the notice doesn't appear again.
+- **Given** I haven't acknowledged the notice, **when** I start any AI action for the first time (photo upload, itinerary, event, daily outfit, refinement), **then** I see the notice listing everything sent to OpenAI and must acknowledge it before continuing. (updated 2026-12-11, U1 Functional Design)
+- **Given** I acknowledged it, **when** I use AI features again, **then** the notice doesn't appear again.
+- **Given** the notice text has changed (new version), **when** I next start an AI action, **then** I see the new notice and must acknowledge it again. (updated 2026-12-11, U1 Functional Design)
+- **Given** I want to read it again, **when** I click "Privacy" in the footer, **then** the notice is shown. (updated 2026-12-11, U1 Functional Design)
 
 ### US-9.2 Only clothes I own are recommended
 **Personas**: P1, P2, P3 · **Size**: M · **Refs**: FR-9.1, FR-9.3, NFR-Q.3, NFR-S.11
@@ -444,6 +447,8 @@
 - **Given** OpenAI returns errors after retries, **when** I ask for an outfit, **then** I see a clear message with code `LLM_UNAVAILABLE`, and the app keeps working.
 - **Given** the AI is unavailable, **when** I browse my closet, edit tags, add items manually, edit my profile or open saved plans, **then** everything works.
 - **Given** the AI is unavailable, **when** I upload photos, **then** they are saved and queued, and tagging resumes when the AI is available again.
+- **Given** OpenAI rejects my key or my credits are used up, **when** an AI request fails, **then** I see a banner with `LLM_AUTH_FAILED` or `LLM_QUOTA_EXHAUSTED` and a "Resume AI" button; photo tagging pauses until I fix it and press "Resume AI", restart the app, or another AI request succeeds. (updated 2026-12-11, U1 Functional Design)
+- **Given** no key is configured, **when** I open any page, **then** a banner says AI features are not configured and AI buttons are disabled with an explanation. (updated 2026-12-11, U1 Functional Design)
 
 ### US-9.4 Handle weather or place lookup failures
 **Personas**: P1, P2, P3 · **Size**: S · **Refs**: NFR-R.1, NFR-R.4
@@ -451,9 +456,10 @@
 **As a** user, **I want** a plan even when the weather or place service fails, **so that** one outside service doesn't block me.
 
 **Acceptance criteria**
-- **Given** the forecast service fails for a date within 16 days, **when** planning runs, **then** typical weather is used and labeled as such.
+- **Given** the forecast service fails for a date within 16 days, **when** planning runs, **then** typical weather is used and labeled "Typical weather: the forecast is unavailable right now". (updated 2026-12-11, U1 Functional Design)
 - **Given** both the forecast and historical services fail, **when** I ask for a daily outfit, **then** I see "Weather unavailable" (`WEATHER_UNAVAILABLE`) and can retry.
 - **Given** the place lookup fails, **when** a trip is planned, **then** generic guidance for the activity is used and labeled.
+- **Given** a weather, city or place service fails and an expired saved result less than 1 year past expiry exists (never for forecasts), **when** planning runs, **then** the saved result is used and labeled as cached and possibly outdated, with its date. (updated 2026-12-11, U1 Functional Design)
 
 ### US-9.5 Get a partial answer when the AI hits its step limit
 **Personas**: P2, P3 · **Size**: S · **Refs**: FR-9.2

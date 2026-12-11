@@ -1,0 +1,14 @@
+// ClosetCast client script. No inline scripts are used anywhere (CSP script-src 'self').
+// After HTMX puts an alert into the alert area, move keyboard focus to it so keyboard
+// and screen-reader users notice it (WCAG 2.1: 3.3.1, 4.1.3).
+document.addEventListener("htmx:afterSwap", function (event) {
+  var target = event.detail && event.detail.target;
+  if (!target || target.id !== "alerts") {
+    return;
+  }
+  var alert = target.querySelector("[role='alert']");
+  if (alert) {
+    alert.setAttribute("tabindex", "-1");
+    alert.focus();
+  }
+});
