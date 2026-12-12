@@ -20,6 +20,13 @@ The pages use U1's shell: server-rendered Jinja2, HTMX for partial updates, and 
 
 `/closet`, `/profile` and `/gaps` replace U1's placeholder pages.
 
+## 1a. App-Style Design (change request, 2026-12-12)
+
+- `static/app.css` holds the whole look: colors at the top, then frame, buttons and chips, forms, messages, photos, pages. It sits on top of Pico CSS.
+- `templates/icons.html` has the `icon(name)` macro. `macros.html` has `chip(...)`, one tappable choice built on a real checkbox or radio button.
+- `NavItem.place` decides whether a page is in the tab bar (`"tabs"`) or at the top (`"top"`).
+- For new pages, use `.pill` for links that look like buttons, `.chips`, `.cutout` around item photos, `.rail` for sideways lists, `.empty-screen` for empty pages and `.action-bar` for a Save button that stays visible.
+
 ## 2. Parts for U3 and U4 (`macros.html`)
 
 - `to_buy_card`: one gap suggestion, with its reason, the days it covers and a search link.
@@ -42,4 +49,4 @@ The pages use U1's shell: server-rendered Jinja2, HTMX for partial updates, and 
 
 `integration/test_closet_pages.py` covers each page and form, the polling answers, paging, a page request during an upload, and speed with 500 items and 1,000 ratings (pages under 1 s; search and gap detection under 200 ms).
 
-Screenshots of the closet, item, profile and gaps pages were checked in dark mode with a fake AI. **Not yet checked in a real browser:** live tile updates, the grid refresh, switching type suggestions, and the rating update without a reload. These are part of Step 19.
+Screenshots of the app-style design were checked with a fake AI and real clothing photos: home, closet, filters, add and edit item, remove, profile, gaps, privacy and a placeholder page, at laptop size, and the closet at phone width. **Not yet checked in a real browser:** live tile updates, the grid refresh, switching type suggestions, and the rating update without a reload. These are part of Step 19.

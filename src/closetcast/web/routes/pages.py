@@ -13,11 +13,12 @@ from starlette.routing import Route
 from closetcast.api.deps import ContainerDep
 from closetcast.container import AppContainer
 from closetcast.domain.errors import JobNotFoundError
-from closetcast.domain.models import JobStatus
+from closetcast.domain.models import ClosetFilters, JobStatus
 from closetcast.domain.privacy import safe_next
 from closetcast.web.templating import NAV, PageContext, render
 
 JOB_POLL_SECONDS = 2  # FR-1.3
+LATEST_ITEMS = 8  # newest clothes on the home page
 
 
 def notice_url(next_path: str) -> str:
@@ -29,8 +30,15 @@ def build_router(templates: Jinja2Templates) -> APIRouter:
 
     @router.get("/", response_class=HTMLResponse)
     def home(request: Request, container: ContainerDep) -> HTMLResponse:
+        newest = container.closet.page(ClosetFilters())
         page = PageContext(
-            "Home", "home", extra={"profile_complete": container.profile.get().complete}
+            "Home",
+            "home",
+            extra={
+                "profile_complete": container.profile.get().complete,
+                "latest": newest.items[:LATEST_ITEMS],
+                "closet_total": newest.total,
+            },
         )
         return render(templates, container, request, "home.html", page)
 

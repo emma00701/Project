@@ -15,7 +15,7 @@ from pydantic import ValidationError
 from closetcast.api.deps import ContainerDep
 from closetcast.api.routes.closet import ClosetQuery, read_upload
 from closetcast.container import AppContainer
-from closetcast.domain.closet import FORMALITY_LABELS, WARMTH_LABELS, label
+from closetcast.domain.closet import label
 from closetcast.domain.errors import CATALOG, FieldProblem
 from closetcast.domain.models import (
     BatchStatus,
@@ -46,6 +46,15 @@ NOTICES = {
     "added": "Item added to your closet.",
     "saved": "Item saved.",
     "deleted": "Item removed from your closet.",
+}
+
+CATEGORY_TABS: dict[Category, str] = {
+    Category.TOP: "Tops",
+    Category.BOTTOM: "Bottoms",
+    Category.DRESS: "Dresses",
+    Category.OUTERWEAR: "Outerwear",
+    Category.SHOES: "Shoes",
+    Category.ACCESSORY: "Accessories",
 }
 
 SUBCATEGORIES: dict[Category, tuple[str, ...]] = {
@@ -108,6 +117,18 @@ def build_closet_router(templates: Jinja2Templates) -> APIRouter:
         def page_url(number: int) -> str:
             return "/closet?" + urlencode({**filters, "page": number}, doseq=True)
 
+        others = {k: v for k, v in filters.items() if k != "categories"}
+        chosen = values.get("categories") or []
+
+        def category_tab(key: str, text: str) -> dict[str, Any]:
+            query = others | ({"categories": key} if key != "all" else {})
+            return {
+                "key": key,
+                "text": text,
+                "url": "/closet" + ("?" + urlencode(query, doseq=True) if query else ""),
+                "current": key in chosen or (key == "all" and not chosen),
+            }
+
         context = PageContext(
             "Closet",
             "closet",
@@ -118,7 +139,11 @@ def build_closet_router(templates: Jinja2Templates) -> APIRouter:
                 "notice_accepted": container.privacy.is_acknowledged(),
                 "batches": [tiles_context(b) for b in batches],
                 "rejected": [(r, CATALOG[r.code].message) for r in rejected],
-                "categories": list(Category),
+                "category_tabs": [
+                    category_tab("all", "All"),
+                    *(category_tab(c.value, CATEGORY_TABS[c]) for c in Category),
+                ],
+                "narrowed": bool(others),
                 "colors": list(Color),
                 "values": values,
                 "filtered": bool(filters),
@@ -150,8 +175,6 @@ def build_closet_router(templates: Jinja2Templates) -> APIRouter:
                 "category_options": [(c.value, label(c.value)) for c in Category],
                 "color_options": [(c.value, label(c.value)) for c in Color],
                 "pattern_options": [(p.value, label(p.value)) for p in Pattern],
-                "formality_options": [(n, f"{n}: {t}") for n, t in FORMALITY_LABELS.items()],
-                "warmth_options": [(n, f"{n}: {t}") for n, t in WARMTH_LABELS.items()],
                 "seasons": list(Season),
                 "subcategories": SUBCATEGORIES,
             },

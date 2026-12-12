@@ -11,6 +11,11 @@
 </form>
 {%- endmacro %}
 
+{# One tappable choice. ``swatch`` shows the color next to its name. #}
+{% macro chip(kind, name, value, text, checked, testid, required=False, swatch=False) -%}
+<label class="chip" for="{{ name }}-{{ value }}"><input type="{{ kind }}" id="{{ name }}-{{ value }}" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %}{% if required %} required{% endif %} data-testid="{{ testid }}">{% if swatch %}<span class="swatch swatch-{{ value }}" aria-hidden="true"></span>{% endif %}{{ text }}</label>
+{%- endmacro %}
+
 {% macro inline_alert(alert) -%}
 {% include "partials/alert.html" %}
 {%- endmacro %}

@@ -1156,3 +1156,35 @@ Before we stop, please:
 **Context**: CONSTRUCTION - U2 Code Generation Step 19 partly done; code generation still awaiting explicit approval
 
 ---
+
+## U2 Code Generation - Change Request: App-Style Design
+**Timestamp**: 2026-12-12T21:00:22Z
+**User Input**: "Make the app better in terms of design, like use the style of the inspirations that I send you, and it should be like an app style instead of a web page." (with 4 pictures of fashion app screens)
+**AI Response**: "Restyled every page on the local branch u2-app-design (plan Step 20): phone-like frame, tab bar, cards, chips, cut-out photos, light only, no new dependency. Same features and checks. Background removal from photos, as in one picture, is not included. Design documents and the frontend summary were updated with dated notes."
+**Context**: CONSTRUCTION - U2 Code Generation, Request Changes; the stage still awaits explicit approval
+
+---
+
+## U2 Code Generation - Status Question
+**Timestamp**: 2026-12-12T21:00:22Z
+**User Input**: "whats happening now"
+**AI Response**: "Explained that the design was built and that a stalled test run was being investigated. Cause: JobRunner.drain (U1), used only by tests, could loop forever when a job had just finished. Fixed, with a regression test. Also made test_tile_statuses independent of job order."
+**Context**: CONSTRUCTION - U2 Code Generation, change request in progress
+
+---
+
+## U2 Code Generation - Error Report
+**Timestamp**: 2026-12-12T21:00:22Z
+**User Input**: "im getting this" (with a screenshot of the 'Something went wrong' page)
+**AI Response**: "The running app was started before the design change, so old code was using new templates (log: no filter named 'sentence'). Asked the user to restart the app."
+**Context**: CONSTRUCTION - U2 Code Generation, change request in progress
+
+---
+
+## U2 Code Generation - Error Report, Second Screenshot
+**Timestamp**: 2026-12-12T21:02:08Z
+**User Input**: (a screenshot of the same 'Something went wrong' page, no text)
+**AI Response**: "The app had not been restarted yet (same process as before). Checked the new version on a temporary copy of the user's data: all pages and all 5 items open. Explained how to restart and offered to do it. Final checks passed with the design change and the drain() fix."
+**Context**: CONSTRUCTION - U2 Code Generation, change request complete; the stage still awaits explicit approval
+
+---

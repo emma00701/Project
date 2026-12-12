@@ -16,7 +16,7 @@ document.addEventListener("htmx:afterSwap", function (event) {
 // Item form: suggest types that fit the chosen category. Without this script, the
 // suggestions of the first category stay, and any text can still be typed.
 document.addEventListener("change", function (event) {
-  if (!event.target || event.target.id !== "item-category") {
+  if (!event.target || event.target.name !== "category") {
     return;
   }
   var input = document.getElementById("item-subcategory");

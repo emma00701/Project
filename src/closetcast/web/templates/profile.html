@@ -1,9 +1,12 @@
 {% extends "base.html" %}
+{% from "macros.html" import chip %}
 {% macro error(name) %}{% if errors.get(name) %}<small id="{{ name }}-error" class="field-error" data-testid="profile-{{ name | replace('_', '-') }}-error">{{ errors[name] }}</small>{% endif %}{% endmacro %}
-{% macro choices(kind, name, options, chosen, words) %}
-{% for option in options %}
-<label for="{{ name }}-{{ option }}"><input type="{{ kind }}" id="{{ name }}-{{ option }}" name="{{ name }}" value="{{ option }}"{% if option in chosen %} checked{% endif %} data-testid="profile-{{ name | replace('_', '-') }}-{{ option | replace('_', '-') }}-{{ kind }}"> {{ words.get(option) or option | label }}</label>
-{% endfor %}
+{% macro choices(kind, name, options, chosen, words, swatch=False) %}
+<div class="chips">
+  {% for option in options %}
+  {{ chip(kind, name, option, words.get(option) or option | label | sentence, option in chosen, "profile-" ~ (name | replace("_", "-")) ~ "-" ~ (option | replace("_", "-")) ~ "-" ~ kind, swatch=swatch) }}
+  {% endfor %}
+</div>
 {{ error(name) }}
 {% endmacro %}
 {% block content %}
@@ -22,18 +25,18 @@
     <legend>Temperature units</legend>
     {{ choices("radio", "unit", units, [values.get("unit") or "fahrenheit"], {"celsius": "°C", "fahrenheit": "°F"}) }}
   </fieldset>
-  <fieldset class="choices">
+  <fieldset>
     <legend>Styles you like (optional)</legend>
     {{ choices("checkbox", "styles", styles, values.get("styles", []), {}) }}
   </fieldset>
-  <fieldset class="choices">
+  <fieldset>
     <legend>Colors to avoid (optional)</legend>
-    {{ choices("checkbox", "avoid_colors", colors, values.get("avoid_colors", []), {}) }}
+    {{ choices("checkbox", "avoid_colors", colors, values.get("avoid_colors", []), {}, swatch=True) }}
   </fieldset>
   <label for="comfort_rules">Comfort rules (optional)</label>
   <textarea id="comfort_rules" name="comfort_rules" maxlength="500" rows="3" aria-describedby="comfort_rules-hint{% if errors.get('comfort_rules') %} comfort_rules-error{% endif %}"{% if errors.get("comfort_rules") %} aria-invalid="true"{% endif %} data-testid="profile-comfort-rules-input">{{ values.get("comfort_rules") or "" }}</textarea>
   <small id="comfort_rules-hint">Up to 500 characters, for example "no heels".</small>
   {{ error("comfort_rules") }}
-  <button type="submit" data-testid="profile-save-button">Save profile</button>
+  <div class="action-bar"><button type="submit" data-testid="profile-save-button">Save profile</button></div>
 </form>
 {% endblock %}

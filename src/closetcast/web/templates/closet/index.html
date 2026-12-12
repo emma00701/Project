@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {% macro level_select(name, text, labels) %}
 <label for="filter-{{ name }}">{{ text }}
   <select id="filter-{{ name }}" name="{{ name }}" data-testid="closet-filter-{{ name | replace('_', '-') }}-select">
@@ -21,20 +22,41 @@
 {% endmacro %}
 {% block content %}
 <h1>Closet</h1>
-{% if notice %}<p role="status" class="notice" data-testid="closet-notice">{{ notice }}</p>{% endif %}
+{% if notice %}<p role="status" class="notice" data-testid="closet-notice">{{ icon("check") }}{{ notice }}</p>{% endif %}
 
-<section aria-labelledby="upload-heading">
-  <h2 id="upload-heading">Add clothes</h2>
-  <form method="post" action="/closet/photos" enctype="multipart/form-data" data-testid="closet-upload-form">
-    <input type="hidden" name="upload_code" value="{{ upload_code }}">
-    <label for="upload-photos">Photos</label>
-    <input type="file" id="upload-photos" name="photos" multiple required accept="image/jpeg,image/png,image/webp" aria-describedby="upload-hint" data-testid="closet-upload-input">
-    <small id="upload-hint">Up to {{ max_files }} JPEG, PNG or WebP photos, 10 MB each, one item per photo.
-      {% if not notice_accepted %}Photos are sent to OpenAI for tagging. <a href="/privacy-notice?next=/closet" data-testid="closet-privacy-link">Read and accept the privacy notice</a> first.{% endif %}</small>
-    <button type="submit" data-testid="closet-upload-button"{% if not ai_enabled %} disabled aria-describedby="ai-banner-text"{% endif %}>Upload and tag photos</button>
-  </form>
-  <p><a href="/closet/new" data-testid="closet-add-link">Add an item without a photo</a></p>
-</section>
+<div class="tools">
+  <details class="tool"{% if closet_empty or rejected %} open{% endif %} data-testid="closet-add-panel">
+    <summary class="pill">{{ icon("plus") }}Add clothes</summary>
+    <div class="panel">
+      <form method="post" action="/closet/photos" enctype="multipart/form-data" data-testid="closet-upload-form">
+        <input type="hidden" name="upload_code" value="{{ upload_code }}">
+        <label for="upload-photos">Photos</label>
+        <input type="file" id="upload-photos" name="photos" multiple required accept="image/jpeg,image/png,image/webp" aria-describedby="upload-hint" data-testid="closet-upload-input">
+        <small id="upload-hint">Up to {{ max_files }} JPEG, PNG or WebP photos, 10 MB each, one item per photo. Plain backgrounds look best.
+          {% if not notice_accepted %}Photos are sent to OpenAI for tagging. <a href="/privacy-notice?next=/closet" data-testid="closet-privacy-link">Read and accept the privacy notice</a> first.{% endif %}</small>
+        <button type="submit" data-testid="closet-upload-button"{% if not ai_enabled %} disabled aria-describedby="ai-banner-text"{% endif %}>Upload and tag photos</button>
+      </form>
+      <a href="/closet/new" class="pill ghost" data-testid="closet-add-link">Add an item without a photo</a>
+    </div>
+  </details>
+  {% if not closet_empty or filtered %}
+  <details class="tool" data-testid="closet-filter-panel">
+    <summary class="pill ghost">{{ icon("filter") }}Filters{% if narrowed %}<span class="visually-hidden"> (active)</span><span class="dot" aria-hidden="true"></span>{% endif %}</summary>
+    <form method="get" action="/closet" class="panel" data-testid="closet-filter-form">
+      {% for category in values.get("categories", []) %}<input type="hidden" name="categories" value="{{ category }}">{% endfor %}
+      {{ choice_select("colors", "Color", colors, "closet-filter-color-select") }}
+      <div class="pair">
+        {{ level_select("formality_min", "Formality from", FORMALITY_LABELS) }}
+        {{ level_select("formality_max", "Formality to", FORMALITY_LABELS) }}
+        {{ level_select("warmth_min", "Warmth from", WARMTH_LABELS) }}
+        {{ level_select("warmth_max", "Warmth to", WARMTH_LABELS) }}
+      </div>
+      <label class="chip" for="filter-rain"><input type="checkbox" id="filter-rain" name="rain_suitable" value="true"{% if values.get("rain_suitable") == "true" %} checked{% endif %} data-testid="closet-filter-rain-checkbox">{{ icon("rain") }}Good in rain</label>
+      <button type="submit" data-testid="closet-filter-button">Show items</button>
+    </form>
+  </details>
+  {% endif %}
+</div>
 
 {% if rejected %}
 <div role="alert" class="inline-alert" data-testid="closet-rejected">
@@ -55,49 +77,42 @@
 {% endif %}
 
 <section aria-labelledby="items-heading">
-  <h2 id="items-heading">Your items</h2>
+  <h2 id="items-heading" class="visually-hidden">Your items</h2>
   {% if not closet_empty or filtered %}
-  <form method="get" action="/closet" class="filters" data-testid="closet-filter-form">
-    <div class="grid">
-      {{ choice_select("categories", "Category", categories, "closet-filter-category-select") }}
-      {{ choice_select("colors", "Color", colors, "closet-filter-color-select") }}
-    </div>
-    <div class="grid">
-      {{ level_select("formality_min", "Formality from", FORMALITY_LABELS) }}
-      {{ level_select("formality_max", "Formality to", FORMALITY_LABELS) }}
-      {{ level_select("warmth_min", "Warmth from", WARMTH_LABELS) }}
-      {{ level_select("warmth_max", "Warmth to", WARMTH_LABELS) }}
-    </div>
-    <label for="filter-rain"><input type="checkbox" id="filter-rain" name="rain_suitable" value="true"{% if values.get("rain_suitable") == "true" %} checked{% endif %} data-testid="closet-filter-rain-checkbox"> Rain suitable only</label>
-    <button type="submit" class="secondary" data-testid="closet-filter-button">Filter</button>
-  </form>
+  <nav aria-label="Categories" class="category-rail">
+    <ul class="rail">
+      {% for tab in category_tabs %}
+      <li><a href="{{ tab.url }}" class="chip"{% if tab.current %} aria-current="true"{% endif %} data-testid="closet-category-{{ tab.key }}-link">{{ tab.text }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
   {% endif %}
   <div id="closet-items" hx-get="{{ grid_url }}" hx-trigger="closet-changed from:body" hx-select="#closet-items" hx-swap="outerHTML" data-testid="closet-items">
     {% if found.total %}
-    <p data-testid="closet-count">{{ found.total }} {{ "item" if found.total == 1 else "items" }}{% if filtered %} match. <a href="/closet" data-testid="closet-clear-link">Clear filters</a>{% endif %}</p>
+    <p class="quiet" data-testid="closet-count">{{ found.total }} {{ "item" if found.total == 1 else "items" }}{% if filtered %} match. <a href="/closet" data-testid="closet-clear-link">Clear filters</a>{% endif %}</p>
     <ul class="item-grid">
       {% for item in found.items %}
       <li>
         <article class="item-card" data-testid="closet-item-card" data-item-id="{{ item.id }}">
-          <img src="{% if item.photo_ref %}/closet/{{ item.id }}/image{% else %}/static/placeholder.svg{% endif %}" alt="{{ item.description }}" loading="lazy">
-          <h3><a href="/closet/{{ item.id }}" data-testid="closet-item-link">{{ item.description }}</a></h3>
-          <p>Formality: {{ FORMALITY_LABELS[item.formality] }}<br>Warmth: {{ WARMTH_LABELS[item.warmth] }}{% if item.rain_suitable %}<br>Good in rain{% endif %}</p>
-          {% if not item.reviewed %}<p><strong class="badge" data-testid="closet-item-review-badge">Review tags</strong></p>{% endif %}
+          <div class="cutout"><img src="{% if item.photo_ref %}/closet/{{ item.id }}/image{% else %}/static/placeholder.svg{% endif %}" alt="{{ item.description }}" loading="lazy">
+            {% if not item.reviewed %}<strong class="badge" data-testid="closet-item-review-badge">Review tags</strong>{% endif %}</div>
+          <h3><a href="/closet/{{ item.id }}" data-testid="closet-item-link">{{ item.description | sentence }}</a></h3>
+          <p>{{ FORMALITY_LABELS[item.formality] | sentence }}, {{ WARMTH_LABELS[item.warmth] }}{% if item.rain_suitable %}<span class="rain-mark">{{ icon("rain") }}<span class="visually-hidden">, good in rain</span></span>{% endif %}</p>
         </article>
       </li>
       {% endfor %}
     </ul>
     {% if found.pages > 1 %}
     <nav aria-label="Closet pages" class="pages">
-      {% if previous_url %}<a href="{{ previous_url }}" rel="prev" data-testid="closet-previous-link">Previous</a>{% endif %}
+      {% if previous_url %}<a href="{{ previous_url }}" rel="prev" class="pill ghost small" data-testid="closet-previous-link">Previous</a>{% endif %}
       <span data-testid="closet-page-text">Page {{ found.page }} of {{ found.pages }}</span>
-      {% if next_url %}<a href="{{ next_url }}" rel="next" data-testid="closet-next-link">Next</a>{% endif %}
+      {% if next_url %}<a href="{{ next_url }}" rel="next" class="pill ghost small" data-testid="closet-next-link">Next</a>{% endif %}
     </nav>
     {% endif %}
     {% elif filtered and not closet_empty %}
-    <p data-testid="closet-no-match">No items match these filters. <a href="/closet" data-testid="closet-clear-link">Clear filters</a></p>
+    <p class="empty" data-testid="closet-no-match">No items match these filters. <a href="/closet" data-testid="closet-clear-link">Clear filters</a></p>
     {% else %}
-    <p data-testid="closet-empty">Your closet is empty. Upload photos of your clothes, or <a href="/closet/new" data-testid="closet-empty-add-link">add an item by hand</a>.</p>
+    <p class="empty" data-testid="closet-empty">Your closet is empty. Upload photos of your clothes, or <a href="/closet/new" data-testid="closet-empty-add-link">add an item by hand</a>.</p>
     {% endif %}
   </div>
 </section>

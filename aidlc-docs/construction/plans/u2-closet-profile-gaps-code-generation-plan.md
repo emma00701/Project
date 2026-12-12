@@ -105,6 +105,11 @@
   - Done so far (2026-12-12): two generated drawings were tagged correctly by the OpenAI model through the accuracy script. Six real photos were tagged in the running app (`code/live-tryout-results.md`). The browser check is still open.
   - Record the results without photos or keys. If no photos are available, this step stays unchecked and the completion message says so.
 
+### Change requests
+
+- [x] **Step 20: App-style design** (requested by May Wu, 2026-12-12)
+  - Restyle every page after the pictures provided: phone-like frame, tab bar, cards, chips and cut-out photos. Same features, routes and checks; no new dependency. On its own branch, `u2-app-design`, because it changes the page frame shared by all units.
+
 **Not part of this plan's completion:** the full 60-photo accuracy run. It needs the labeled photos and is recorded in Build and Test (U2-Q1).
 
 ---
@@ -126,4 +131,4 @@
 | SECURITY-02, 06, 07 | N/A |
 
 ## 4. Scope
-19 steps, 11 stories. If time runs short, the order for cutting follows `unit-of-work.md`; the closet (EPIC-1) and the profile are on the critical path and are never cut.
+19 steps plus change requests, 11 stories. If time runs short, the order for cutting follows `unit-of-work.md`; the closet (EPIC-1) and the profile are on the critical path and are never cut.

@@ -1,29 +1,29 @@
 <div class="photo-tiles" aria-live="polite" data-testid="closet-tiles" data-batch-id="{{ batch.batch_id }}"{% if poll_url %} hx-get="{{ poll_url }}" hx-trigger="every {{ poll_seconds }}s" hx-swap="outerHTML"{% endif %}>
-  {% if not batch.tiles and not batch.finished %}<p>Receiving your photos…</p>{% endif %}
-  <ul>
+  {% if not batch.tiles and not batch.finished %}<p class="quiet">Receiving your photos…</p>{% endif %}
+  <ul class="rail">
     {% for tile in batch.tiles %}
     <li data-testid="closet-tile" data-photo-id="{{ tile.photo_id }}" data-status="{{ tile.status }}">
       {% if tile.status == "tagged" %}
-      <img src="/closet/{{ tile.item_id }}/image" alt="{{ tile.item_description }}">
-      <p data-testid="closet-tile-status">{{ tile.item_description }}</p>
-      <a href="/closet/{{ tile.item_id }}" data-testid="closet-tile-review-link">Review tags<span class="visually-hidden">: {{ tile.item_description }}</span></a>
+      <div class="cutout"><img src="/closet/{{ tile.item_id }}/image" alt="{{ tile.item_description }}"></div>
+      <p data-testid="closet-tile-status">{{ tile.item_description | sentence }}</p>
+      <a href="/closet/{{ tile.item_id }}" class="pill small" data-testid="closet-tile-review-link">Review tags<span class="visually-hidden">: {{ tile.item_description }}</span></a>
       {% elif tile.status == "not_clothing" %}
       <p data-testid="closet-tile-status">This photo doesn't look like a clothing item.</p>
-      <a href="/closet/new" data-testid="closet-tile-manual-link">Add it manually</a>
+      <a href="/closet/new" class="pill small" data-testid="closet-tile-manual-link">Add it manually</a>
       {% else %}
-      <img src="/closet/photos/{{ tile.photo_id }}/image" alt="Uploaded photo {{ loop.index }}">
+      <div class="cutout{% if tile.display_status in ("queued", "working") %} scanning{% endif %}"><img src="/closet/photos/{{ tile.photo_id }}/image" alt="Uploaded photo {{ loop.index }}"></div>
       {% if tile.status == "failed" %}
       <p data-testid="closet-tile-status">This photo couldn't be tagged. Try again.</p>
       <form method="post" action="/closet/photos/{{ tile.photo_id }}/retry">
-        <button type="submit" data-testid="closet-tile-retry-button">Retry</button>
+        <button type="submit" class="small" data-testid="closet-tile-retry-button">Retry</button>
       </form>
       {% else %}
-      <p data-testid="closet-tile-status">{{ tile.display_status }}</p>
+      <p data-testid="closet-tile-status">{{ tile.display_status | sentence }}</p>
       {% endif %}
       {% endif %}
       {% if tile.status in ("failed", "not_clothing") %}
       <form method="post" action="/closet/photos/{{ tile.photo_id }}/dismiss">
-        <button type="submit" class="secondary" data-testid="closet-tile-dismiss-button">Dismiss</button>
+        <button type="submit" class="secondary small" data-testid="closet-tile-dismiss-button">Dismiss</button>
       </form>
       {% endif %}
     </li>

@@ -69,6 +69,16 @@ def hidden(html: str, name: str) -> str:
     return found.group(1)
 
 
+def chosen(html: str) -> set[str]:
+    """Values of the chips that are switched on."""
+    return set(re.findall(r'value="([^"]*)" checked', html))
+
+
+def chosen_category(html: str) -> str | None:
+    found = re.search(r'aria-current="true" data-testid="closet-category-[^>]*>([^<]+)', html)
+    return found.group(1) if found else None
+
+
 def follow(client: TestClient, response: httpx2.Response, location: str) -> str:
     assert (response.status_code, response.headers["location"]) == (303, location)
     return page(client.get(location))
@@ -207,7 +217,7 @@ def test_add_edit_confirm_and_delete(client: TestClient) -> None:
     assert "Item added to your closet." in html and "/static/placeholder.svg" in html
     assert client.get("/static/placeholder.svg").headers["content-type"] == "image/svg+xml"
     edit = page(client.get("/closet/1"))
-    assert '<option value="navy" selected>' in edit and '<option value="3" selected>' in edit
+    assert chosen(edit) >= {"outerwear", "navy", "3"}
     changed = FORM | {"primary_color": "olive", "secondary_color": ""}
     saved = client.post("/closet/1", data=changed, headers=HDR, follow_redirects=False)
     assert "olive solid rain jacket" in follow(client, saved, "/closet?notice=saved")
@@ -229,7 +239,7 @@ def test_form_errors_keep_what_was_entered(client: TestClient) -> None:
         "subcategory": "Use only letters, digits, spaces and - ' & /.",
     }.items():
         assert f'data-testid="item-{field}-error">{message}' in html
-    assert '<option value="navy" selected>' in html
+    assert "navy" in chosen(html)
     assert container_of(client).closet.is_empty()
 
 
@@ -257,13 +267,36 @@ def test_paging_keeps_filters(client: TestClient) -> None:
     url: str | None = "/closet?categories=top&colors=&formality_min=&warmth_min=&warmth_max="
     while url is not None:
         html = page(client.get(url))
-        assert "65 items match" in html and '<option value="top" selected>' in html
+        assert "65 items match" in html and chosen_category(html) == "Tops"
         seen += re.findall(r'data-item-id="(\d+)"', html)
         following = re.search(r'<a href="([^"]+)" rel="next"', html)
         url = following.group(1) if following else None
     assert len(seen) == len(set(seen)) == 65
     assert [int(i) for i in seen] == sorted((int(i) for i in seen), reverse=True)
     assert "Page 3 of 3" in page(client.get("/closet?page=99"))
+
+
+def test_category_tabs_keep_the_other_filters(client: TestClient) -> None:
+    closet = container_of(client).closet
+    closet.add_manual(make_tags(category="top", warmth=2))
+    closet.add_manual(make_tags(category="shoes", warmth=2))
+    assert chosen_category(page(client.get("/closet"))) == "All"
+    html = page(client.get("/closet?warmth_max=2&categories=shoes"))
+    assert "1 item match" in html and chosen_category(html) == "Shoes"
+    assert '<input type="hidden" name="categories" value="shoes">' in html
+    link = re.search(r'href="([^"]+)" class="chip" data-testid="closet-category-top-link"', html)
+    assert link is not None and link.group(1) == "/closet?warmth_max=2&categories=top"
+    assert 'href="/closet?warmth_max=2"' in html  # "All" only drops the category
+
+
+def test_home_shows_the_newest_items(client: TestClient) -> None:
+    assert "Nothing here yet" in page(client.get("/"))
+    closet = container_of(client).closet
+    for n in range(10):
+        closet.add_manual(make_tags(subcategory=f"Jacket {n}"))
+    html = page(client.get("/"))
+    assert "See all 10" in html
+    assert re.findall(r"Jacket (\d)", html) == list("98765432")
 
 
 def test_filter_messages(client: TestClient) -> None:
