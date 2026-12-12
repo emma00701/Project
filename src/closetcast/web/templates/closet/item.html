@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import chip %}
+{% macro error(name) %}{% if errors.get(name) %}<small id="{{ name }}-error" class="field-error" data-testid="item-{{ name | replace('_', '-') }}-error">{{ errors[name] }}</small>{% endif %}{% endmacro %}
+{% macro invalid(name) %}{% if errors.get(name) %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% endmacro %}
+{% macro select(name, text, options, required=True, empty="Choose…") %}
+<label for="item-{{ name }}">{{ text }}{% if not required %} (optional){% endif %}</label>
+<select id="item-{{ name }}" name="{{ name }}"{% if required %} required{% endif %}{{ invalid(name) }} data-testid="item-{{ name | replace('_', '-') }}-select">
+  <option value="">{{ empty }}</option>
+  {% for value, words in options %}
+  <option value="{{ value }}"{% if values.get(name) | string == value | string %} selected{% endif %}>{{ words }}</option>
+  {% endfor %}
+</select>
+{{ error(name) }}
+{% endmacro %}
+{% macro pick(name, text, options, swatch=False) %}
+<fieldset{% if errors.get(name) %} aria-describedby="{{ name }}-error"{% endif %} data-testid="item-{{ name | replace('_', '-') }}-choices">
+  <legend>{{ text }}</legend>
+  <div class="chips">
+    {% for value, words in options %}
+    {{ chip("radio", name, value, words | sentence, values.get(name) | string == value | string, "item-" ~ (name | replace("_", "-")) ~ "-" ~ (value | string | replace("_", "-")) ~ "-radio", required=True, swatch=swatch) }}
+    {% endfor %}
+  </div>
+  {{ error(name) }}
+</fieldset>
+{% endmacro %}
+{% block content %}
+<div class="{{ "detail" if item else "narrow" }}">
+<div class="detail-media">
+<div class="detail-bar">
+  <a href="/closet" class="round-button" title="Back to closet" data-testid="item-back-link">{{ icon("back") }}<span class="visually-hidden">Back to closet</span></a>
+  {% if item %}<a href="/closet/{{ item.id }}/delete" class="round-button" title="Delete this item" data-testid="item-delete-link">{{ icon("trash") }}<span class="visually-hidden">Delete this item</span></a>{% endif %}
+</div>
+{% if item %}
+<div class="cutout item-photo"><img src="{% if item.photo_ref %}/closet/{{ item.id }}/image{% else %}/static/placeholder.svg{% endif %}" alt="{{ item.description }}"></div>
+{% endif %}
+</div>
+<div class="detail-body">
+{% if item %}
+<h1>{{ item.description | sentence }}</h1>
+{% if not item.reviewed %}
+<form method="post" action="/closet/{{ item.id }}/confirm" class="confirm-tags">
+  <p>Tagged by AI. Does everything below look right?</p>
+  <button type="submit" class="small" data-testid="item-confirm-button">Tags look right</button>
+</form>
+{% endif %}
+{% else %}
+<h1>Add an item</h1>
+{% endif %}
+<form method="post" action="{{ '/closet/' ~ item.id if item else '/closet/new' }}" class="item-form" data-testid="item-form">
+  {{ pick("category", "Category", category_options) }}
+  {{ pick("primary_color", "Main color", color_options, swatch=True) }}
+  <label for="item-subcategory">Type (optional)</label>
+  <input type="text" id="item-subcategory" name="subcategory" maxlength="40" value="{{ values.get('subcategory') or '' }}" list="subcategories-{{ values.get('category') or 'top' }}" autocomplete="off"{{ invalid("subcategory") }} data-testid="item-subcategory-input">
+  {{ error("subcategory") }}
+  {% for category, names in subcategories.items() %}
+  <datalist id="subcategories-{{ category }}">{% for name in names %}<option value="{{ name }}"></option>{% endfor %}</datalist>
+  {% endfor %}
+  <div class="pair">
+    <div>{{ select("pattern", "Pattern", pattern_options) }}</div>
+    <div>{{ select("secondary_color", "Second color", color_options, required=False, empty="None") }}</div>
+  </div>
+  {{ pick("formality", "Formality", FORMALITY_LABELS.items()) }}
+  {{ pick("warmth", "Warmth", WARMTH_LABELS.items()) }}
+  <fieldset{% if errors.get("seasons") %} aria-describedby="seasons-error"{% endif %}>
+    <legend>Season</legend>
+    <div class="chips">
+      {% for season in seasons %}
+      {{ chip("checkbox", "seasons", season, season | sentence, season in values.get("seasons", []), "item-season-" ~ season ~ "-checkbox") }}
+      {% endfor %}
+    </div>
+    {{ error("seasons") }}
+  </fieldset>
+  <fieldset>
+    <legend>Weather</legend>
+    <div class="chips">
+      <label class="chip" for="item-rain"><input type="checkbox" id="item-rain" name="rain_suitable" value="true"{% if values.get("rain_suitable") in (True, "true") %} checked{% endif %} data-testid="item-rain-checkbox">{{ icon("rain") }}Good in rain</label>
+    </div>
+  </fieldset>
+  <div class="action-bar"><button type="submit" data-testid="item-save-button">Save</button></div>
+</form>
+</div>
+</div>
+{% endblock %}

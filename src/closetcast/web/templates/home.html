@@ -1,12 +1,48 @@
 {% extends "base.html" %}
-{% from "macros.html" import ai_button %}
+{% from "icons.html" import icon %}
 {% block content %}
-<h1>ClosetCast</h1>
-<p>Plan outfits from the clothes you already own, for today, for events and for trips.</p>
-<ul>
-  <li><a href="/closet" data-testid="home-closet-link">Build your closet</a> from photos.</li>
-  <li><a href="/today" data-testid="home-today-link">Get today's outfit</a> for your weather and plans.</li>
-  <li><a href="/occasions" data-testid="home-occasions-link">Plan for an event</a>.</li>
-  <li><a href="/trips" data-testid="home-trips-link">Plan a trip</a> and a packing list.</li>
+{% set cover = latest | selectattr("photo_ref") | first %}
+<div class="home-top">
+<section class="hero{% if cover %} with-photo{% endif %}">
+  {% if cover %}<img src="/closet/{{ cover.id }}/image" alt="">{% endif %}
+  <div class="hero-text">
+    <h1>What should I wear today?</h1>
+    <p>Outfits from the clothes you already own.</p>
+    <a href="/today" class="pill" data-testid="home-today-link">Get today's outfit</a>
+  </div>
+</section>
+
+<div class="home-side">
+{% if not profile_complete %}
+<p role="status" class="setup-prompt" data-testid="home-profile-prompt">
+  <span>Set up your style profile to get outfit recommendations.</span>
+  <a href="/profile" class="pill small" data-testid="home-profile-link">Set up<span class="visually-hidden"> your profile</span></a>
+</p>
+{% endif %}
+
+<ul class="plan-links">
+  <li><a href="/occasions" data-testid="home-occasions-link">{{ icon("occasions") }}<span>Dress for an event</span></a></li>
+  <li><a href="/trips" data-testid="home-trips-link">{{ icon("trips") }}<span>Pack for a trip</span></a></li>
 </ul>
+</div>
+</div>
+
+<section aria-labelledby="latest-heading">
+  <div class="section-head">
+    <h2 id="latest-heading">Your closet</h2>
+    <a href="/closet" data-testid="home-closet-link">{{ "See all " ~ closet_total if latest else "Add clothes" }}<span class="visually-hidden"> in your closet</span></a>
+  </div>
+  {% if latest %}
+  <ul class="rail item-rail" data-testid="home-latest-items">
+    {% for item in latest %}
+    <li><a href="/closet/{{ item.id }}" data-testid="home-latest-item-link">
+      <span class="cutout"><img src="{% if item.photo_ref %}/closet/{{ item.id }}/image{% else %}/static/placeholder.svg{% endif %}" alt="" loading="lazy"></span>
+      {{ item.description | sentence }}
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Nothing here yet. Take a photo of each piece and the AI fills in the details.</p>
+  {% endif %}
+</section>
 {% endblock %}

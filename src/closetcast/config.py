@@ -2,15 +2,17 @@
 
 Settings come from the environment and the gitignored ``.env`` file. They are loaded
 once at startup and passed in explicitly (never read globally), so tests can build
-their own. ``TRUSTED_ORIGIN`` is parsed strictly: an invalid value stops startup.
+their own. ``TRUSTED_ORIGIN`` and ``OPENAI_BASE_URL`` are parsed strictly: an invalid
+value stops startup.
 """
 
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import (
     Field,
@@ -28,6 +30,13 @@ _TRUSTED_ORIGIN_RE = re.compile(
     rf"^https://(?P<host>{_LABEL}(?:\.{_LABEL})*)(?::(?P<port>[1-9][0-9]{{0,4}}))?$"
 )
 _HEADER_SAFE_RE = re.compile(r"^[\x20-\x7e]*$")
+
+OPENAI_ADDRESS = "https://api.openai.com/v1"
+_LOCAL_AI_ADDRESS_RE = re.compile(
+    r"^http://(?P<host>localhost|127\.0\.0\.1)"
+    r"(?::(?P<port>[1-9][0-9]{0,4}))?"
+    r"(?P<path>(?:/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*)/?$"
+)
 
 
 class SettingsError(Exception):
@@ -63,6 +72,36 @@ def parse_trusted_origin(value: str) -> str | None:
     return lowered
 
 
+@dataclass(frozen=True)
+class AIAddress:
+    """Where AI requests go: OpenAI itself, or a server on this computer."""
+
+    kind: Literal["openai", "local"]
+    url: str
+
+
+def parse_ai_address(value: str) -> AIAddress:
+    """Parse ``OPENAI_BASE_URL`` (U2-S2, U2-S3). Empty means OpenAI.
+
+    Accepted: exactly ``https://api.openai.com/v1``, or ``http://localhost`` /
+    ``http://127.0.0.1`` with an optional port and path (for example Ollama). Any other
+    host is rejected, because photos would be sent to it. That includes look-alikes such
+    as ``http://localhost.example.com`` and ``http://127.0.0.1@example.com``.
+    """
+    if value == "" or value == OPENAI_ADDRESS:
+        return AIAddress("openai", OPENAI_ADDRESS)
+    match = _LOCAL_AI_ADDRESS_RE.fullmatch(value)
+    if match is None:
+        raise ValueError(
+            f"must be {OPENAI_ADDRESS} or an address on this computer such as "
+            "http://127.0.0.1:11434/v1"
+        )
+    port = match.group("port")
+    if port is not None and int(port) > 65535:
+        raise ValueError("port must be at most 65535")
+    return AIAddress("local", value.removesuffix("/"))
+
+
 class Settings(BaseSettings):
     """U1 settings table (tech-stack-decisions.md section 3)."""
 
@@ -75,6 +114,7 @@ class Settings(BaseSettings):
     )
 
     openai_api_key: SecretStr | None = None
+    openai_base_url: str = OPENAI_ADDRESS
     openai_model_fast: str = Field(default="gpt-6-luna", min_length=1, max_length=100)
     openai_model_agent: str = Field(default="gpt-6.2-sol", min_length=1, max_length=100)
     openai_timeout_fast_s: float = Field(default=30.0, gt=0, le=300)
@@ -97,6 +137,11 @@ class Settings(BaseSettings):
             return value.strip()
         return value
 
+    @field_validator("openai_base_url")
+    @classmethod
+    def _check_ai_address(cls, value: str) -> str:
+        return parse_ai_address(value).url
+
     @field_validator("trusted_origin", mode="before")
     @classmethod
     def _parse_trusted_origin(cls, value: object) -> object:
@@ -117,8 +162,13 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------ derived
 
     @property
+    def ai_address(self) -> AIAddress:
+        return parse_ai_address(self.openai_base_url)
+
+    @property
     def llm_configured(self) -> bool:
-        return self.openai_api_key is not None
+        """A key is set, or the AI runs on this computer and needs none (U2-S4)."""
+        return self.openai_api_key is not None or self.ai_address.kind == "local"
 
     @cached_property
     def allowed_origins(self) -> frozenset[str]:
@@ -150,6 +200,7 @@ class Settings(BaseSettings):
             "port": self.port,
             "allowed_origins": sorted(self.allowed_origins),
             "llm_configured": self.llm_configured,
+            "ai_address": self.ai_address.kind,
             "model_fast": self.openai_model_fast,
             "model_agent": self.openai_model_agent,
             "debug": self.debug,

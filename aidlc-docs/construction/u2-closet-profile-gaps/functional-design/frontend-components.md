@@ -110,6 +110,14 @@ Heading "Consider buying", then to-buy cards in priority order. With nothing to 
 
 ---
 
+### 2.11 Responsive design (updated 2026-12-12, U2 change requests)
+- **Layout**: full width up to 80rem. Narrow screens get one column and a menu at the bottom; from 48rem the menu is in the header and the item photo sits next to its tags; from 64rem the home page shows its plan links beside the main panel.
+- **Closet**: "Add clothes" and "Filters" open panels. Category is a row of chips above the items and keeps the other filters; it is no longer a dropdown.
+- **Item form**: category, main color, formality, warmth, seasons and rain are chips. Pattern and second color stay dropdowns. Save stays visible at the bottom.
+- **Home**: the question "What should I wear today?", the profile prompt, links to events and trips, and the 8 newest items.
+- **Photos** blend into a grey tile, so photos with a white background look like cut-outs. Backgrounds are not removed.
+- The design is light only. It uses the device's own font and no new library.
+
 ## 3. Interaction Flows
 
 ### First-time setup (journey J1)

@@ -1,8 +1,10 @@
+{% from "icons.html" import icon -%}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f3">
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true, "responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "[45]..", "swap": true, "error": true}]}'>
   <title>{{ page_title }} · ClosetCast</title>
   <link rel="stylesheet" href="/static/vendor/pico.min.css">
@@ -11,43 +13,52 @@
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <a href="#main" class="skip-link" data-testid="layout-skip-link">Skip to main content</a>
-  <header class="container">
-    <nav aria-label="Main">
-      <ul>
-        <li><a href="/" class="site-name" data-testid="nav-site-name-link"><strong>ClosetCast</strong></a></li>
-      </ul>
-      <ul>
-        {% for item in NAV %}
-        <li><a href="{{ item.path }}" data-testid="nav-{{ item.key }}-link"{% if active_nav == item.key %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
-        {% endfor %}
-      </ul>
-    </nav>
-  </header>
-  <div class="container" id="banners">
-    {% if ai_banner %}
-    <div role="status" class="ai-banner" data-testid="banner-ai-status">
-      <p id="ai-banner-text">{{ ai_banner }}</p>
-      {% if ai_paused %}
-      <form method="post" action="/ai/resume">
-        <input type="hidden" name="next" value="{{ request_path }}">
-        <button type="submit" data-testid="banner-resume-button">Resume AI</button>
-      </form>
-      {% endif %}
+  <div class="app">
+    <a href="#main" class="skip-link" data-testid="layout-skip-link">Skip to main content</a>
+    <header class="app-bar">
+      <a href="/" class="site-name" data-testid="nav-site-name-link">ClosetCast</a>
+      <nav aria-label="Main" class="tab-bar">
+        <ul>
+          {% for item in NAV if item.place == "tabs" %}
+          <li><a href="{{ item.path }}" data-testid="nav-{{ item.key }}-link"{% if active_nav == item.key %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon(item.key) }}</span>{{ item.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <nav aria-label="Shortcuts" class="app-bar-links">
+        <ul>
+          {% for item in NAV if item.place == "top" %}
+          <li><a href="{{ item.path }}" class="round-button" title="{{ item.label }}" data-testid="nav-{{ item.key }}-link"{% if active_nav == item.key %} aria-current="page"{% endif %}>{{ icon(item.key) }}<span class="visually-hidden">{{ item.label }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </header>
+    <div class="screen">
+      <div id="banners">
+        {% if ai_banner %}
+        <div role="status" class="ai-banner" data-testid="banner-ai-status">
+          <p id="ai-banner-text">{{ ai_banner }}</p>
+          {% if ai_paused %}
+          <form method="post" action="/ai/resume">
+            <input type="hidden" name="next" value="{{ request_path }}">
+            <button type="submit" data-testid="banner-resume-button">Resume AI</button>
+          </form>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      <main id="main" tabindex="-1">
+        <div id="alerts" data-testid="layout-alerts">
+          {% for alert in alerts %}{% include "partials/alert.html" %}{% endfor %}
+        </div>
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="app-footer">
+        <small>
+          <a href="/privacy-notice" data-testid="footer-privacy-link">Privacy</a>
+          · <span data-testid="footer-health-text">System status: {{ "OK" if health_ok else "degraded" }}</span>
+        </small>
+      </footer>
     </div>
-    {% endif %}
   </div>
-  <main id="main" class="container" tabindex="-1">
-    <div id="alerts" data-testid="layout-alerts">
-      {% for alert in alerts %}{% include "partials/alert.html" %}{% endfor %}
-    </div>
-    {% block content %}{% endblock %}
-  </main>
-  <footer class="container">
-    <small>
-      <a href="/privacy-notice" data-testid="footer-privacy-link">Privacy</a>
-      · <span data-testid="footer-health-text">System status: {{ "OK" if health_ok else "degraded" }}</span>
-    </small>
-  </footer>
 </body>
 </html>

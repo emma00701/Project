@@ -11,6 +11,11 @@
 </form>
 {%- endmacro %}
 
+{# One tappable choice. ``swatch`` shows the color next to its name. #}
+{% macro chip(kind, name, value, text, checked, testid, required=False, swatch=False) -%}
+<label class="chip" for="{{ name }}-{{ value }}"><input type="{{ kind }}" id="{{ name }}-{{ value }}" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %}{% if required %} required{% endif %} data-testid="{{ testid }}">{% if swatch %}<span class="swatch swatch-{{ value }}" aria-hidden="true"></span>{% endif %}{{ text }}</label>
+{%- endmacro %}
+
 {% macro inline_alert(alert) -%}
 {% include "partials/alert.html" %}
 {%- endmacro %}
@@ -21,4 +26,15 @@
 
 {% macro job_progress(statuses, poll_url=None, poll_seconds=2, retry_url=None) -%}
 {% include "partials/job_status.html" %}
+{%- endmacro %}
+
+{# U2: for the gaps page, and next to outfits in U3 and U4. Keep it outside the list of
+   owned items (US-7.1). #}
+{% macro to_buy_card(suggestion) -%}
+{% include "partials/to_buy.html" %}
+{%- endmacro %}
+
+{# U2: for outfits in U3 and U4. ``rating`` is the current rating or None. #}
+{% macro rating_form(item_ids, rating=None, next_path="/") -%}
+{% include "partials/rating.html" %}
 {%- endmacro %}

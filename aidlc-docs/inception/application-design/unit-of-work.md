@@ -46,7 +46,7 @@ src/closetcast/
   services/     context_builder.py, health.py (U1); closet.py, tagging.py, profile.py, gaps.py (U2);
                 daily.py, occasion.py, refinement.py (U3); trip.py, packing.py (U4)
   agent/        engine.py, usecases.py (U1, configs added by each unit), llm.py, tools_registry.py (U1);
-                prompts/ daily, occasion, refine (U3); gap_details (U2); trip (U4)
+                prompts/ daily, occasion, refine (U3); tagging (U2); trip (U4) (updated 2026-12-12, U2 Code Generation)
   tools/        weather.py, geocoding.py (U1); tagging.py, closet_search.py, style_profile.py,
                 search_links.py (U2); places.py, dress_codes.py (U3); parsing.py (U3 event, U4 itinerary), packing.py (U4)
   domain/       models.py, errors.py, outfits.py (validate_outfit), weather_rules.py, units.py (U1);

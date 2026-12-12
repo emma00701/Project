@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
+<div class="narrow">
 <h1>Privacy notice</h1>
 <p>ClosetCast runs on your computer. To use AI features, it sends some of your data to OpenAI:</p>
 <ul data-testid="privacy-items">
@@ -18,4 +19,5 @@
   <button type="submit" data-testid="privacy-accept-button">I understand</button>
 </form>
 {% endif %}
+</div>
 {% endblock %}

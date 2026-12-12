@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import to_buy_card %}
+{% block content %}
+<h1>Consider buying</h1>
+{% if report.suggestions %}
+<p class="lead">These items would help with your upcoming plans. The most useful ones come first.</p>
+<ol class="gap-list" data-testid="gaps-list">
+  {% for suggestion in report.suggestions %}<li>{{ to_buy_card(suggestion) }}</li>{% endfor %}
+</ol>
+{% else %}
+<div class="empty-screen">
+  {{ icon("check" if report.has_plans else "gaps") }}
+  {% if report.has_plans %}
+  <p data-testid="gaps-none">Your closet covers all your upcoming plans.</p>
+  {% else %}
+  <p data-testid="gaps-no-plans">Gaps appear here after you plan an outfit, event or trip.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

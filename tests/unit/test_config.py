@@ -6,7 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from closetcast.config import Settings, SettingsError, load_settings, parse_trusted_origin
+from closetcast.config import (
+    OPENAI_ADDRESS,
+    Settings,
+    SettingsError,
+    load_settings,
+    parse_ai_address,
+    parse_trusted_origin,
+)
 from tests.support.settings import make_settings
 
 CODESPACE = "https://fluffy-space-guide-9w5x-8000.app.github.dev"
@@ -126,3 +133,69 @@ def test_key_from_env_file_is_secret_and_never_described(tmp_path: Path) -> None
 
 def test_blank_key_means_not_configured(tmp_path: Path) -> None:
     assert not make_settings(tmp_path, openai_api_key="   ").llm_configured
+
+
+@pytest.mark.parametrize(
+    ("value", "kind", "url"),
+    [
+        ("", "openai", OPENAI_ADDRESS),
+        (OPENAI_ADDRESS, "openai", OPENAI_ADDRESS),
+        ("http://127.0.0.1:11434/v1", "local", "http://127.0.0.1:11434/v1"),
+        ("http://localhost:11434/v1/", "local", "http://localhost:11434/v1"),
+        ("http://localhost", "local", "http://localhost"),
+    ],
+)
+def test_ai_address_accepted(value: str, kind: str, url: str) -> None:
+    address = parse_ai_address(value)
+    assert (address.kind, address.url) == (kind, url)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "http://api.openai.com/v1",
+        "https://api.openai.com/v1/",
+        "https://api.openai.com",
+        "https://api.openai.com.example.com/v1",
+        "https://example.com/v1",
+        "http://localhost.example.com/v1",
+        "http://127.0.0.1.example.com/v1",
+        "http://127.0.0.1@example.com/v1",
+        "http://user:pw@localhost/v1",
+        "http://localhost:11434@example.com/v1",
+        "http://localhost\\@example.com/v1",
+        "http://0.0.0.0:11434/v1",
+        "http://192.168.1.5:11434/v1",
+        "http://localhost:0/v1",
+        "http://localhost:99999/v1",
+        "http://localhost/v1?to=example.com",
+        "http://localhost/v1#x",
+        "http://localhost/../v1",
+        "https://localhost/v1",
+        "localhost:11434/v1",
+        " http://localhost/v1",
+        "http://localhost/v1\n",
+    ],
+)
+def test_ai_address_rejected(value: str) -> None:
+    with pytest.raises(ValueError):
+        parse_ai_address(value)
+
+
+def test_invalid_ai_address_stops_startup_without_echoing_value(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://localhost.secret-looking-value.dev/v1")
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    with pytest.raises(SettingsError) as exc:
+        load_settings(_env_file=None)
+    assert "OPENAI_BASE_URL" in str(exc.value)
+    assert "secret-looking-value" not in str(exc.value)
+
+
+def test_local_ai_is_configured_without_a_key(tmp_path: Path) -> None:
+    s = make_settings(tmp_path, openai_base_url="http://127.0.0.1:11434/v1")
+    assert s.openai_api_key is None
+    assert s.llm_configured
+    assert s.describe()["ai_address"] == "local"
+    assert make_settings(tmp_path).describe()["ai_address"] == "openai"

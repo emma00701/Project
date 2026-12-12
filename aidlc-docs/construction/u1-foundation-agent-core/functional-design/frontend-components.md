@@ -48,6 +48,7 @@ Text alternative: every page uses the base layout. It has a skip link, a header 
 | Profile | `/profile` | U2 |
 
 - The current page link has `aria-current="page"`.
+- The site is a responsive web app. On a laptop, Home, Today, Closet, Occasions and Trips are in the header; below 48rem they move to a bar at the bottom. Gaps and Profile are icon buttons at the top right (updated 2026-12-12, U2 change request: app-style design).
 - Until a unit delivers its page, the path shows the **placeholder page** (2.6).
 
 ### 2.3 AI status banner (BR-D2, BR-D3; Q23, CQ10)

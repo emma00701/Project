@@ -68,14 +68,17 @@ The editable fields of an item. The AI, the manual form and the edit form all go
 | `dismissed` | boolean | The user removed the finished tile |
 | `created_at` | timestamp | |
 
+### UploadBatch (updated 2026-12-12, U2 NFR Design)
+`batch_id` (the form's one-time code), `state` (`receiving` or `ready`), `rejected` (position and error code of each rejected file, without names), `created_at`.
+
 ### Upload results and status
 
 | Model | Fields |
 | --- | --- |
-| `BatchUploadResult` | `batch_id` (absent if every file was rejected), `accepted` (photo IDs), `rejected` (list of `RejectedFile`) |
+| `BatchUploadResult` | `batch_id`, `repeated` (true when the code was already used), `accepted` (photo IDs), `rejected` (list of `RejectedFile`) |
 | `RejectedFile` | `position`, `file_name` (shown once in the response, escaped, never stored or logged), `code` (`INVALID_IMAGE` or `IMAGE_TOO_LARGE`) |
 | `PhotoTile` | `photo_id`, `display_status`, `error_code`, `item_id`, `can_retry` |
-| `BatchStatus` | `batch_id`, `tiles`, `finished` (true when no photo is pending) |
+| `BatchStatus` | `batch_id`, `tiles`, `finished` (true when the batch is `ready` and no photo is pending) |
 
 ### TaggingResult (AI output)
 

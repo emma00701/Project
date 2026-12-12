@@ -1,5 +1,9 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {% block content %}
 <h1>{{ page_name }}</h1>
-<p data-testid="placeholder-text">{{ page_name }}: coming soon.</p>
+<div class="empty-screen">
+  {{ icon(active_nav) }}
+  <p data-testid="placeholder-text">{{ page_name }}: coming soon.</p>
+</div>
 {% endblock %}

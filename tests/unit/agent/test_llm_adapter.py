@@ -14,6 +14,7 @@ import httpx2
 import pytest
 
 from closetcast.agent.llm import (
+    LOCAL_PLACEHOLDER_KEY,
     FinalOutput,
     ImagePart,
     OpenAILLMClient,
@@ -23,7 +24,9 @@ from closetcast.agent.llm import (
     ToolDeclaration,
     ToolOutputMessage,
     UserMessage,
+    local_http_client,
 )
+from closetcast.config import OPENAI_ADDRESS
 from closetcast.domain.errors import (
     LLMAuthFailedError,
     LLMNotConfiguredError,
@@ -278,3 +281,74 @@ async def test_tool_turn_final_output_and_parse_problems(tmp_path: Path) -> None
     assert "tools" not in h.requests[0]
     second = await tool_turn(h, [])
     assert isinstance(second, FinalOutput) and second.output is None and second.problems
+
+
+# ------------------------------------------------------------------ AI address (U2-S2 to S5)
+
+
+class AddressHarness:
+    """Records where each request goes and which credentials it carries."""
+
+    def __init__(self, reply: httpx2.Response) -> None:
+        self.requests: list[httpx2.Request] = []
+
+        def handler(request: httpx2.Request) -> httpx2.Response:
+            self.requests.append(request)
+            return reply
+
+        self.transport = httpx2.MockTransport(handler)
+
+
+async def ask(client: OpenAILLMClient) -> DemoOutput:
+    return await client.structured(
+        model_role=ModelRole.FAST,
+        system="s",
+        user_parts=[TextPart("hello")],
+        schema=DemoOutput,
+        purpose="tag_photo",
+    )
+
+
+GOOD = DemoOutput(item_ids=[1], explanation="ok").model_dump_json()
+
+
+async def test_openai_requests_go_to_openai_with_the_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The SDK reads this variable by itself; our checked setting must win.
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://example.com/v1")
+    harness = AddressHarness(ok(message_response(GOOD)))
+    client = OpenAILLMClient(
+        make_settings(tmp_path, openai_api_key=FAKE_KEY, openai_base_url=OPENAI_ADDRESS),
+        http_client=httpx2.AsyncClient(transport=harness.transport),
+    )
+    await ask(client)
+    (request,) = harness.requests
+    assert str(request.url) == f"{OPENAI_ADDRESS}/responses"
+    assert request.headers["authorization"] == f"Bearer {FAKE_KEY}"
+
+
+@pytest.mark.parametrize("key", [FAKE_KEY, None])
+async def test_local_requests_never_carry_the_key(tmp_path: Path, key: str | None) -> None:
+    harness = AddressHarness(ok(message_response(GOOD)))
+    client = OpenAILLMClient(
+        make_settings(tmp_path, openai_api_key=key, openai_base_url="http://127.0.0.1:11434/v1"),
+        http_client=local_http_client(harness.transport),
+    )
+    await ask(client)
+    (request,) = harness.requests
+    assert str(request.url) == "http://127.0.0.1:11434/v1/responses"
+    assert request.headers["authorization"] == f"Bearer {LOCAL_PLACEHOLDER_KEY}"
+    assert FAKE_KEY not in str(request.headers.raw) + request.content.decode()
+
+
+async def test_local_redirects_are_not_followed(tmp_path: Path) -> None:
+    redirect = httpx2.Response(307, headers={"location": "https://example.com/v1/responses"})
+    harness = AddressHarness(redirect)
+    client = OpenAILLMClient(
+        make_settings(tmp_path, openai_base_url="http://localhost:11434/v1"),
+        http_client=local_http_client(harness.transport),
+    )
+    with pytest.raises(LLMUnavailableError):
+        await ask(client)
+    assert [r.url.host for r in harness.requests] == ["localhost"]

@@ -25,9 +25,9 @@ An LLM fits because almost every input is unstructured and needs judgment. Cloth
 
 ## Planned LLM integration
 
-ClosetCast is an **LLM agent with tools**, built as a small custom function-calling loop on the **OpenAI API** (`gpt-6-luna` for tagging and parsing, `gpt-6.2-sol` for the agent) via the official `openai` Python SDK. LLM capabilities appear in four places: **vision tagging** turns each closet photo into an editable item record; **parsing** turns itineraries and event descriptions into structured days and occasions; the **agent loop** chooses which tools to call (`get_weather`, `geocode`, `lookup_place`, `get_dress_code_guidance`, `search_closet`, `get_style_profile`, `optimize_packing`, `build_search_link`) and combines the results into outfits with explanations; and **refinement** revises a plan from plain-language feedback ("no skirts this trip"). Features that depend on the LLM: closet tagging, daily outfits, the occasion planner, the trip planner, the gap finder and refinement.
+ClosetCast is an **LLM agent with tools**, built as a small custom function-calling loop on the **OpenAI API** (`gpt-6-luna` for tagging and parsing, `gpt-6.2-sol` for the agent) via the official `openai` Python SDK. LLM capabilities appear in four places: **vision tagging** turns each closet photo into an editable item record; **parsing** turns itineraries and event descriptions into structured days and occasions; the **agent loop** chooses which tools to call (`get_weather`, `geocode`, `lookup_place`, `get_dress_code_guidance`, `search_closet`, `get_style_profile`, `optimize_packing`) and combines the results into outfits with explanations; and **refinement** revises a plan from plain-language feedback ("no skirts this trip"). Features that depend on the LLM: closet tagging, daily outfits, the occasion planner, the trip planner and refinement.
 
-We deliberately keep some work out of the LLM. The packing optimizer is deterministic Python, because LLMs are unreliable at counting. Every proposed outfit is checked in code against the closet database, so the app never recommends clothes the user doesn't own, and all LLM output is parsed into validated Pydantic schemas. We chose a hosted model over a local Ollama model because we need reliable image understanding and tool calling together, which small local models handle inconsistently on student laptops.
+We deliberately keep some work out of the LLM. The packing optimizer is deterministic Python, because LLMs are unreliable at counting. The gap finder is also plain code: it compares saved plans with the closet, so its suggestions are predictable and work without a key. Every proposed outfit is checked in code against the closet database, so the app never recommends clothes the user doesn't own, and all LLM output is parsed into validated Pydantic schemas. We chose a hosted model over a local Ollama model because we need reliable image understanding and tool calling together, which small local models handle inconsistently on student laptops.
 
 ## Scope and feasibility
 
@@ -62,6 +62,7 @@ ClosetCast is a local web app for one user. The server always binds to `127.0.0.
 2. Install the locked dependencies: `uv sync --locked`
 3. Copy the settings file: `cp .env.example .env`. `.env` is gitignored; never commit it or paste its contents anywhere.
 4. Optional: put **your own** OpenAI API key in `OPENAI_API_KEY` (set a monthly budget in the OpenAI dashboard). Without a key the app still runs, and AI features show "AI features are not configured".
+   - Optional, for development without a key: `OPENAI_BASE_URL` can point to an AI server on this computer, for example [Ollama](https://ollama.com) at `http://127.0.0.1:11434/v1`, with `OPENAI_MODEL_FAST` set to a local vision model. Only OpenAI and this computer are accepted, and your OpenAI key is never sent to a local address.
 5. **Laptops:** check that full-disk encryption is on (FileVault on macOS, BitLocker or Device Encryption on Windows, LUKS on Linux). `data/` holds your closet photos and plans.
 
 ### Run
@@ -71,6 +72,32 @@ uv run closetcast
 ```
 
 Open <http://127.0.0.1:8000> (or the port set in `PORT`). Invalid settings stop the app with a message that names the setting, never its value. `/health` reports `ok` or `degraded`.
+
+### What works today
+
+| Page | What you can do | Needs AI |
+| --- | --- | --- |
+| **Closet** (`/closet`) | Upload up to 20 photos at once and have them tagged; review and edit tags; add items by hand; filter; delete | Only for tagging photos |
+| **Profile** (`/profile`) | Home city, temperature sensitivity, units, styles, colors, colors to avoid, comfort rules | No |
+| **Gaps** (`/gaps`) | What to buy for upcoming plans, most useful first, with web search links | No |
+
+Daily outfits, occasions and trips are still being built (U3 and U4). Until they save plans, the gaps page has nothing to compare and says so.
+
+Before the first photo upload, the app shows what is sent to OpenAI and asks you to accept it.
+
+### Develop without an OpenAI key (Ollama)
+
+1. Install [Ollama](https://ollama.com), start it, and download a vision model that fits your computer.
+2. Change these lines in `.env`, then restart ClosetCast:
+   ```bash
+   OPENAI_BASE_URL=http://127.0.0.1:11434/v1
+   OPENAI_MODEL_FAST=<name of your local vision model>
+   OPENAI_MODEL_AGENT=<name of your local model>
+   OPENAI_TIMEOUT_FAST_S=120
+   ```
+3. To go back to OpenAI, remove or comment out the same four lines.
+
+Local models are slower and tag less accurately. The accuracy target is judged on the OpenAI model.
 
 ### GitHub Codespaces
 
@@ -114,6 +141,21 @@ RUN_LIVE_TESTS=1 uv run pytest -m live tests/live
 
 It prints the latency of each check and writes `data/live-smoke-results.json` (check names, outcomes, latency and model names only; no key, prompt or response content).
 
+### Tagging accuracy check
+
+Measures how often the AI gets both the category and the main color right. The target is 85%, which is 51 of 60 photos. Run it by hand; it calls the configured AI once or twice per photo and never runs in CI.
+
+1. Put the photos in `test-photos/` at the repository root. The folder is gitignored because this repository is public: **share the photos privately and never commit them.** Use photos without people in them.
+2. Add one line per photo to [`scripts/tagging_labels.csv`](scripts/tagging_labels.csv), for example `jacket-01.jpg,outerwear,navy`. This file is committed, so don't put names or other personal details in file names.
+   - Category: `top`, `bottom`, `dress`, `outerwear`, `shoes`, `accessory`
+   - Primary color: `black`, `white`, `grey`, `navy`, `blue`, `light_blue`, `green`, `olive`, `red`, `burgundy`, `pink`, `purple`, `yellow`, `orange`, `brown`, `beige`
+3. Run:
+   ```bash
+   uv run python scripts/evaluate_tagging.py
+   ```
+
+It prints the score, every mistake and the model name, and writes the totals to `data/tagging-accuracy.json`. If the AI is unavailable or rejects the key, it stops without a score.
+
 ### Supply chain
 
 - Dependency audit (before each milestone, and in CI):
@@ -140,14 +182,15 @@ pyproject.toml, uv.lock    # Project metadata and locked dependencies
 src/closetcast/            # Application code
   domain/                  # Pure models and rules (no I/O)
   db/                      # SQLite tables and repositories
-  tools/                   # Open-Meteo geocoding and weather, shared HTTP client
+  tools/                   # Geocoding, weather, photo tagging, closet search, style profile, search links
   agent/                   # LLM client, agent engine, tool registry, use cases, prompts
   jobs/                    # Background job runner
-  services/                # AI status, privacy notice, health, deadline, context builder
+  services/                # Closet, tagging, profile, gaps, AI status, privacy notice, health, context builder
   security/                # Middleware and upload handling
   api/                     # JSON routes and error responses
   web/                     # Page routes, templates, static files
 tests/                     # unit/, integration/, live/, plus fakes, strategies and support
+scripts/                   # Tagging accuracy check and its label file
 docs/
   vision.md                # Input to AI-DLC
   technical-environment.md # Input to AI-DLC

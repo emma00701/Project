@@ -12,6 +12,7 @@ from starlette.responses import HTMLResponse
 
 from closetcast.api.errors import MappedError
 from closetcast.container import AppContainer
+from closetcast.domain.closet import FORMALITY_LABELS, WARMTH_LABELS, label
 from closetcast.domain.models import AIStatus, TemperatureUnit
 from closetcast.domain.units import format_temperature
 
@@ -21,9 +22,10 @@ STATIC_DIR = Path(__file__).parent / "static"
 
 @dataclass(frozen=True)
 class NavItem:
-    key: str
+    key: str  # also the name of its icon
     label: str
     path: str
+    place: str = "tabs"  # the tab bar at the bottom, or "top" for the icons at the top
 
 
 NAV: tuple[NavItem, ...] = (  # frontend-components 2.2
@@ -32,8 +34,8 @@ NAV: tuple[NavItem, ...] = (  # frontend-components 2.2
     NavItem("closet", "Closet", "/closet"),
     NavItem("occasions", "Occasions", "/occasions"),
     NavItem("trips", "Trips", "/trips"),
-    NavItem("gaps", "Gaps", "/gaps"),
-    NavItem("profile", "Profile", "/profile"),
+    NavItem("gaps", "Gaps", "/gaps", "top"),
+    NavItem("profile", "Profile", "/profile", "top"),
 )
 
 
@@ -58,10 +60,19 @@ def _temperature(value_c: float, unit: str = "celsius") -> str:
     return format_temperature(value_c, TemperatureUnit(unit))
 
 
+def _sentence(text: str) -> str:
+    """First letter in upper case; the rest stays as written."""
+    return text[:1].upper() + text[1:]
+
+
 def build_templates() -> Jinja2Templates:
     templates = Jinja2Templates(directory=str(TEMPLATE_DIR))
     templates.env.filters["temperature"] = _temperature
+    templates.env.filters["label"] = label
+    templates.env.filters["sentence"] = _sentence
     templates.env.globals["NAV"] = NAV
+    templates.env.globals["FORMALITY_LABELS"] = FORMALITY_LABELS
+    templates.env.globals["WARMTH_LABELS"] = WARMTH_LABELS
     return templates
 
 

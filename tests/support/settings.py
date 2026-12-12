@@ -9,6 +9,7 @@ from closetcast.config import Settings
 
 SETTING_NAMES = (
     "OPENAI_API_KEY",
+    "OPENAI_BASE_URL",
     "OPENAI_MODEL_FAST",
     "OPENAI_MODEL_AGENT",
     "OPENAI_TIMEOUT_FAST_S",

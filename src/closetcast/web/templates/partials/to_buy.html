@@ -1,0 +1,7 @@
+<article class="to-buy" data-testid="to-buy-card">
+  <h2><span class="badge">To buy</span> {{ suggestion.title }}</h2>
+  <p data-testid="to-buy-reason">{{ suggestion.reason }}.</p>
+  <ul class="tags" data-testid="to-buy-attributes">{% for attribute in suggestion.attributes %}<li>{{ attribute }}</li>{% endfor %}</ul>
+  <p class="quiet" data-testid="to-buy-covers">Helps with: {{ suggestion.covers_text }}</p>
+  <a href="{{ suggestion.search_url }}" target="_blank" rel="noopener noreferrer" class="pill" data-testid="to-buy-search-link">Search the web<span class="visually-hidden"> for {{ suggestion.title }} (opens Google in a new tab)</span></a>
+</article>

@@ -6,6 +6,9 @@
 # Local data (SQLite DB, uploaded photos)
 data/
 
+# Photos for the tagging accuracy check: shared privately, never committed
+test-photos/
+
 # Python
 __pycache__/
 *.py[cod]

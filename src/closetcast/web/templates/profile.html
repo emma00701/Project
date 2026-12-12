@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import chip %}
+{% macro error(name) %}{% if errors.get(name) %}<small id="{{ name }}-error" class="field-error" data-testid="profile-{{ name | replace('_', '-') }}-error">{{ errors[name] }}</small>{% endif %}{% endmacro %}
+{% macro choices(kind, name, options, chosen, words, swatch=False) %}
+<div class="chips">
+  {% for option in options %}
+  {{ chip(kind, name, option, words.get(option) or option | label | sentence, option in chosen, "profile-" ~ (name | replace("_", "-")) ~ "-" ~ (option | replace("_", "-")) ~ "-" ~ kind, swatch=swatch) }}
+  {% endfor %}
+</div>
+{{ error(name) }}
+{% endmacro %}
+{% block content %}
+<div class="narrow">
+<h1>Style profile</h1>
+{% if saved %}<p role="status" class="notice" data-testid="profile-saved">Profile saved.{% if confirmed_city %} Home city: {{ confirmed_city }}.{% endif %}</p>{% endif %}
+<form method="post" action="/profile" data-testid="profile-form">
+  <label for="home_city">Home city</label>
+  <input type="text" id="home_city" name="home_city" maxlength="100" required autocomplete="address-level2" value="{{ values.get('home_city') or '' }}" aria-describedby="home_city-hint{% if errors.get('home_city') %} home_city-error{% endif %}"{% if errors.get("home_city") %} aria-invalid="true"{% endif %} data-testid="profile-home-city-input">
+  <small id="home_city-hint">For example "Ithaca" or "Portland, Maine".{% if confirmed_city %} Confirmed city: <span data-testid="profile-confirmed-city">{{ confirmed_city }}</span>.{% endif %}</small>
+  {{ error("home_city") }}
+  <fieldset>
+    <legend>How warm do you usually feel?</legend>
+    {{ choices("radio", "sensitivity", sensitivities, [values.get("sensitivity") or "normal"], {"runs_cold": "I run cold", "normal": "Normal", "runs_warm": "I run warm"}) }}
+  </fieldset>
+  <fieldset>
+    <legend>Temperature units</legend>
+    {{ choices("radio", "unit", units, [values.get("unit") or "fahrenheit"], {"celsius": "°C", "fahrenheit": "°F"}) }}
+  </fieldset>
+  <fieldset>
+    <legend>Styles you like (optional)</legend>
+    {{ choices("checkbox", "styles", styles, values.get("styles", []), {}) }}
+  </fieldset>
+  <fieldset>
+    <legend>Colors to avoid (optional)</legend>
+    {{ choices("checkbox", "avoid_colors", colors, values.get("avoid_colors", []), {}, swatch=True) }}
+  </fieldset>
+  <label for="comfort_rules">Comfort rules (optional)</label>
+  <textarea id="comfort_rules" name="comfort_rules" maxlength="500" rows="3" aria-describedby="comfort_rules-hint{% if errors.get('comfort_rules') %} comfort_rules-error{% endif %}"{% if errors.get("comfort_rules") %} aria-invalid="true"{% endif %} data-testid="profile-comfort-rules-input">{{ values.get("comfort_rules") or "" }}</textarea>
+  <small id="comfort_rules-hint">Up to 500 characters, for example "no heels".</small>
+  {{ error("comfort_rules") }}
+  <div class="action-bar"><button type="submit" data-testid="profile-save-button">Save profile</button></div>
+</form>
+</div>
+{% endblock %}

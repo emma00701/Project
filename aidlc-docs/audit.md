@@ -1108,3 +1108,107 @@ Before we stop, please:
 **Context**: CONSTRUCTION - U2 NFR Design Steps 1-4 done; waiting for answers (Step 5)
 
 ---
+
+## U2 NFR Design - Answers and Artifacts
+**Timestamp**: 2026-12-12T19:48:21Z
+**User Input**: "done"
+**AI Response**: "Read the saved plan: Q1 = A, Q2 = A; no ambiguity. Created nfr-design-patterns.md and logical-components.md in construction/u2-closet-profile-gaps/nfr-design/. Choices made by Claude beyond the answers: the one-time upload code doubles as the batch ID and is claimed before processing; startup file cleanup only touches the app's own photo names older than 24 hours and is skipped when the database has no items or photos; redirects are not followed for a local AI address. Updated the U2 functional design with dated notes (BR-PU7, BR-T6, UploadBatch, upload and tagging steps). Three properties added for Code Generation. The sequence diagram was checked by reading only, not with a parser; a text alternative is included. Security Baseline: compliant 01, 03, 04, 05, 08 (partly N/A), 09, 10, 11, 13, 15; partly N/A 14; N/A 02, 06, 07, 12 (except credentials). PBT: nothing blocking at this stage. Presented the standard 2-option completion message."
+**Context**: CONSTRUCTION - U2 NFR Design Step 7; awaiting explicit approval (Step 8)
+
+---
+
+## U2 NFR Design - Approval
+**Timestamp**: 2026-12-12T19:49:36Z
+**User Input**: "Approve NFR design and proceed to Code Generation"
+**AI Response**: "Recorded the approval of U2 NFR Design. Infrastructure Design is skipped for all units (approved execution plan). Started U2 Code Generation Part 1 (planning). The user had committed and pushed the earlier U2 documents to main themselves (4bca3de, 'U2 pt1')."
+**Context**: CONSTRUCTION - U2 NFR Design Steps 8-9 complete; U2 Code Generation Part 1 started
+
+---
+
+## U2 Code Generation - Plan Approval Prompt
+**Timestamp**: 2026-12-12T19:50:18Z
+**User Input**: (none - approval requested by Claude)
+**AI Response**: "Created construction/plans/u2-closet-profile-gaps-code-generation-plan.md: 19 steps covering 11 stories, no new dependencies. The shared OPENAI_BASE_URL change is isolated on its own branch. Approving the plan allows local branches and commits; pushing and pull requests are asked separately. Step 19 needs 3 to 5 clothing photos from the owner. Asked the user to approve the plan or request changes."
+**Context**: CONSTRUCTION - U2 Code Generation Part 1, Steps 1-6 done; awaiting explicit approval (Step 7)
+
+---
+
+## U2 Code Generation - Plan Approval
+**Timestamp**: 2026-12-12T19:51:43Z
+**User Input**: "approve the plan"
+**AI Response**: "Recorded the approval of the U2 code generation plan (19 steps). Part 1 complete; started Part 2 (Generation) with Step 1. Local branches and commits are allowed by the plan; nothing is pushed without asking."
+**Context**: CONSTRUCTION - U2 Code Generation Part 1 Steps 8-9 complete; Part 2 started
+
+---
+
+## U2 Code Generation - Steps 1 to 18 Complete, Approval Prompt
+**Timestamp**: 2026-12-12T20:21:52Z
+**User Input**: (none - continuing the approved plan)
+**AI Response**: "Completed Steps 1 to 18 of the U2 code generation plan on the local branches u2-ai-address (Step 1) and u2-closet-profile-gaps. Quality gate: ruff, format and mypy strict passed; 678 tests passed with both Hypothesis profiles; coverage 98% overall, domain 99%, tools 95%; pip-audit found no known vulnerabilities. Step 19 is open: it needs 3 to 5 clothing photos from the owner. A first live check with two generated drawings worked with gpt-6-luna. Not verified: live page updates in a real browser (an automated browser run was blocked by the permission system and was not retried), accuracy on real photos. A U1 startup test was changed to use plan_trip, because tag_photo now has a handler. Nothing was pushed. Security Baseline: 01, 03, 04, 05, 08, 09, 10, 11, 13, 15 compliant; 12 compliant for credentials, otherwise N/A; 14 partly N/A; 02, 06, 07 N/A. Property-Based Testing: PBT-01 to PBT-10 compliant. Presented the standard 2-option completion message."
+**Context**: CONSTRUCTION - U2 Code Generation Step 14; awaiting explicit approval (Step 15)
+
+---
+
+## U2 Code Generation - Step 19 Photos
+**Timestamp**: 2026-12-12T20:26:57Z
+**User Input**: "add these for me" (with 6 clothing photos attached)
+**AI Response**: "Saved the six photos in the gitignored test-photos folder. One showed people, so only a crop of the jacket was saved and sent to OpenAI. Ran the app with a temporary data folder, uploaded all six over HTTP and tagged them with gpt-6-luna: all six tagged, no errors. Recorded the results in code/live-tryout-results.md, including a jacket that was probably wrongly marked as not suitable for rain. No labels were committed: they need the owner's confirmation. Step 19 stays unchecked until the live page updates are seen in a real browser."
+**Context**: CONSTRUCTION - U2 Code Generation Step 19 partly done; code generation still awaiting explicit approval
+
+---
+
+## U2 Code Generation - Change Request: App-Style Design
+**Timestamp**: 2026-12-12T21:00:22Z
+**User Input**: "Make the app better in terms of design, like use the style of the inspirations that I send you, and it should be like an app style instead of a web page." (with 4 pictures of fashion app screens)
+**AI Response**: "Restyled every page on the local branch u2-app-design (plan Step 20): phone-like frame, tab bar, cards, chips, cut-out photos, light only, no new dependency. Same features and checks. Background removal from photos, as in one picture, is not included. Design documents and the frontend summary were updated with dated notes."
+**Context**: CONSTRUCTION - U2 Code Generation, Request Changes; the stage still awaits explicit approval
+
+---
+
+## U2 Code Generation - Status Question
+**Timestamp**: 2026-12-12T21:00:22Z
+**User Input**: "whats happening now"
+**AI Response**: "Explained that the design was built and that a stalled test run was being investigated. Cause: JobRunner.drain (U1), used only by tests, could loop forever when a job had just finished. Fixed, with a regression test. Also made test_tile_statuses independent of job order."
+**Context**: CONSTRUCTION - U2 Code Generation, change request in progress
+
+---
+
+## U2 Code Generation - Error Report
+**Timestamp**: 2026-12-12T21:00:22Z
+**User Input**: "im getting this" (with a screenshot of the 'Something went wrong' page)
+**AI Response**: "The running app was started before the design change, so old code was using new templates (log: no filter named 'sentence'). Asked the user to restart the app."
+**Context**: CONSTRUCTION - U2 Code Generation, change request in progress
+
+---
+
+## U2 Code Generation - Error Report, Second Screenshot
+**Timestamp**: 2026-12-12T21:02:08Z
+**User Input**: (a screenshot of the same 'Something went wrong' page, no text)
+**AI Response**: "The app had not been restarted yet (same process as before). Checked the new version on a temporary copy of the user's data: all pages and all 5 items open. Explained how to restart and offered to do it. Final checks passed with the design change and the drain() fix."
+**Context**: CONSTRUCTION - U2 Code Generation, change request complete; the stage still awaits explicit approval
+
+---
+
+## Question: Mobile App or Web Page
+**Timestamp**: 2026-12-12T21:04:34Z
+**User Input**: "Check in the documentation or README if this is going to be like a mobile app or a web page."
+**AI Response**: "Searched README, docs/ and aidlc-docs/inception and reported what they say about the platform. No files changed."
+**Context**: CONSTRUCTION - U2 Code Generation; the stage still awaits explicit approval
+
+---
+
+## U2 Code Generation - Change Request: Responsive Web Layout
+**Timestamp**: 2026-12-12T21:06:31Z
+**User Input**: "Okay, change it to a web app, not mobile app then. Just make it like responsive."
+**AI Response**: "Removed the phone frame. Same style as a responsive web page: menu in the header on wide screens and at the bottom on narrow ones, more columns on a laptop (plan Step 21). Updated the design notes. No new dependency."
+**Context**: CONSTRUCTION - U2 Code Generation, change request; the stage still awaits explicit approval
+
+---
+
+## Merge to Main Requested
+**Timestamp**: 2026-12-12T21:17:48Z
+**User Input**: "merge this to main"
+**AI Response**: "Merged u2-app-design (which contains u2-ai-address and u2-closet-profile-gaps) into the local main branch, on top of the latest GitHub main. Pushing main is asked separately. The planned review by all three members of the shared changes is not recorded. The merge request is not recorded as approval of the U2 Code Generation stage."
+**Context**: CONSTRUCTION - U2 Code Generation; the stage still awaits explicit approval
+
+---

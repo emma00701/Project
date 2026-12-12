@@ -1,7 +1,7 @@
 """Application factory and command-line entry point (LC21; logical-components 2).
 
 Startup: settings → logging → database, purge, re-queue → AI status → HTTP client and
-LLM adapter → container → job runner → serve on 127.0.0.1. Shutdown reverses it.
+LLM adapter → container → photo cleanup → job runner → serve on 127.0.0.1. Shutdown reverses it.
 """
 
 from __future__ import annotations
@@ -18,12 +18,13 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from closetcast.api.errors import ErrorResponder
-from closetcast.api.routes import health, jobs
+from closetcast.api.routes import closet, gaps, health, jobs, profile, ratings
 from closetcast.config import BIND_HOST, Settings, SettingsError, load_settings
 from closetcast.container import AppContainer, Overrides, build_container
 from closetcast.domain.errors import ClosetCastError
 from closetcast.logging_config import configure_logging
 from closetcast.security.middleware import (
+    PHOTO_BATCH_BODY_LIMIT,
     BodySizeLimitMiddleware,
     ErrorCatcherMiddleware,
     HostAllowlistMiddleware,
@@ -31,14 +32,29 @@ from closetcast.security.middleware import (
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
+from closetcast.web.routes.closet import build_closet_router
+from closetcast.web.routes.gaps import build_gaps_router
 from closetcast.web.routes.pages import add_placeholders, build_router
+from closetcast.web.routes.profile import build_profile_router
 from closetcast.web.templating import STATIC_DIR, TemplateErrorRenderer, build_templates
 
 logger = logging.getLogger("closetcast")
 
 # Units add their routers here (U2 to U4).
 Extension = Callable[[FastAPI, AppContainer], None]
-EXTENSIONS: list[Extension] = []
+
+
+def add_closet_profile_gaps(app: FastAPI, container: AppContainer) -> None:
+    """U2 routes. Only the two photo upload routes accept large requests (U2-S1)."""
+    for router in (closet.router, profile.router, ratings.router, gaps.router):
+        app.include_router(router)
+    for build in (build_closet_router, build_profile_router, build_gaps_router):
+        app.include_router(build(app.state.templates))
+    for path in ("/closet/photos", "/api/closet/photos"):
+        container.body_limits.set("POST", path, PHOTO_BATCH_BODY_LIMIT)
+
+
+EXTENSIONS: list[Extension] = [add_closet_profile_gaps]
 
 
 def create_app(
@@ -58,6 +74,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         container.ai_status.on_startup()
+        container.closet_cleanup.run()
         await container.runner.start()
         logger.info("ready", extra={"host": BIND_HOST, "port": settings.port})
         try:

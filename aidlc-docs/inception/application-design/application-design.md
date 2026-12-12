@@ -7,7 +7,7 @@ This document consolidates `components.md`, `component-methods.md`, `services.md
 | ID | Decision | Effect on earlier documents |
 | --- | --- | --- |
 | AD-1 | Services gather deterministic context (geocoding, weather, places, guidance, ranked closet) **before** calling the agent; the agent's ≤ 8 tool calls are for decisions | Keeps FR-9.2 workable for multi-day, multi-city trips; fewer LLM round trips (NFR-P.1) |
-| AD-2 | One agent engine, configured per use case (`DAILY`, `OCCASION`, `TRIP`, `REFINE`, `GAP_DETAILS`) | Matches the ≤ 200-line loop in the technical environment |
+| AD-2 | One agent engine, configured per use case (`DAILY`, `OCCASION`, `TRIP`, `REFINE`) (updated 2026-12-12, U2 Code Generation) | Matches the ≤ 200-line loop in the technical environment |
 | AD-3 | The agent has **no write tools**; services validate and save. `save_plan` is removed | **Supersedes** "tools are read-only except `save_plan`" (technical environment, FR-9.4, FR-9.5) |
 | AD-4 | In-process job runner backed by a SQLite `job` table, with concurrency limits, backoff and resume on restart | Supports FR-1.3, FR-5.5, US-9.3 |
 | AD-5 | HTML and API routes are both thin and call the same services | — |
@@ -92,7 +92,7 @@ ClosetService, TaggingService, ProfileService, DailyOutfitService, OccasionServi
 | EPIC-4 Occasion | US-4.1–4.4 | OccasionService | C6, C9 (parsing, guidance), C13 |
 | EPIC-5 Trip | US-5.1–5.7 | TripService, ContextBuilder | C4 (PDF), C6, C9, C12 |
 | EPIC-6 Packing | US-6.1–6.5 | PackingService | C10 (optimizer) |
-| EPIC-7 Gaps | US-7.1–7.2 | GapService | C6 (GAP_DETAILS), C10 (gaps), C9 (search links) |
+| EPIC-7 Gaps | US-7.1–7.2 | GapService | C10 (gaps), C9 (search links) (updated 2026-12-12, U2 Code Generation) |
 | EPIC-8 Refine | US-8.1–8.3 | RefinementService, PackingService | C6, C10 |
 | EPIC-9 Cross-cutting | US-9.1–9.5 | ProfileService (notice), all AI services | C3, C7, C8, C10 (validation), C12, C14 |
 

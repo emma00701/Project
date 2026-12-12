@@ -1,0 +1,12 @@
+{% set rating_id = item_ids | join("-") %}
+<form class="rating" method="post" action="/ratings" hx-post="/ratings" hx-swap="outerHTML" data-testid="rating-form" data-outfit="{{ rating_id }}">
+  {% for item_id in item_ids %}<input type="hidden" name="item_ids" value="{{ item_id }}">{% endfor %}
+  <input type="hidden" name="next" value="{{ next_path }}">
+  <p role="status" data-testid="rating-status">{% if rating %}You {{ "liked" if rating.value == "up" else "disliked" }} this outfit.{% else %}How is this outfit?{% endif %}</p>
+  <label for="rating-comment-{{ rating_id }}">Comment (optional)</label>
+  <textarea id="rating-comment-{{ rating_id }}" name="comment" maxlength="2000" rows="2" data-testid="rating-comment-input">{{ rating.comment or "" if rating else "" }}</textarea>
+  <div role="group" aria-label="Rate this outfit">
+    <button type="submit" name="value" value="up" aria-pressed="{{ 'true' if rating and rating.value == 'up' else 'false' }}" data-testid="rating-like-button">Like</button>
+    <button type="submit" name="value" value="down" aria-pressed="{{ 'true' if rating and rating.value == 'down' else 'false' }}" data-testid="rating-dislike-button">Dislike</button>
+  </div>
+</form>

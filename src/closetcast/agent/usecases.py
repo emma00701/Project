@@ -1,7 +1,7 @@
 """Use-case configurations for the agent engine (LC11; domain-entities 4).
 
-Units add their configs (``daily``, ``occasion``, ``trip``, ``refine``,
-``gap_details``) to the registry built by the container.
+Units add their configs (``daily``, ``occasion``, ``trip``, ``refine``) to the registry
+built by the container.
 """
 
 from __future__ import annotations

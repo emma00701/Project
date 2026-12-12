@@ -16,6 +16,7 @@ Rule IDs continue U1's style and are referenced by tests. Technical limits (requ
 | BR-PU4 | Each accepted photo becomes a `pending` `PhotoUpload` with one tagging job. It is **not** a closet item and can't be recommended until it is tagged (assumption 1) |
 | BR-PU5 | Duplicate photos are not detected (assumption 3) |
 | BR-PU6 | If a photo's record can't be saved, its file is deleted. No file is left without a record |
+| BR-PU7 | Each upload form has a one-time code. Sending the same code again creates nothing and shows the first batch. A new form has a new code (updated 2026-12-12, U2 NFR Design) |
 
 ## BR-T: Tagging (US-1.2, US-1.3)
 
@@ -26,7 +27,7 @@ Rule IDs continue U1's style and are referenced by tests. Technical limits (requ
 | BR-T3 | **Clothing**: creating the item, setting the photo to `tagged` and writing the change log happen together or not at all. The item has `reviewed = false` and can be recommended at once (Q4) |
 | BR-T4 | **Not clothing**: no item is created and the photo file is deleted (Q5). The tile shows "This photo doesn't look like a clothing item." with a link to add the item manually |
 | BR-T5 | **Temporary or blocked AI errors** leave the photo `pending`. U1's job rules wait, pause and resume. The tile shows "waiting for AI" or "AI paused" |
-| BR-T6 | **Permanent errors** (unusable AI answer, missing file) set `failed` with `TAGGING_FAILED` and show Retry. Retry creates a new job for that photo only |
+| BR-T6 | An unusable AI answer is requested once more in the same job (updated 2026-12-12, U2 NFR Design). **Permanent errors** (second unusable answer, missing file) set `failed` with `TAGGING_FAILED` and show Retry. Retry creates a new job for that photo only |
 | BR-T7 | Running a tagging job again for a photo that is no longer `pending` changes nothing and creates no second item |
 | BR-T8 | Failed and not-clothing tiles can be dismissed. Dismissing a failed photo deletes its file. Dismissing twice changes nothing |
 | BR-T9 | At startup, a `pending` photo whose job is missing or already finished gets a new job |

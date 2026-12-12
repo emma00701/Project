@@ -64,7 +64,7 @@ Security-critical components (NFR-S.8) are marked 🔒.
 ### C6 Agent Engine (`agent/engine.py`, `agent/usecases.py`, `agent/prompts/`)
 - **Purpose**: The single tool-calling loop (AD-2), ≤ 200 lines.
 - **Responsibilities**: Send the system prompt, delimited user data (FR-9.4), pre-gathered context and allowed tool declarations to the LLM; execute requested tools through the registry; enforce the 8-call cap (FR-9.2); return a structured final output parsed into the use case's Pydantic schema; return a partial result with a note when the cap is hit (US-9.5).
-- **Interfaces**: `AgentEngine.run(...)`; `UseCaseConfig` objects for `daily`, `occasion`, `trip`, `refine` and `gap_details`.
+- **Interfaces**: `AgentEngine.run(...)`; `UseCaseConfig` objects for `daily`, `occasion`, `trip` and `refine` (updated 2026-12-12, U2 Code Generation).
 
 ### C7 🔒 Tool Registry (`agent/tools_registry.py`)
 - **Purpose**: Exposes **read-only** tools to the agent (AD-3).

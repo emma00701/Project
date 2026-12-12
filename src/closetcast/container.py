@@ -1,4 +1,4 @@
-"""Application container (LC22): builds every U1 component once, with test overrides.
+"""Application container (LC22): builds every component once, with test overrides.
 
 Later units add their repositories, tools, use cases, job handlers and services here.
 """
@@ -16,20 +16,39 @@ from closetcast.agent.tools_registry import ToolRegistry
 from closetcast.agent.usecases import UseCaseRegistry
 from closetcast.config import Settings
 from closetcast.db.cache import CacheRepository
+from closetcast.db.closet import ClosetRepository
 from closetcast.db.jobs import JobRepository
+from closetcast.db.photos import PhotoFiles, PhotoRepository
 from closetcast.db.profile import ProfileRepository
 from closetcast.db.session import Database
 from closetcast.domain.clock import Clock, RandomSource, SystemClock, SystemRandom
-from closetcast.domain.models import JobType
+from closetcast.domain.models import ClosetFilters, JobType
 from closetcast.jobs.runner import JobRunner
 from closetcast.security.middleware import BodyLimits
 from closetcast.services.ai_status import AIStatusService
+from closetcast.services.closet import ClosetService
+from closetcast.services.closet_cleanup import ClosetCleanup
 from closetcast.services.context_builder import ContextBuilder
 from closetcast.services.deadline import Deadline
+from closetcast.services.gaps import GapService
 from closetcast.services.health import HealthService
+from closetcast.services.plan_sources import PlanSources
 from closetcast.services.privacy import PrivacyService
+from closetcast.services.profile import ProfileService
+from closetcast.services.tagging import TaggingService, TagPhotoPayload
+from closetcast.tools.closet_search import (
+    SEARCH_CLOSET_DESCRIPTION,
+    ClosetSearch,
+    make_closet_search_tool,
+)
 from closetcast.tools.geocoding import Geocoder
 from closetcast.tools.http import Sleep, create_http_client
+from closetcast.tools.style_profile import (
+    GET_STYLE_PROFILE_DESCRIPTION,
+    GetStyleProfileArgs,
+    StyleProfileReader,
+    make_style_profile_tool,
+)
 from closetcast.tools.weather import (
     GET_WEATHER_DESCRIPTION,
     GetWeatherArgs,
@@ -73,6 +92,13 @@ class AppContainer:
     runner: JobRunner
     health: HealthService
     body_limits: BodyLimits
+    # U2
+    plans: PlanSources  # U3 and U4 register their saved plans here
+    closet: ClosetService
+    closet_search: ClosetSearch
+    profile: ProfileService
+    gaps: GapService
+    closet_cleanup: ClosetCleanup
 
     async def aclose(self) -> None:
         """Shutdown steps 3 and 4 (logical-components 2)."""
@@ -117,6 +143,32 @@ def build_container(settings: Settings, overrides: Overrides | None = None) -> A
         },
     )
     ai_status.set_resume_hook(runner.resume_blocked)
+    privacy = PrivacyService(profiles)
+
+    # U2: closet, profile and gaps
+    closet_items = ClosetRepository(db, clock)
+    photos = PhotoRepository(db, clock)
+    photo_files = PhotoFiles(settings.data_dir / "photos")
+    closet_search = ClosetSearch(closet_items, profiles, clock)
+    style_profile = StyleProfileReader(profiles, closet_items)
+    tools.register(
+        "search_closet",
+        ClosetFilters,
+        make_closet_search_tool(closet_search),
+        SEARCH_CLOSET_DESCRIPTION,
+    )
+    tools.register(
+        "get_style_profile",
+        GetStyleProfileArgs,
+        make_style_profile_tool(style_profile),
+        GET_STYLE_PROFILE_DESCRIPTION,
+    )
+    tagging = TaggingService(photos, photo_files, llm)
+    runner.register(JobType.TAG_PHOTO, TagPhotoPayload, tagging.tag)
+    plans = PlanSources()
+    closet = ClosetService(
+        closet_items, photos, photo_files, jobs, runner, privacy, ai_status, plans
+    )
 
     return AppContainer(
         settings=settings,
@@ -134,10 +186,16 @@ def build_container(settings: Settings, overrides: Overrides | None = None) -> A
         engine=AgentEngine(llm, tools),
         geocoder=geocoder,
         weather=weather,
-        context_builder=ContextBuilder(geocoder, weather, clock),
-        privacy=PrivacyService(profiles),
+        context_builder=ContextBuilder(geocoder, weather, clock, closet_search, style_profile),
+        privacy=privacy,
         deadline=Deadline(settings.ai_request_deadline_s),
         runner=runner,
         health=HealthService(db, jobs, settings.llm_configured, lambda: runner.running),
         body_limits=BodyLimits(),
+        plans=plans,
+        closet=closet,
+        closet_search=closet_search,
+        profile=ProfileService(profiles, closet_items, geocoder, clock),
+        gaps=GapService(closet_items, plans, clock),
+        closet_cleanup=ClosetCleanup(photos, photo_files, closet.enqueue_tagging, clock),
     )

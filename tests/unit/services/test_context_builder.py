@@ -10,13 +10,18 @@ import pytest
 import respx
 
 from closetcast.db.cache import CacheRepository
+from closetcast.db.closet import ClosetRepository
+from closetcast.db.profile import ProfileRepository
 from closetcast.db.session import Database
-from closetcast.domain.errors import ValidationFailedError
+from closetcast.domain.errors import ClosetEmptyError, ValidationFailedError
 from closetcast.domain.models import Category, ClosetItem, TemperatureSensitivity
 from closetcast.services.context_builder import ContextBuilder
+from closetcast.tools.closet_search import ClosetSearch
 from closetcast.tools.geocoding import GEOCODING_URL, Geocoder
 from closetcast.tools.http import create_http_client
+from closetcast.tools.style_profile import StyleProfileReader
 from closetcast.tools.weather import ARCHIVE_URL, FORECAST_URL, WeatherService
+from tests.support.closet import make_tags
 from tests.support.fixed import FixedClock
 
 TODAY = date(2026, 12, 11)
@@ -123,3 +128,30 @@ async def test_day_count_limits(builder: ContextBuilder) -> None:
     many = [TODAY + timedelta(days=i) for i in range(32)]
     with pytest.raises(ValueError):
         await builder.weather_for_days(location, many, TemperatureSensitivity.NORMAL)
+
+
+async def test_wardrobe_has_ranked_items_without_photo_details(
+    database: Database, clock: FixedClock
+) -> None:
+    closet, profiles = ClosetRepository(database, clock), ProfileRepository(database, clock)
+    client = create_http_client()
+    cache = CacheRepository(database, clock)
+    geocoder, weather = Geocoder(client, cache, _sleep), WeatherService(client, cache, _sleep)
+    with pytest.raises(RuntimeError):
+        ContextBuilder(geocoder, weather, clock).wardrobe()
+    builder = ContextBuilder(
+        geocoder,
+        weather,
+        clock,
+        ClosetSearch(closet, profiles, clock),
+        StyleProfileReader(profiles, closet),
+    )
+    with pytest.raises(ClosetEmptyError):
+        builder.wardrobe()
+    worn, other = (closet.add_manual(make_tags()).id for _ in range(2))
+    profiles.log_worn(TODAY, [worn])
+    items, summary = builder.wardrobe()
+    assert [i.id for i in items] == [other, worn]
+    assert all(i.photo_ref is None and i.created_at is None for i in items)
+    assert "Colors to avoid" in summary
+    await client.aclose()

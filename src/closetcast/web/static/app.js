@@ -12,3 +12,15 @@ document.addEventListener("htmx:afterSwap", function (event) {
     alert.focus();
   }
 });
+
+// Item form: suggest types that fit the chosen category. Without this script, the
+// suggestions of the first category stay, and any text can still be typed.
+document.addEventListener("change", function (event) {
+  if (!event.target || event.target.name !== "category") {
+    return;
+  }
+  var input = document.getElementById("item-subcategory");
+  if (input && event.target.value) {
+    input.setAttribute("list", "subcategories-" + event.target.value);
+  }
+});

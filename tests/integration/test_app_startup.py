@@ -40,7 +40,7 @@ def test_startup_requeues_running_and_purges_old_rows(tmp_path: Path) -> None:
     jobs.complete(finished.id)
     cache.put(CacheKind.GEOCODING, "old", {"v": 1})
     old_clock.advance(timedelta(days=400).total_seconds())
-    running = jobs.create(JobType.TAG_PHOTO, {})
+    running = jobs.create(JobType.PLAN_TRIP, {})  # no handler yet, so it stays queued
     jobs.claim_next()
     cache.put(CacheKind.GEOCODING, "new", {"v": 2})
     db.dispose()
