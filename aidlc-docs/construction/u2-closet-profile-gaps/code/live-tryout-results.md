@@ -2,7 +2,7 @@
 
 **Run**: 2026-12-12T20:26:57Z, on macOS, with a temporary data folder
 **Model**: `gpt-6-luna` (OpenAI)
-**Status**: photo tagging done; browser check of live updates still open
+**Status**: photo tagging done; the browser check is recorded in `browser-check-results.md` (Step 19 accepted 2026-12-12; K2, K3 and M deferred to U3/U4)
 
 Six clothing photos from May Wu were uploaded in one batch to the running app over HTTP. One was cropped first to remove the people in it. The photos are not in the repository.
 

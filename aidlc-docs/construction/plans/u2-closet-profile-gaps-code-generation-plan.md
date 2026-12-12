@@ -100,10 +100,11 @@
   - README: U2 features, Ollama setup, accuracy check, and the gap finder no longer listed as an AI feature. `code/README.md`: story and property map. Remove the last `GAP_DETAILS` mentions.
 - [x] **Step 18: Quality gate**
   - ruff, format, `mypy --strict`, all tests with the `ci` profile, coverage limits and `pip-audit`. Fix anything that fails and record the results.
-- [ ] **Step 19: Try it for real** (Checkpoint 2)
+- [x] **Step 19: Try it for real** (Checkpoint 2)
   - Start the app with a temporary data folder. Save a profile and tag a few clothing photos with the OpenAI key (a few cents), then check the pages in a browser. May Wu provides 3 to 5 clothing photos without people in them.
   - Done so far (2026-12-12): two generated drawings were tagged correctly by the OpenAI model through the accuracy script. Six real photos were tagged in the running app (`code/live-tryout-results.md`). The browser check is still open.
   - Record the results without photos or keys. If no photos are available, this step stays unchecked and the completion message says so.
+  - **Accepted by Katherine Yang, 2026-12-12T21:57:11Z** (`code/browser-check-results.md`). Browser checks A-J, K1, L and the restart check passed; the read-only backend check passed; all six AI taggings were judged correct. **K2, K3 (gaps page with plans) and M (rating update without a reload) are deferred to U3/U4 and are not passed**, because no U2 page can save plans or show the rating form. This step's acceptance is not the approval of the U2 Code Generation stage.
 
 ### Change requests
 

@@ -1228,3 +1228,117 @@ Before we stop, please:
 **Context**: CONSTRUCTION - U2 Code Generation; the stage still awaits explicit approval
 
 ---
+
+## U2 Code Generation - Step 19 Browser Check: Gaps Page Finding
+**Timestamp**: 2026-12-12T21:47:15Z
+**User Input**: "For Step 19, I noticed that the /gaps page currently displays an empty state saying \"Gaps appear here after you plan an outfit, event or trip.\"
+
+I believe outfit, event and trip planning have not been implemented yet because they belong to U3 and U4.
+
+Please inspect the actual implementation and confirm:
+1. Whether GapService and the buying suggestion component are implemented.
+2. What triggers gap detection and generates buying suggestions.
+3. Whether the empty state is expected at the current stage.
+4. Which parts of Step K can genuinely be tested in U2.
+
+Do not implement anything or modify existing functionality. Update the verification findings to distinguish completed checks from features blocked by U3/U4. Do not mark untestable checks as passed."
+**AI Response**: "Checked the code. (1) GapService (services/gaps.py: find and upcoming) and the to-buy card (partials/to_buy.html, macro to_buy_card) are implemented. (2) Gap detection runs only on the needs of saved upcoming plans: GapService.upcoming() calls PlanSources.upcoming_needs(today), which combines the PlanNeedsSource objects that U3 and U4 register with container.plans.add_needs; nothing registers one yet, so there are no needs. U3/U4 will also call GapService.find while planning. (3) The empty state is the expected result now (has_plans is false). (4) In a browser, U2 can only test the no-plans empty state (K1). Suggestions with plans (K2) and the 'closet covers all your upcoming plans' state (K3) are blocked until U3/U4 save plans; they are covered by automated tests with a fake plan source (gap tests re-run: passed). The rating update without a reload (M) is also blocked, because no U2 page shows rating_form. Created code/browser-check-results.md: K1 passed (Katherine Yang's observation); K2, K3 and M blocked (U3/U4), not counted as passed; A to J, L and the restart check not yet reported. No code changed. Step 19 is not checked off; U2 is not approved; aidlc-state.md is unchanged because it already says the browser check is open."
+**Context**: CONSTRUCTION - U2 Code Generation Step 19 (Checkpoint 2), browser check in progress; U2 awaiting approval
+
+---
+
+## U2 Code Generation - Step 19 Browser Check Results (A-L)
+**Timestamp**: 2026-12-12T21:50:11Z
+**User Input**: "A–J and L are now passed, K1 is passed, and K2, K3 and M remain blocked by U3/U4.
+
+I'll proceed with the restart and persistence check next."
+**AI Response**: "Recorded in code/browser-check-results.md: A to J and L passed (reported by Katherine Yang), K1 passed, K2, K3 and M blocked (U3/U4) and not counted as passed. Still open: the restart and persistence check (P), followed by a read-only check of the database and photo folder, and the per-photo tag results (section 3, not reported yet). aidlc-state.md updated with this Step 19 status. Step 19 is not checked off and U2 is not approved."
+**Context**: CONSTRUCTION - U2 Code Generation Step 19 (Checkpoint 2), browser check in progress; U2 awaiting approval
+
+---
+
+## U2 Code Generation - Step 19 Restart Check and Read-only Backend Verification
+**Timestamp**: 2026-12-12T21:53:02Z
+**User Input**: "I completed the restart and persistence check. The saved data remained intact after restarting the application.
+
+Please now perform the read-only backend verification described in the U2 handoff instructions.
+
+Check:
+1. Database item counts and clothing tag values.
+2. Change logs for the edited item, confirmed item, and deleted item.
+3. Upload and photo processing states.
+4. Saved user profile.
+5. Whether all uploaded photo files exist under $DATA_DIR/photos.
+6. Application logs for errors or accidental exposure of API keys, prompts, or photo content.
+
+Then update:
+- browser-check-results.md
+- audit.md
+- aidlc-state.md
+
+Keep K2, K3, and M marked as blocked by U3/U4, not passed.
+
+Do not mark Step 19 complete or approve U2 yet. First present the complete verification results for our team to review."
+**AI Response**: "Recorded the restart check (P) as passed on the tester's report; the log confirms the app was stopped at 21:50:37Z and started again at 21:50:49Z with the same data folder. Ran the read-only backend check: the database was opened with SQLite mode=ro, and the photos and log were only read. (1) 7 items: 6 tagged from photos, all reviewed and not deleted; 1 hand-added item soft-deleted. Tag values were copied to section 3. (2) Change log, 9 entries: 6 'created' by ai; item 6 'updated' by user, category accessory to outerwear; item 7 'created' then 'deleted' by user. The confirm action writes no log entry by design (BR-I3, BR-I4), so the confirmed item cannot be identified from the data; the browser observation (F) is the evidence. (3) 2 batches ready, nothing rejected; 6 photo uploads tagged with no errors; 6 tag_photo jobs succeeded on the first attempt. (4) Profile: Ithaca, New York (geocoded), normal sensitivity, Celsius, 3 styles; privacy notice v1 acknowledged. (5) 6 photo files referenced, 6 present, none missing or extra; all JPEG without EXIF. (6) Log: 153 lines, all INFO; requests 200/303/304 only; the .env key and any sk- pattern absent; no image data or prompt/response fields; 6 llm call lines with metadata only (10,326 tokens in, 1,089 out). Notes for team review: the confirmed item cannot be identified in the data (designed behaviour); the scarf now tagged as outerwear can satisfy U1's outerwear need for cold days in U3 (taxonomy decision for the team); per-photo right/wrong verdicts are not yet reported; K2, K3 and M remain blocked (U3/U4), not passed. Updated code/browser-check-results.md (sections 1, 3, 4, 5 and status) and aidlc-state.md. Step 19 is not checked off; U2 is not approved."
+**Context**: CONSTRUCTION - U2 Code Generation Step 19 (Checkpoint 2), verification done and waiting for team review; U2 awaiting approval
+
+---
+
+## U2 Code Generation - Step 19 Accepted by Katherine Yang; Tagging Verdicts; Scarf Clarification
+**Timestamp**: 2026-12-12T21:57:36Z
+**User Input**: "I've reviewed the six clothing tagging results, and I consider all of them correct.
+
+Regarding the scarf, I manually changed its tag to test whether manual tag editing worked. This was intentional and should not be treated as an AI tagging error or a reason to change the classification rules.
+
+I'm satisfied with the U2 browser and backend verification results.
+
+Please:
+1. Record all six tagging verdicts as correct.
+2. Document the scarf clarification in browser-check-results.md and audit.md.
+3. Record my acceptance of Step 19, with K2, K3 and M explicitly deferred to U3/U4. Do not mark these three checks as passed.
+4. Update aidlc-state.md and present the final U2 Code Generation approval gate.
+
+Do not attribute May's approval to me. Keep U2 awaiting formal approval until the designated approver explicitly confirms it."
+**AI Response**: "(1) All six AI taggings recorded as correct in code/browser-check-results.md section 3; for item 6 the verdict covers the AI's tags (category accessory). (2) Scarf clarification: the change from accessory to outerwear on item 6 was Katherine Yang's intentional test of manual tag editing (check F). It is not an AI tagging error and not a reason to change the classification rules; the outerwear value exists only in the temporary test data. The earlier team-review note about scarves and the outerwear rule is marked resolved. (3) Step 19 (Checkpoint 2) accepted by Katherine Yang and checked off in the U2 code generation plan, with K2, K3 and M explicitly deferred to U3/U4 and not passed; the acceptance is recorded in browser-check-results.md section 6 and in the plan. The U2 code index, live-tryout-results.md and frontend-summary.md now point to the browser check. (4) aidlc-state.md: U2 Code Generation is awaiting formal approval from the designated approver; all 21 plan steps are done; the stage checkbox stays unchecked. Katherine Yang's acceptance of Step 19 is recorded as hers alone and is not the stage approval; no approval is attributed to anyone. Also noted in the state file: the merge into main was done without a pull request, and the review of the shared changes by all three members is not recorded."
+**Context**: CONSTRUCTION - U2 Code Generation; Step 19 accepted; stage awaiting formal approval
+
+---
+
+## U2 Code Generation - Completion Message and Approval Prompt
+**Timestamp**: 2026-12-12T21:57:36Z
+**AI Prompt**: "Code Generation Complete - U2 Closet, Profile & Gaps. Review the application code in src/closetcast/, tests/ and scripts/ and the documentation in aidlc-docs/construction/u2-closet-profile-gaps/code/. Choose Request Changes or Continue to Next Stage (approve U2 Code Generation and proceed to U3 Daily, Occasion & Refine). Approval must come explicitly from the designated approver."
+**User Response**: (waiting)
+**Status**: Awaiting formal approval
+**Context**: CONSTRUCTION - U2 Code Generation approval gate
+
+---
+
+## U2 Code Generation - Approval Reported; No Record Found
+**Timestamp**: 2026-12-12T22:06:10Z
+**User Input**: "May has already explicitly approved U2 Code Generation.
+
+Please verify the approval against the available conversation and audit records. Do not ask her to repeat an approval that has already been given.
+
+Please:
+1. Record May's approval accurately in audit.md, preserving her actual wording if available.
+2. Mark U2 Code Generation as approved in aidlc-state.md.
+3. Confirm that all 21 U2 plan steps and the required stories are checked off.
+4. Keep K2, K3 and M documented as deferred to U3/U4, not passed.
+5. Preserve the note that the shared-contract review is carried forward to U3/U4.
+6. Present the updated project status.
+
+Do not modify completed U1 or U2 implementation."
+**AI Response**: "Searched for May Wu's approval of U2 Code Generation in: audit.md on local main, origin/main and origin/u2-app-design (every entry after the U2 plan approval 'approve the plan'); all commit messages on all remote branches; u1-construction-chat.txt; and this workspace's Claude Code session transcript. No approval of the U2 Code Generation stage was found. The records say the opposite: the entry for 'merge this to main' states 'The merge request is not recorded as approval of the U2 Code Generation stage', and every later entry has the context 'the stage still awaits explicit approval'. May Wu's session on her Mac pushed nothing after 'Log the direct push of main' (origin/main 6ae3e0d). U2 Code Generation was therefore NOT marked approved, and aidlc-state.md was not changed. Confirmed separately: all 21 U2 plan steps and all 11 U2 stories are checked off; K2, K3 and M remain deferred to U3/U4, not passed; the shared-contract review stays carried forward. Asked the user for the source and wording of May Wu's approval (for example the team chat) so it can be recorded, as was done for U1 ('approved, reported by May Wu')."
+**Context**: CONSTRUCTION - U2 Code Generation approval gate; approval reported but not found in the records; stage still awaiting formal approval
+
+---
+
+## U2 Code Generation - Approval (reported by Katherine Yang)
+**Timestamp**: 2026-12-12T22:09:53Z
+**AI Prompt**: "Code Generation Complete - U2 Closet, Profile & Gaps. ... Choose Request Changes or Continue to Next Stage (approve U2 Code Generation and proceed to U3 Daily, Occasion & Refine). Approval must come explicitly from the designated approver." (presented 2026-12-12T21:57:36Z); followed by a request for the source and wording of May Wu's approval
+**User Response**: "she said: The remaining steps for u1 are done, and u2 is also finished."
+**Status**: Approved (reported by Katherine Yang; approver May Wu, U2 owner)
+**AI Response**: "Recorded U2 Code Generation as approved by May Wu, as reported by Katherine Yang, with May Wu's wording as relayed: 'The remaining steps for u1 are done, and u2 is also finished.' Katherine Yang had stated in the previous message that May Wu 'has already explicitly approved U2 Code Generation', and this wording is the evidence she gave. Recorded caveats: (1) the statement says 'finished' rather than 'approved'; it is recorded as approval because the reporting team member states it was May Wu's approval; (2) the date, time and channel of May Wu's statement were not given, and the statement is not in any repository record; (3) May Wu did not confirm it in this session. As with U1 ('approved, reported by May Wu'), the approval rests on a team member's report. No approval is attributed to Katherine Yang: her own acceptance covers Step 19 only. Carried forward and unchanged: K2, K3 and M deferred to U3/U4, not passed; the review of the shared contract changes by all three members is not recorded and carries forward to U3/U4. All 21 U2 plan steps and 11 stories are checked off. No U1 or U2 code or design was changed. U3 has not been started."
+**Context**: CONSTRUCTION - U2 Code Generation APPROVED (reported); next: U3 Daily, Occasion & Refine, Functional Design (not started)
+
+---
