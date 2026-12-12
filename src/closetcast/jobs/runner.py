@@ -153,6 +153,9 @@ class JobRunner:
             if not self._tasks:
                 return
             await asyncio.gather(*list(self._tasks), return_exceptions=True)
+            # gather() returns at once if every task is done already. Without a pause here,
+            # the callbacks that empty ``_tasks`` never run and this loop never ends.
+            await asyncio.sleep(0)
 
     # ------------------------------------------------------------------ execution
 

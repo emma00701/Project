@@ -67,6 +67,16 @@ async def test_success(runner: JobRunner, repo: JobRepository) -> None:
     assert done.result_ref == f"result:{job.id}" and done.progress == 100
 
 
+async def test_drain_ends_when_a_job_has_just_finished(runner: JobRunner) -> None:
+    """The task is done, but the callback that removes it has not run yet."""
+    task = asyncio.create_task(asyncio.sleep(0))
+    await task
+    runner._tasks.add(task)
+    asyncio.get_running_loop().call_soon(runner._tasks.discard, task)
+    await runner.drain()
+    assert runner._tasks == set()
+
+
 def test_enqueue_validates_payload(runner: JobRunner) -> None:
     with pytest.raises(ValidationFailedError):
         runner.enqueue(TAG, {"unknown": 1})

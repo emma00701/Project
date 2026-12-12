@@ -22,7 +22,7 @@ from closetcast.domain.errors import (
     PrivacyNoticeRequiredError,
     ValidationFailedError,
 )
-from closetcast.domain.models import ClosetFilters, PhotoStatus, TaggingResult
+from closetcast.domain.models import ClosetFilters, JobType, PhotoStatus, TaggingResult
 from tests.fakes.llm import FakeLLMClient
 from tests.fakes.plans import FakePlans
 from tests.support.app import FakeFile, make_container
@@ -131,6 +131,8 @@ async def test_unsaved_record_leaves_no_file(
 
 
 async def test_tile_statuses(app: AppContainer, llm: FakeLLMClient) -> None:
+    # one at a time, so each photo gets the answer at its own position
+    app.runner._limits = {JobType.TAG_PHOTO: 1}
     await app.closet.upload_batch(CODE, files(3))
     llm.structured_script += [
         LLMUnavailableError(),
