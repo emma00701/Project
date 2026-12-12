@@ -1148,3 +1148,11 @@ Before we stop, please:
 **Context**: CONSTRUCTION - U2 Code Generation Step 14; awaiting explicit approval (Step 15)
 
 ---
+
+## U2 Code Generation - Step 19 Photos
+**Timestamp**: 2026-12-12T20:26:57Z
+**User Input**: "add these for me" (with 6 clothing photos attached)
+**AI Response**: "Saved the six photos in the gitignored test-photos folder. One showed people, so only a crop of the jacket was saved and sent to OpenAI. Ran the app with a temporary data folder, uploaded all six over HTTP and tagged them with gpt-6-luna: all six tagged, no errors. Recorded the results in code/live-tryout-results.md, including a jacket that was probably wrongly marked as not suitable for rain. No labels were committed: they need the owner's confirmation. Step 19 stays unchecked until the live page updates are seen in a real browser."
+**Context**: CONSTRUCTION - U2 Code Generation Step 19 partly done; code generation still awaiting explicit approval
+
+---

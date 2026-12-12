@@ -102,7 +102,7 @@
   - ruff, format, `mypy --strict`, all tests with the `ci` profile, coverage limits and `pip-audit`. Fix anything that fails and record the results.
 - [ ] **Step 19: Try it for real** (Checkpoint 2)
   - Start the app with a temporary data folder. Save a profile and tag a few clothing photos with the OpenAI key (a few cents), then check the pages in a browser. May Wu provides 3 to 5 clothing photos without people in them.
-  - Done so far (2026-12-12): two generated drawings were tagged correctly by the OpenAI model through the accuracy script. Real photos and the browser check are still open.
+  - Done so far (2026-12-12): two generated drawings were tagged correctly by the OpenAI model through the accuracy script. Six real photos were tagged in the running app (`code/live-tryout-results.md`). The browser check is still open.
   - Record the results without photos or keys. If no photos are available, this step stays unchecked and the completion message says so.
 
 **Not part of this plan's completion:** the full 60-photo accuracy run. It needs the labeled photos and is recorded in Build and Test (U2-Q1).

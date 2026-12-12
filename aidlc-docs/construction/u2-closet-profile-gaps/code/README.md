@@ -15,6 +15,7 @@ Application code is in `src/closetcast/`, the accuracy script is in `scripts/` a
 | [repository-layer-summary.md](repository-layer-summary.md) | Tables, repositories, photo files (Steps 5-6) |
 | [api-layer-summary.md](api-layer-summary.md) | JSON routes, AI address, wiring, **what U3 and U4 use** (Steps 1, 9, 12) |
 | [frontend-summary.md](frontend-summary.md) | Pages, shared template parts, page behavior (Steps 13-14) |
+| [live-tryout-results.md](live-tryout-results.md) | Real photos with the OpenAI model (Step 19) |
 
 No database migration scripts and no new dependencies. The app starts the same way as in U1.
 
@@ -95,5 +96,5 @@ On 2026-12-12, `scripts/evaluate_tagging.py` sent two generated drawings to `gpt
 
 | Item | When |
 |---|---|
-| Tag real photos with the OpenAI model, and check live page updates in a browser | Step 19; needs 3 to 5 clothing photos |
+| Check live page updates in a real browser | Step 19 (photo tagging is done) |
 | Accuracy on 60 labeled photos (target 85%) | Build and Test; needs the labeled photos |
