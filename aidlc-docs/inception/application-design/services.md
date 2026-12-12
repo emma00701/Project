@@ -9,11 +9,11 @@ Every AI recommendation (daily, occasion, trip, refinement) follows the same fiv
 1. **Gather context in code**: ContextBuilder geocodes, fetches weather, looks up places and dress-code guidance, and loads the profile and a ranked closet subset.
 2. **Decide with the agent**: `AgentEngine.run(config, context, user_data)`. The agent may call read-only tools (at most 8 calls) and returns a structured output.
 3. **Validate in code**: `validate_outfit` (owned IDs only), `check_composition` (D8), `check_weather_fit` (NFR-Q.2). If validation fails, the agent gets one more LLM turn in the same conversation, with the reasons and tools disabled (updated 2026-12-11, U1 FD Q4); partial outputs are validated the same way; a second failure raises `LLM_OUTPUT_INVALID` and **nothing is saved**.
-4. **Gaps in code**: `detect_gaps`. If there are gaps, `GapService` asks the LLM for the buying details.
+4. **Gaps in code**: `detect_gaps`. If there are gaps, `GapService` writes the buying details from code templates (updated 2026-12-12, U2 Functional Design).
 5. **Save and return**: a repository saves the result; trips also run `PackingService`.
 
 ### Text alternative for the pattern
-Context (code) → Decision (agent, read-only tools) → Validation (code; one retry; else fail closed) → Gaps (code + LLM text) → Save (repository).
+Context (code) → Decision (agent, read-only tools) → Validation (code; one retry; else fail closed) → Gaps (code) → Save (repository).
 
 ---
 
@@ -28,7 +28,7 @@ Context (code) → Decision (agent, read-only tools) → Validation (code; one r
 | OccasionService | Parse event, plan outfit, list and get | `parse_event`, ContextBuilder, AgentEngine(OCCASION), GapService, PlanRepository | US-4.1–4.4 |
 | TripService | Parse text or PDF, confirm days, plan as a background job, list and get | `parse_itinerary`, PDF extraction, ContextBuilder, AgentEngine(TRIP), PackingService, GapService, JobRunner, PlanRepository | US-5.1–5.7 |
 | PackingService | Deterministic packing; "Buy before you go"; re-run on rule changes | domain `optimize_packing`, PlanRepository | US-6.1–6.5, US-8.3 |
-| GapService | Gap detection plus LLM details plus search links | domain `detect_gaps`, AgentEngine(GAP_DETAILS), `build_search_link` | US-7.1, US-7.2 |
+| GapService | Gap detection plus template details plus search links (updated 2026-12-12, U2 Functional Design) | domain `detect_gaps`, `build_search_link` | US-7.1, US-7.2 |
 | RefinementService | Revise trip, occasion or daily plans from feedback | AgentEngine(REFINE), validation, PackingService, PlanRepository | US-8.1–8.3 |
 | ContextBuilder | Deterministic context gathering | `geocode`, `get_weather`, `lookup_place`, `get_dress_code_guidance`, `search_closet`, `get_style_profile` | supports US-3, 4, 5 |
 | HealthService | `/health` | DB session, settings | NFR-R.5 |

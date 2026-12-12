@@ -108,7 +108,7 @@ The coat limit may move down but **never above 27 °C** (CQ1), so NFR-Q.2 always
 | ID | Rule |
 | --- | --- |
 | BR-N1 | The notice lists everything sent to OpenAI: clothing photos; itinerary text and PDFs; event descriptions; "my plans" text; refinement feedback; closet item tags and the style-profile summary used for recommendations |
-| BR-N2 | **AI actions**: photo upload (tagging), itinerary parsing, event parsing, daily outfit, occasion plan, trip plan, refinement, gap details. Before any AI action, the service checks that the **current** notice version is acknowledged. If not: the web UI redirects to `/privacy-notice`, and the API returns `PRIVACY_NOTICE_REQUIRED` (409) |
+| BR-N2 | **AI actions**: photo upload (tagging), itinerary parsing, event parsing, daily outfit, occasion plan, trip plan, refinement. Gap details are no longer an AI action (updated 2026-12-12, U2 Functional Design). Before any AI action, the service checks that the **current** notice version is acknowledged. If not: the web UI redirects to `/privacy-notice`, and the API returns `PRIVACY_NOTICE_REQUIRED` (409) |
 | BR-N3 | Acknowledging stores the version and time. Acknowledging the same version again changes nothing (idempotent) |
 | BR-N4 | When the notice version increases, the notice is required again |
 | BR-N5 | The return address after acknowledging must be a local path (starting with a single "/"); anything else returns to `/` (prevents an open redirect) |

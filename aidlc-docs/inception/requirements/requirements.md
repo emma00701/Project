@@ -44,7 +44,7 @@ Source key: **V** = `docs/vision.md`, **T** = `docs/technical-environment.md`, *
 | D16 | Refinement revises the current saved plan; only the latest version is kept | Q15 = A |
 | D17 | Trip and occasion plans are saved and listed. Daily outfits are saved by **target date**; the user can plan for today or tomorrow; the daily page shows the saved outfit for that date if one exists, with a "Regenerate" button | Q16 = X |
 | D18 | When the LLM is unavailable, non-AI features keep working; AI features show a clear error with a stable error code | Q17 = A |
-| D19 | **LLM provider changed from Google Gemini to OpenAI only.** Input documents updated accordingly | Q18 = X, CQ4 = A |
+| D19 | **LLM provider changed from Google Gemini to OpenAI only.** Input documents updated accordingly. For development only, the address may point to a model on the same computer (updated 2026-12-12, U2 NFR Requirements) | Q18 = X, CQ4 = A, U2 NFR Q4 |
 | D20 | Two configurable models: `OPENAI_MODEL_FAST` (tagging, parsing) and `OPENAI_MODEL_AGENT` (agent reasoning) | CQ2 = B |
 | D21 | Cost control relies on the monthly spending limit in the OpenAI dashboard; the app logs approximate token usage per request | CQ3 = A |
 | D22 | Accessibility target: WCAG 2.1 AA, checked manually with axe DevTools plus automated HTML checks in pytest | Q19 = B, CQ6 = C |
@@ -76,9 +76,9 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 - **FR-1.2** Each photo is checked by Pillow (not by file extension), EXIF-stripped, re-oriented, downscaled to ≤ 1024 px on the long side, and stored as `data/images/<uuid>.jpg`.
 - **FR-1.3** Tagging runs in a background queue with limited concurrency and retry with exponential backoff on `429` and temporary errors. The UI polls the status every 2 seconds and shows per-photo progress (pending / tagged / failed).
 - **FR-1.4** The vision model (`OPENAI_MODEL_FAST`) returns structured tags: category, subcategory, primary and secondary color, pattern, formality (1–5), warmth (1–5), season(s) and rain suitability. These are validated against a Pydantic schema. `not_clothing` is a tagging result only and is never stored as an item category; stored categories are `top`, `bottom`, `dress`, `outerwear`, `shoes`, `accessory` (updated 2026-12-11, U1 Functional Design).
-- **FR-1.5** If a photo is not clothing (`category = not_clothing`), the item is not saved and the user is told why.
+- **FR-1.5** If a photo is not clothing (`category = not_clothing`), the item is not saved, the stored photo is deleted, and the user is told why and offered manual entry (updated 2026-12-12, U2 Functional Design).
 - **FR-1.6** The user can review and edit every tag, and add items manually without a photo.
-- **FR-1.7** The user can delete items. An item used in a saved plan is marked "removed from closet" in that plan, not silently dropped.
+- **FR-1.7** The user can delete items. An item used in a saved plan is marked "removed from closet" in that plan, not silently dropped. Its photo is kept only if a saved plan uses the item (updated 2026-12-12, U2 Functional Design).
 - **FR-1.8** Item create, update and delete events are logged with timestamp and before/after values (SECURITY-13 data integrity).
 - **AC** Tagged items appear in the closet with editable tags. A failed tag shows a retry action. A non-image file is rejected with error code `INVALID_IMAGE`. The 21st photo in a batch is rejected with `BATCH_TOO_LARGE`.
 
@@ -86,9 +86,9 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 
 - **FR-2.1** Onboarding form: preferred styles, colors to avoid, comfort rules (e.g., "no heels"), temperature sensitivity (runs cold / normal / runs warm), unit preference (°F/°C), and **home city** (D4).
 - **FR-2.2** The user can rate any recommended outfit thumbs up or down, with an optional comment (≤ 2,000 characters).
-- **FR-2.3** Ratings are stored as **structured preferences** (liked or disliked items and item pairs), which code uses to filter or rank closet search results. Code never excludes an item based on ratings alone if that would leave no valid outfit (D9).
+- **FR-2.3** Ratings are stored as **structured preferences** (liked or disliked item **pairs**; single items are not scored), which code uses to rank closet search results (updated 2026-12-12, U2 Functional Design). Code never excludes an item based on ratings alone if that would leave no valid outfit (D9).
 - **FR-2.4** `get_style_profile()` also returns a **summary of recent ratings and comments** for the agent's context (D9).
-- **AC** A disliked item pair is ranked below other options in `search_closet` results. The profile summary includes the latest rating comments.
+- **AC** In `search_closet` results, items in disliked pairs rank below otherwise equal items, and the disliked pairs are listed for the agent (updated 2026-12-12, U2 Functional Design). The profile summary includes the latest rating comments.
 
 ### FR-3: Daily Outfit Recommendation (Feature 3)
 
@@ -135,7 +135,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 ### FR-7: Gap Finder (Feature 7)
 
 - **FR-7.1** When the closet cannot satisfy a requirement (weather, dress code, activity), the outfit uses the **best owned item**, and a **"to buy" suggestion** is shown next to it for the affected days or events (D13).
-- **FR-7.2** A prioritized "consider buying" list gives the item type, required attributes (e.g., "waterproof, packable, neutral color to match your navy and grey items"), the reason, and the days or events it covers.
+- **FR-7.2** A prioritized "consider buying" list gives the item type, required attributes (e.g., "waterproof, packable, neutral color to match your navy and grey items"), the reason, and the days or events it covers. The text comes from code templates, not the LLM (agreed scope cut 2) (updated 2026-12-12, U2 Functional Design).
 - **FR-7.3** Each suggestion includes a generic web search link built by `build_search_link`. No prices and no scraping.
 - **AC** A rainy trip with no rain-suitable outerwear yields a flagged outfit, a rain jacket in the gap list, and that item in "Buy before you go".
 
@@ -231,7 +231,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 ## 6. Technical Constraints (summary of T, as updated)
 
 - Python 3.12+, uv, FastAPI, Uvicorn, Pydantic v2, pydantic-settings, SQLModel/SQLite, Jinja2, HTMX (vendored), Pico CSS (vendored), httpx (async), Pillow, pypdf, tenacity, **openai SDK**; dev: pytest, pytest-asyncio, respx, pytest-cov, **hypothesis**, ruff, mypy, pip-audit.
-- LLM: **OpenAI only** (D19). The `google-genai` SDK, LangChain-style frameworks, `requests`, JS build tools, vector databases and scraping libraries are prohibited.
+- LLM: **OpenAI only** (D19, with its local-development exception). The `google-genai` SDK, LangChain-style frameworks, `requests`, JS build tools, vector databases and scraping libraries are prohibited.
 - External services: OpenAI API, Open-Meteo (forecast, archive, geocoding), Nominatim (≤ 1 request/second, identifying User-Agent, cached).
 - Runs locally only at `127.0.0.1:8000`, started with `uv run closetcast`.
 

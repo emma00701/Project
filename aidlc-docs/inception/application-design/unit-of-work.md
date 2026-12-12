@@ -89,7 +89,7 @@ The critical path is never cut: closet (U2) → daily outfit (U3) → trip (U4) 
 ## U2: Closet, Profile & Gaps
 - **Owner**: May Wu · **Stories**: US-1.1–1.6, US-2.1–2.3, US-7.1, US-7.2
 - **Purpose**: Know what the user owns and likes, and what is missing.
-- **Components**: ClosetService, TaggingService (`tag_photo` job handler), ProfileService, GapService; tools `tagging`, `closet_search`, `style_profile`, `search_links`; domain `preferences`, `gaps`; ClosetRepository (with change log), ProfileRepository; `GAP_DETAILS` use case; closet, profile and gap pages and API.
+- **Components**: ClosetService, TaggingService (`tag_photo` job handler), ProfileService, GapService; tools `tagging`, `closet_search`, `style_profile`, `search_links`; domain `preferences`, `gaps`; ClosetRepository (with change log), ProfileRepository; template-based gap details (updated 2026-12-12, U2 Functional Design); closet, profile and gap pages and API.
 - **Extra deliverable**: the 60-photo labeled tagging test set (NFR-Q.1).
 - **Integration note**: U2 builds GapService and the "to buy" display component against sample inputs; U3 and U4 call it from their planning flows.
 - **Construction stages**: Functional Design ✔ (tag schema, filters, preference ranking, gap detection rules, change log) · NFR Requirements ✔ (light: upload limits, tagging concurrency) · NFR Design ✔ (upload pipeline, tagging queue) · Code Generation ✔

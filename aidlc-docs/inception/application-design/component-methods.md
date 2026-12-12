@@ -28,7 +28,7 @@ class Clock(Protocol):
 | Method | Input | Output | Notes |
 | --- | --- | --- | --- |
 | `AgentEngine.run(config, context, user_data, validator)` | `UseCaseConfig`, pre-gathered `PlanningContext`, delimited user text, `validator: Callable[[T], list[str]]` supplied by the service (updated 2026-12-11, U1 FD Q4) | `AgentResult[T]` (`output: T`, `partial: bool`, `note: str \| None`, `tool_calls: int`, `validation_retry_used: bool`) | Enforces the 8-call cap; user data never goes into the system prompt; on validator problems, one corrective turn with tools disabled, then `LLM_OUTPUT_INVALID` |
-| `UseCaseConfig` (dataclass) | `name`, `system_prompt`, `allowed_tools`, `output_schema`, `model_role` | — | Configs: `DAILY`, `OCCASION`, `TRIP`, `REFINE`, `GAP_DETAILS` |
+| `UseCaseConfig` (dataclass) | `name`, `system_prompt`, `allowed_tools`, `output_schema`, `model_role` | — | Configs: `DAILY`, `OCCASION`, `TRIP`, `REFINE` (`GAP_DETAILS` removed; gap text uses templates) (updated 2026-12-12, U2 Functional Design) |
 
 ## C7 Tool Registry
 
@@ -49,7 +49,7 @@ class Clock(Protocol):
 | `get_forecast(...)` / `get_typical_weather(...)` | as above | `DailyWeather` | used by `get_weather` |
 | `lookup_place(name, city)` | `str`, `str` | `PlaceInfo` (place_type, confidence) or `None` | never raises on not-found; `PLACES_UNAVAILABLE` on failure |
 | `get_dress_code_guidance(event_or_venue_type)` | `str` | `DressCodeGuidance` (`source`: curated \| llm_low_confidence) | — |
-| `search_closet(filters)` | `ClosetFilters` | `list[ClosetItemSummary]` (ranked by preferences and variety) | — |
+| `search_closet(filters)` | `ClosetFilters` | `ClosetSearchResult` (ranked items, at most 10 per category, plus disliked pairs) (updated 2026-12-12, U2 Functional Design) | `CLOSET_EMPTY` |
 | `get_style_profile()` | — | `StyleProfileView` (profile + ratings summary) | `PROFILE_MISSING` |
 | `optimize_packing(plan, luggage, rewear_rules)` | `TripPlan`, `LuggageSize`, `RewearRules` | `PackingResult` | — |
 | `build_search_link(item)` *(sync)* | `GapSuggestion` | `str` (URL) | — |
@@ -68,7 +68,7 @@ class Clock(Protocol):
 | `recently_worn(worn_log, day, window_days=3)` | … | `set[int]` (A3) |
 | `rank_items(items, preferences, recently_worn)` | … | `list[ClosetItem]` (D9, D10) |
 | `optimize_packing(days, items, budget, rewear_rules)` | `list[DayOutfit]`, `list[ClosetItem]`, `LuggageBudget`, `RewearRules` | `PackingResult` (checklist, matrix, overflow explanation); deterministic |
-| `detect_gaps(needs_by_day, items)` | … | `list[Gap]` (type, required attributes, covered days, priority) |
+| `detect_gaps(needs, items)` | `list[DayNeeds]`, `list[ClosetItem]` (updated 2026-12-12, U2 Functional Design) | `list[Gap]` (type, required attributes, covered days, priority) |
 | `c_to_f(c)` / `f_to_c(f)` | `float` | `float` |
 
 ## C11 Repositories
@@ -93,14 +93,14 @@ class Clock(Protocol):
 
 | Service | Methods (input → output) |
 | --- | --- |
-| `ClosetService` | `upload_batch(files) → BatchUploadResult` (≤ 20, validates, stores, enqueues tagging) · `list_items(filters) → list[ClosetItem]` · `update_tags(id, TagUpdate) → ClosetItem` · `add_manual(ManualItem) → ClosetItem` · `delete_item(id) → None` · `batch_status(batch_id) → BatchStatus` · `retry_tagging(item_id) → JobStatus` |
-| `TaggingService` (job handler) | `tag(item_id) → ClosetItem` (calls `tag_photo`; on `not_clothing`, removes the pending item and records the reason) |
+| `ClosetService` | `upload_batch(files) → BatchUploadResult` (≤ 20, validates, stores, enqueues tagging) · `list_items(filters) → list[ClosetItem]` · `update_tags(id, TagUpdate) → ClosetItem` · `add_manual(ManualItem) → ClosetItem` · `delete_item(id) → None` · `batch_status(batch_id) → BatchStatus` · `retry_tagging(photo_id) → JobStatus` · `dismiss_photo(photo_id) → None` (updated 2026-12-12, U2 Functional Design) |
+| `TaggingService` (job handler) | `tag(photo_id)` (calls `tag_photo`; creates the item when it is clothing; on `not_clothing`, deletes the photo file and records the result) (updated 2026-12-12, U2 Functional Design) |
 | `ProfileService` | `get() → StyleProfile` · `save(ProfileInput) → StyleProfile` (geocodes home city) · `rate(RatingInput) → Rating` · `mark_worn(date, item_ids) → None` · `acknowledge_privacy_notice() → None` |
 | `DailyOutfitService` | `get_saved(target: Literal["today","tomorrow"]) → DailyRecommendation \| None` · `recommend(DailyRequest) → DailyRecommendation` (city override, plans; saves by date) · `regenerate(target) → DailyRecommendation` |
 | `OccasionService` | `parse(text) → ParsedEvent` · `plan(ConfirmedEvent) → OccasionPlan` · `get(id)` · `list()` |
 | `TripService` | `parse(text \| pdf, start_date) → ParsedItinerary` · `start_planning(ConfirmedItinerary, LuggageSize, RewearRules) → job_id` · `plan(job payload) → TripPlan` (job handler) · `get(id)` · `list()` · `update_rewear_rules(id, RewearRules) → PackingResult` |
 | `PackingService` | `pack(trip_plan, luggage, rewear_rules) → PackingResult` (wraps the domain optimizer; adds "Buy before you go" from gaps) |
-| `GapService` | `find(needs, items, context) → list[GapSuggestion]` (domain detection + LLM details through `GAP_DETAILS` + search links) |
+| `GapService` | `find(needs) → list[GapSuggestion]` · `upcoming() → list[GapSuggestion]` (domain detection + template text + search links). U3 and U4 provide `PlanNeedsSource.upcoming_needs(today)` and `PlanUsage.is_item_used(item_id)` (updated 2026-12-12, U2 Functional Design) |
 | `RefinementService` | `refine_trip(id, feedback) → TripPlan` · `refine_occasion(id, feedback) → OccasionPlan` · `refine_daily(date, feedback) → DailyRecommendation` (re-validate, re-pack, keep the previous plan on failure) |
 | `ContextBuilder` | `for_daily(location, date, plans) → PlanningContext` · `for_occasion(event) → PlanningContext` · `for_trip(itinerary) → PlanningContext` (geocode, weather per day, places, guidance, filtered and ranked closet) |
 | `HealthService` | `check() → HealthStatus` (process, DB, LLM key configured: yes or no) |
@@ -119,4 +119,4 @@ class Clock(Protocol):
 | `extract_pdf_text(upload) → str` | Size and page limits, pypdf |
 
 ## Error Codes (stable, initial set)
-`INVALID_IMAGE`, `IMAGE_TOO_LARGE`, `BATCH_TOO_LARGE`, `PDF_TOO_LARGE`, `PDF_NO_TEXT`, `CITY_NOT_FOUND`, `PROFILE_MISSING`, `CLOSET_EMPTY`, `ITINERARY_UNPARSEABLE`, `EVENT_INCOMPLETE`, `UNKNOWN_CLOSET_ITEM`, `DUPLICATE_CLOSET_ITEM`, `LLM_NOT_CONFIGURED`, `LLM_UNAVAILABLE`, `LLM_OUTPUT_INVALID`, `WEATHER_UNAVAILABLE`, `PLACES_UNAVAILABLE`, `GEOCODING_UNAVAILABLE`, `TAGGING_FAILED`, `JOB_NOT_FOUND`, `PLAN_NOT_FOUND`, and (added 2026-12-11, U1 FD) `VALIDATION_ERROR`, `NOT_FOUND`, `HOST_NOT_ALLOWED`, `ORIGIN_NOT_ALLOWED`, `BODY_TOO_LARGE`, `PRIVACY_NOTICE_REQUIRED`, `LLM_AUTH_FAILED`, `LLM_QUOTA_EXHAUSTED`, `INTERNAL_ERROR`. The full catalog with HTTP status and user message is in `construction/u1-foundation-agent-core/functional-design/domain-entities.md`. Functional Design may add codes; existing codes never change meaning.
+`INVALID_IMAGE`, `IMAGE_TOO_LARGE`, `BATCH_TOO_LARGE`, `PDF_TOO_LARGE`, `PDF_NO_TEXT`, `CITY_NOT_FOUND`, `PROFILE_MISSING`, `CLOSET_EMPTY`, `ITINERARY_UNPARSEABLE`, `EVENT_INCOMPLETE`, `UNKNOWN_CLOSET_ITEM`, `DUPLICATE_CLOSET_ITEM`, `LLM_NOT_CONFIGURED`, `LLM_UNAVAILABLE`, `LLM_OUTPUT_INVALID`, `WEATHER_UNAVAILABLE`, `PLACES_UNAVAILABLE`, `GEOCODING_UNAVAILABLE`, `TAGGING_FAILED`, `JOB_NOT_FOUND`, `PLAN_NOT_FOUND`, and (added 2026-12-11, U1 FD) `VALIDATION_ERROR`, `NOT_FOUND`, `HOST_NOT_ALLOWED`, `ORIGIN_NOT_ALLOWED`, `BODY_TOO_LARGE`, `PRIVACY_NOTICE_REQUIRED`, `LLM_AUTH_FAILED`, `LLM_QUOTA_EXHAUSTED`, `INTERNAL_ERROR`. The full catalog with HTTP status and user message is in `construction/u1-foundation-agent-core/functional-design/domain-entities.md`. Functional Design may add codes; existing codes never change meaning. U2 adds `ITEM_NOT_FOUND` and `PHOTO_NOT_FOUND` (updated 2026-12-12, U2 Functional Design).

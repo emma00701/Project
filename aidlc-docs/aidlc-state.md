@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: U1 Foundation & Agent Core - Code Generation Part 2 (Generation) **IN PROGRESS**. Plan approved 2026-12-11T22:23:58Z. Steps 1-21 and 22 of 23 complete in this fresh Codespace. Step 23 (live smoke test): NOT run because `OPENAI_API_KEY` was not available in the session; no `.env` was created. Checkpoint 1 NOT met. U1 Code Generation NOT approved; U2 must not start.
+- **Current Stage**: U2 Closet, Profile & Gaps - NFR Design, waiting for answers in construction/plans/u2-closet-profile-gaps-nfr-design-plan.md. U1 Code Generation approved (reported by May Wu, 2026-12-12T19:15:35Z); Step 23 (live OpenAI smoke test) passed 2026-12-12, 5 of 5: **Checkpoint 1 met**. U2 development can use OpenAI or local Ollama; the product provider stays OpenAI (D19)
 
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
@@ -50,12 +50,12 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 - [x] Functional Design (approved 2026-12-11T21:30:06Z)
 - [x] NFR Requirements (approved 2026-12-11T22:11:23Z)
 - [x] NFR Design (approved 2026-12-11T22:17:58Z)
-- [ ] Code Generation (IN PROGRESS: Part 1 plan approved 2026-12-11T22:23:58Z; Part 2 Steps 1-21 and 22 of 23 done; Step 23 open; NOT approved)
+- [x] Code Generation (approved, reported by May Wu 2026-12-12T19:15:35Z; all 23 steps done; Step 23 passed 2026-12-12 after the approval)
 
 #### U2 Closet, Profile & Gaps (owner: May Wu)
-- [ ] Functional Design
-- [ ] NFR Requirements
-- [ ] NFR Design
+- [x] Functional Design (approved 2026-12-12T19:26:00Z)
+- [x] NFR Requirements (approved 2026-12-12T19:41:10Z)
+- [ ] NFR Design (IN PROGRESS: plan and 2 questions created 2026-12-12; waiting for answers)
 - [ ] Code Generation
 
 #### U3 Daily, Occasion & Refine (owner: Katherine Yang)

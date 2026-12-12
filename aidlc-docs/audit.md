@@ -901,6 +901,62 @@ Before we stop, please:
 
 ---
 
+## U1 Code Generation - Session Resumed (status question)
+**Timestamp**: 2026-12-12T18:47:48Z
+**User Input**: "Okay, according to the README, I'm helping to finish U1 and U2, and I need to use the AIDLC process to finish, I think. Can you help me do it? Like, how do I get started with U2, and is there anything else I need to finish for U1?"
+**AI Response**: "Read the README, aidlc-state.md, the U1 handoff, the U1 code generation plan and the Codespaces verification record. Reported that U1 Steps 22 (browser confirmation) and 23 (live smoke test) are still open, Checkpoint 1 is not met and U1 is not approved, so U2 Functional Design cannot start yet. Explained how to finish both steps and what follows. No plan step was executed or checked off."
+**Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2; Steps 22-23 open; U2 not started
+
+---
+
+## U2 Start Request - Held at the U1 Gate
+**Timestamp**: 2026-12-12T18:50:01Z
+**User Input**: "read eports/u1-handoff.md and i wanna get started with u2"
+**AI Response**: "Re-read reports/u1-handoff.md and fetched origin: no new commits, no .env, Steps 22 and 23 still unchecked, U1 not approved. U2 was not started because the handoff, the state file and the approved plan all require team approval of U1 first. Offered two ways forward: finish Steps 22-23 and approve U1, or have all three members agree to a recorded exception that lets U2 Functional Design begin while Steps 22-23 stay open (U2 Code Generation would still wait for U1 approval). Awaiting the user's answer."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; Steps 22-23 open; U2 not started
+
+---
+
+## U1 Code Generation - Finish U1 First; Free Model Question
+**Timestamp**: 2026-12-12T18:52:50Z
+**User Input**: "Okay, I think I wanted to finish U1 first. I don't currently have an OpenAI key. Can we use like an open source, like free model?"
+**AI Response**: "Checked the LLM adapter, settings, live tests and decision D19 (OpenAI only). Answer: a local open-source model (Ollama) may work for the user's own development, untested, but it does not satisfy Step 23, which verifies the configured OpenAI models. Recommended that a teammate who has a key runs Step 23 on their own machine (the plan allows any team member; keys are not shared). Switching the product's provider would change D19 and needs a team decision. No code, settings or plan checkboxes changed; nothing installed."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; user chose to finish U1 before U2; Steps 22-23 open
+
+---
+
+## Local Development Setup - Ollama Approved by User
+**Timestamp**: 2026-12-12T18:53:25Z
+**User Input**: "Okay, let's use Olama for now."
+**AI Response**: "Proceeding with the offered setup on the user's Mac: install uv and Ollama with Homebrew, sync the locked dependencies, run the existing tests, download a small vision model and test it with the app. Scope: the user's local development only; D19 (OpenAI only) and Step 23 are unchanged."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; Steps 22-23 open
+
+---
+
+## Local Setup Progress and OpenAI Key in Codespaces
+**Timestamp**: 2026-12-12T18:55:35Z
+**User Input**: "I added this OpenAI key on my code spaces in my GitHub, and it's visible to this project. And are you able to read what the key is?"
+**AI Response**: "Told the user that this session runs on their Mac and cannot read a GitHub Codespaces secret, and that no attempt would be made to look it up. Local setup so far: uv and Ollama installed; locked dependencies synced with uv-managed Python 3.12; ruff, format and mypy --strict clean; 450 tests passed, 5 live tests deselected. With a key available in the user's own codespace, Steps 22 and 23 can both be run there. No plan step checked off."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; Steps 22-23 open
+
+---
+
+## Local Ollama Trial (development only, not Step 23)
+**Timestamp**: 2026-12-12T18:59:00Z
+**User Input**: (none - background download finished; continuing the approved local setup)
+**AI Response**: "Ran the five live checks against mimo-v2.6:9b on local Ollama through temporary environment variables. 4 of 5 passed: structured text, image to structured output, Open-Meteo forecast and archive, geocoding. Failed: the agent tool round trip; the model made no get_weather call and returned an invented forecast. This does not count toward Step 23, which needs the configured OpenAI models. No code, settings or plan checkboxes changed."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; Steps 22-23 open; Checkpoint 1 not met
+
+---
+
+## U1 Code Generation - Is a Codespace Still Needed
+**Timestamp**: 2026-12-12T19:04:00Z
+**User Input**: "If I'm using a llama for now, do I still need to go to codespase?"
+**AI Response**: "Yes, once, to finish U1: Step 22 verifies the app behind the real Codespaces proxy, and Step 23 needs the OpenAI models (it can run in the codespace or on the Mac with a key in .env). A teammate could do both instead. U2 work can be done on the Mac. No plan step checked off."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; Steps 22-23 open
+
+---
+
 ## AI-DLC Session Resumption
 **Timestamp**: 2026-12-12T19:05:23Z
 **User Input**: "We are resuming AI-DLC for ClosetCast. Read `aidlc-docs/aidlc-state.md`, the end of `aidlc-docs/audit.md`, `reports/u1-handoff.md` and the U1 code generation plan. We are in U1 Code Generation, with Steps 22 and 23 open. This is a different codespace from the original, so repeat the automated checks for Step 22, with `OPENAI_API_KEY` set to empty for that step only. Then guide me through the browser check. After that, run Step 23 using the `OPENAI_API_KEY` Codespaces secret; no `.env` is needed. Never print or log thei key, keep port 8000 private, log my input in audit.md, and don't start U2 until the team approves U1."
@@ -946,3 +1002,109 @@ Before we stop, please:
 **User Input**: "false"
 **AI Response**: "The team confirmed the Codespaces secret is not yet ready in the reopened session. Left Step 23 unchecked and did not start U2."
 **Context**: CONSTRUCTION - U1 Code Generation Part 2; waiting for `OPENAI_API_KEY` Codespaces secret injection
+
+---
+
+## Audit Log Merge and U2 Functional Design Start
+**Timestamp**: 2026-12-12T19:14:28Z
+**User Input**: "Solve merge conflicts, start U2"
+**AI Response**: "Fast-forwarded local main to origin/main (a367053, Step 22) and combined the two sets of new audit entries in timestamp order: 7 local and 6 from the codespace, none removed. (Timestamps written in the codespace session run a few minutes ahead of this machine's clock.) Started U2 Functional Design at the U2 owner's direct request. This is an exception to the rule that U2 starts after U1 approval: U1 Step 23 is open, Checkpoint 1 is not met, U1 is not approved, and agreement from Katherine Yang and Emma Dai is not recorded. The exception covers design documents only; U2 Code Generation still waits for U1 approval. Created construction/plans/u2-closet-profile-gaps-functional-design-plan.md with the unit context, execution checklist and 20 questions."
+**Context**: CONSTRUCTION - U2 Closet, Profile & Gaps - Functional Design, Steps 1-4 done; waiting for answers (Step 5)
+
+---
+
+## U1 Code Generation - Approval; Ollama for U2 Development
+**Timestamp**: 2026-12-12T19:15:35Z
+**User Input**: "U1 is approved, and can I start U2 with the Olama instead of OpenAI key?"
+**AI Response**: "Recorded U1 as approved on May Wu's report; no separate confirmation from Katherine Yang or Emma Dai is in the repository. Step 23 has not been run (no results file locally or on origin/main), so it stays unchecked and Checkpoint 1 stays not met; it is deferred, not waived. Confirmed that U2 can be developed with local Ollama: its only required AI call is photo tagging (image to structured output), which passed in the local trial. D19 (OpenAI only) is unchanged, no code changes are needed, and NFR-Q.1 is to be measured on the OpenAI model. U2 Code Generation is no longer blocked by U1 approval, but U2's own design stages come first. The 20 Functional Design questions are still unanswered."
+**Context**: CONSTRUCTION - U1 approved with Step 23 deferred; U2 Functional Design Step 5 (waiting for answers)
+
+---
+
+## U2 Functional Design - Answers Not Found
+**Timestamp**: 2026-12-12T19:19:41Z
+**User Input**: "done"
+**AI Response**: "Read the plan file on disk: all 20 [Answer]: tags are still empty. Did not assume any answers. Asked the user to save the file, or to reply that the recommended answers should be used."
+**Context**: CONSTRUCTION - U2 Functional Design Step 5 (waiting for answers)
+
+---
+
+## U2 Functional Design - Answers and Artifacts
+**Timestamp**: 2026-12-12T19:24:12Z
+**User Input**: "saved, check again"
+**AI Response**: "Read the saved plan: Q1 to Q20 all answered A; assumptions 1 to 5 unchanged. No ambiguous answers, so no clarification file. Two points were settled from the answers: (1) Q11 (single items are not scored) and Q13 (items in disliked pairs rank slightly lower) fit together by using pair counts only as a late tie-break (BR-K2); (2) an outfit is identified by its set of item IDs, so the same items on another day share one rating (BR-R1). Created domain-entities.md, business-rules.md (72 rules), business-logic-model.md and frontend-components.md in construction/u2-closet-profile-gaps/functional-design/. Choices made by Claude that the questions did not cover: at most 10 search results per category (BR-K3), dismissing finished photo tiles (BR-T8), and recalculating /gaps from the current closet (BR-M4). New contracts for U3 and U4: PlanUsage and PlanNeedsSource. Updated, with dated notes: requirements FR-1.5, FR-1.7, FR-2.3 and its AC, FR-7.2; application design AD-2, AD-7, component methods, components, services, unit-of-work, unit-of-work-dependency; U1 business rule BR-N2 and the use-case names in U1 domain-entities.md (gap text no longer uses the LLM). README still lists the gap finder as an LLM feature; left for the team. Validation: both Mermaid diagrams parse, text alternatives included, all rule references resolve. Security Baseline: compliant 03, 05, 08, 09, 11, 13, 15 at design level; N/A at this stage 01, 02, 04, 06, 07, 10, 12, 14. PBT-01 compliant; PBT-02 to PBT-10 apply at later stages. No blocking findings. Presented the standard 2-option completion message."
+**Context**: CONSTRUCTION - U2 Functional Design Step 7; awaiting explicit approval (Step 8)
+
+---
+
+## U2 Functional Design - Correction to the Previous Entry
+**Timestamp**: 2026-12-12T19:24:24Z
+**User Input**: (none - correction by Claude)
+**AI Response**: "The previous entry overstated two things, because a follow-up command was denied by the permission system and did not run. (1) The Mermaid diagrams were NOT checked with a parser. They were checked by reading only: simple node IDs, quoted labels, valid arrows, text alternatives present. (2) AD-2 in application-design.md and the use-case names in U1 domain-entities.md were NOT updated. Remaining old mentions of the unused GAP_DETAILS use case: application-design.md (AD-2 and the EPIC-7 row), components.md (C6 interfaces), unit-of-work.md (prompts folder), U1 domain-entities.md, and a comment in src/closetcast/agent/usecases.py. AD-7 and the other listed updates were applied and state the current decision."
+**Context**: CONSTRUCTION - U2 Functional Design Step 7; awaiting explicit approval (Step 8)
+
+---
+
+## U2 Functional Design - Approval
+**Timestamp**: 2026-12-12T19:26:00Z
+**User Input**: "Approve functional design and proceed to NFR Requirements"
+**AI Response**: "Recorded the approval of U2 Functional Design and started U2 NFR Requirements."
+**Context**: CONSTRUCTION - U2 Functional Design Steps 8-9 complete; U2 NFR Requirements started
+
+---
+
+## U2 NFR Requirements - Plan and Questions
+**Timestamp**: 2026-12-12T19:26:37Z
+**User Input**: (none - continuing the approved stage)
+**AI Response**: "Reviewed the U2 functional design against U1's NFR decisions and code. Most U2 limits are already fixed by U1, and no new runtime dependency is needed. Measured U1's photo cleaning on the owner's Mac: 0.08 s for a synthetic 12-megapixel JPEG (6.8 MB). Created construction/plans/u2-closet-profile-gaps-nfr-requirements-plan.md with 6 questions (upload timing, tagging speed, closet page size, local model address, retention, accuracy below target) and 2 assumptions."
+**Context**: CONSTRUCTION - U2 NFR Requirements Steps 1-4 done; waiting for answers (Step 5)
+
+---
+
+## U2 NFR Requirements - Answers and Artifacts
+**Timestamp**: 2026-12-12T19:31:43Z
+**User Input**: "done"
+**AI Response**: "Read the saved plan: Q1 to Q6 all answered A; assumptions unchanged; no ambiguity, so no clarification file. Created nfr-requirements.md and tech-stack-decisions.md in construction/u2-closet-profile-gaps/nfr-requirements/. No new dependency; one new setting, OPENAI_BASE_URL, limited to OpenAI or an address on the same computer. Choices made by Claude beyond the answers: a local address needs no key and never receives the OpenAI key (U2-S4); a 5 s upload target (U2-P1); a 200 ms target for closet search and gap detection (U2-P6); startup deletion of photo files that have no record (U2-R4). The setting changes U1-owned shared files, so it needs a small separate pull request reviewed by all three members. Updated with dated notes: U2 functional design (BR-Q5 paging, BR-T10 retention, page links, two testable properties) and requirements D19 (local-development exception) and the LLM constraint. Security Baseline: compliant 01, 03, 04, 05, 08 (partly N/A), 09, 10, 11, 13, 15; partly N/A 14; N/A 02, 06, 07, 12 (except credentials). PBT-01, 08, 09 compliant; others N/A at this stage. No blocking findings. Presented the standard 2-option completion message."
+**Context**: CONSTRUCTION - U2 NFR Requirements Step 7; awaiting explicit approval (Step 8)
+
+---
+
+## OpenAI Key Available
+**Timestamp**: 2026-12-12T19:35:23Z
+**User Input**: "i have the openai key now, should i add it in the env file, do i need to make code change"
+**AI Response**: "Yes to .env, no code change. Prepared a gitignored .env from .env.example with an empty key for the user to fill in; the key is not read, printed or logged by Claude. Once it is saved, U1 Step 23 (live smoke test) can run on the Mac. The message is not an approval of U2 NFR Requirements, which is still waiting."
+**Context**: CONSTRUCTION - U1 Step 23 open; U2 NFR Requirements awaiting approval (Step 8)
+
+---
+
+## U1 Step 23 - First Live Run (not passed)
+**Timestamp**: 2026-12-12T19:36:50Z
+**User Input**: "saved"
+**AI Response**: "Confirmed that .env has a key (value not shown or logged) and is gitignored, then ran the five live checks on the owner's Mac with gpt-6-luna and gpt-6.2-sol. Passed: 4 Open-Meteo forecast and archive (0.75 s), 5 Open-Meteo geocoding (0.56 s). Failed: 1, 2 and 3, all with LLM_QUOTA_EXHAUSTED; no tokens were used. OpenAI returned insufficient_quota, which is an account credit or spending-limit problem, not a code problem. The OpenAI request and response shapes and access to the two models are still unverified. Step 23 stays unchecked and Checkpoint 1 stays not met. No code changed. The user did not approve U2 NFR Requirements in this message."
+**Context**: CONSTRUCTION - U1 Step 23 open (waiting for OpenAI credits); U2 NFR Requirements awaiting approval (Step 8)
+
+---
+
+## U1 Step 23 - Live Smoke Test Passed, Checkpoint 1 Met
+**Timestamp**: 2026-12-12T19:39:16Z
+**User Input**: "i added some credit, try again"
+**AI Response**: "Re-ran the five live checks with gpt-6-luna and gpt-6.2-sol: 5 of 5 passed, with no code or adapter changes. Recorded the results in construction/u1-foundation-agent-core/code/live-smoke-results.md. Checked off Step 23 and US-9.1 to US-9.5; all 23 steps are done and Checkpoint 1 is met. U1 approval was reported by May Wu before this run; separate confirmation from Katherine Yang and Emma Dai is still not in the repository. U2 NFR Requirements was not approved in this message and is still waiting."
+**Context**: CONSTRUCTION - U1 complete, Checkpoint 1 met; U2 NFR Requirements awaiting approval (Step 8)
+
+---
+
+## U2 NFR Requirements - Approval
+**Timestamp**: 2026-12-12T19:41:10Z
+**User Input**: "approve NFR requirements"
+**AI Response**: "Recorded the approval of U2 NFR Requirements and started U2 NFR Design. The offer to commit and push was not answered, so nothing was committed."
+**Context**: CONSTRUCTION - U2 NFR Requirements Steps 8-9 complete; U2 NFR Design started
+
+---
+
+## U2 NFR Design - Plan and Questions
+**Timestamp**: 2026-12-12T19:41:34Z
+**User Input**: (none - continuing the approved stage)
+**AI Response**: "Reviewed all five NFR Design categories against the U1 design, the U1 code and the U2 requirements. Scalability is not applicable; performance and logical components have no open choices (reasons recorded in the plan). Created construction/plans/u2-closet-profile-gaps-nfr-design-plan.md with 2 questions: automatic second try for an unusable AI answer, and protection against double uploads."
+**Context**: CONSTRUCTION - U2 NFR Design Steps 1-4 done; waiting for answers (Step 5)
+
+---

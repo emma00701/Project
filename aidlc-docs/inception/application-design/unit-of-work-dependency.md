@@ -17,7 +17,7 @@ There are no cycles. The order U1 → U2 → U3 → U4 satisfies every dependenc
 
 | Consumer | Provider | What is used |
 | --- | --- | --- |
-| U2 | U1 | Container, settings, logging, security middleware, upload validation, domain models and errors, JobRunner, AgentEngine (`GAP_DETAILS`), LLM adapter, base templates |
+| U2 | U1 | Container, settings, logging, security middleware, upload validation, domain models and errors, JobRunner, tool registry, LLM adapter, base templates (updated 2026-12-12, U2 Functional Design) |
 | U3 | U1 | Everything U2 uses, plus ContextBuilder (weather and geocoding), `validate_outfit`, weather rules, CacheRepository, and the minimum-interval rate limiter for Nominatim (added 2026-12-11, U1 NFR Design Q12) |
 | U3 | U2 | `search_closet`, `get_style_profile` (ratings and preferences), worn log, GapService and the "to buy" display component |
 | U4 | U1 | As U3, plus JobRunner for `plan_trip`, PDF extraction helper |

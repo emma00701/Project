@@ -7,7 +7,7 @@
 - **AD-4:** An in-process job runner backed by a SQLite `job` table.
 - **AD-5:** HTML and API routes both call the same services.
 - **AD-6:** Repositories per aggregate.
-- **AD-7:** Gap detection in code; the LLM writes the buying details.
+- **AD-7:** Gap detection in code; code templates write the buying details, without the LLM (updated 2026-12-12, U2 Functional Design).
 - **AD-8:** An application container built at startup, accessed through FastAPI `Depends`.
 
 **Package layout** follows `docs/technical-environment.md`, with three additions marked **(new)**: `security/`, `jobs/` and `services/`. The technical environment placed "service classes per use case" inside `agent/`. They get their own package here because several services (closet, profile, packing) use no agent at all.

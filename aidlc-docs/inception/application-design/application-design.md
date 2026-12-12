@@ -12,7 +12,7 @@ This document consolidates `components.md`, `component-methods.md`, `services.md
 | AD-4 | In-process job runner backed by a SQLite `job` table, with concurrency limits, backoff and resume on restart | Supports FR-1.3, FR-5.5, US-9.3 |
 | AD-5 | HTML and API routes are both thin and call the same services | — |
 | AD-6 | Repository per aggregate | FR-1.8 change log is in one place |
-| AD-7 | Gaps detected in code; the LLM writes the buying details; code sets the priority | Gap detection is testable (and a PBT candidate) |
+| AD-7 | Gaps detected in code; code templates write the buying details (no LLM; `GAP_DETAILS` is not built) (updated 2026-12-12, U2 Functional Design); code sets the priority | Gap detection is testable (and a PBT candidate) |
 | AD-8 | App container built at startup, exposed via FastAPI `Depends` | All tests can use fakes (NFR-M.2) |
 
 ## 2. Architecture Overview
