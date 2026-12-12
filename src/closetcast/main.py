@@ -1,7 +1,7 @@
 """Application factory and command-line entry point (LC21; logical-components 2).
 
 Startup: settings → logging → database, purge, re-queue → AI status → HTTP client and
-LLM adapter → container → job runner → serve on 127.0.0.1. Shutdown reverses it.
+LLM adapter → container → photo cleanup → job runner → serve on 127.0.0.1. Shutdown reverses it.
 """
 
 from __future__ import annotations
@@ -58,6 +58,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         container.ai_status.on_startup()
+        container.closet_cleanup.run()
         await container.runner.start()
         logger.info("ready", extra={"host": BIND_HOST, "port": settings.port})
         try:
