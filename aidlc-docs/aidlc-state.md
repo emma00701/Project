@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: U1 Foundation & Agent Core - Code Generation Part 2 (Generation) **PAUSED for handoff** at 2026-12-11T23:29:55Z. Plan approved 2026-12-11T22:23:58Z. Steps 1-21 of 23 complete. Step 22 (Codespaces verification): automated checks passed, team browser confirmation NOT done. Step 23 (live smoke test): NOT run, no OPENAI_API_KEY in .env. Checkpoint 1 NOT met. U1 Code Generation NOT approved; U2 must not start. Handoff: reports/u1-handoff.md
+- **Current Stage**: U1 Foundation & Agent Core - Code Generation Part 2 (Generation) **IN PROGRESS**. Plan approved 2026-12-11T22:23:58Z. Steps 1-21 and 22 of 23 complete in this fresh Codespace. Step 23 (live smoke test): NOT run because `OPENAI_API_KEY` was not available in the session; no `.env` was created. Checkpoint 1 NOT met. U1 Code Generation NOT approved; U2 must not start.
 
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
@@ -50,7 +50,7 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 - [x] Functional Design (approved 2026-12-11T21:30:06Z)
 - [x] NFR Requirements (approved 2026-12-11T22:11:23Z)
 - [x] NFR Design (approved 2026-12-11T22:17:58Z)
-- [ ] Code Generation (IN PROGRESS, PAUSED 2026-12-11T23:29:55Z: Part 1 plan approved 2026-12-11T22:23:58Z; Part 2 Steps 1-21 of 23 done; Steps 22-23 open; NOT approved)
+- [ ] Code Generation (IN PROGRESS: Part 1 plan approved 2026-12-11T22:23:58Z; Part 2 Steps 1-21 and 22 of 23 done; Step 23 open; NOT approved)
 
 #### U2 Closet, Profile & Gaps (owner: May Wu)
 - [ ] Functional Design

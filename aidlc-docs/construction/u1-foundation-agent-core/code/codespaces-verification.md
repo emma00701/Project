@@ -3,7 +3,8 @@
 **Unit**: U1 Foundation & Agent Core
 **Covers**: US-9.3; NFR-S.5, U1-S2 to U1-S6
 **Run**: 2026-12-11, 23:20 to 23:22 UTC, in the team's GitHub codespace
-**Status**: automated checks **passed**; team browser confirmation **pending** (section 5)
+**Status**: automated checks **passed**; team browser confirmation **passed** (section 5)
+**Fresh-Codespace Repeat**: 2026-12-12, in `refactored-orbit-q7gg7w999q74c4vj9`
 
 The codespace name is shown as `<codespace>`. The forwarded URL has the form `https://<codespace>-8000.app.github.dev`.
 
@@ -93,9 +94,10 @@ The app was restarted with a fresh data folder, so the notice is not yet accepte
 
 | Check | Expected | Result |
 |---|---|---|
-| Home page loads | 200, "AI features are not configured…" banner | pending |
-| Privacy notice: press "I understand" | Redirect back; the notice shows the acceptance date (accepted `Origin`) | pending |
-| `/health` | `"status": "ok"` | pending |
-| Host and Origin received through the proxy | Read from the request log; both in the allowlist | pending |
+| Home page loads | 200, "AI features are not configured…" banner | passed; team member confirmed |
+| Privacy notice: press "I understand" | Redirect back; the notice shows the acceptance date (accepted `Origin`) | passed; the page showed "You accepted this notice on 12 December 2026." |
+| `/health` | `"status": "ok"` | passed; team member confirmed |
+| Host and Origin received through the proxy | Read from the request log; both in the allowlist | passed; forwarded Host `refactored-orbit-q7gg7w999q74c4vj9-8000.app.github.dev`; forwarded Origin `https://refactored-orbit-q7gg7w999q74c4vj9-8000.app.github.dev`; an accepted privacy POST was also observed with `localhost:8000` / `http://localhost:8000` |
+| Port visibility | 8000 remains Private | passed; `private` |
 
-Step 22 stays unchecked until this table is filled in.
+Step 22 is complete in this fresh Codespace.

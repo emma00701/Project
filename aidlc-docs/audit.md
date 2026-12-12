@@ -900,3 +900,49 @@ Before we stop, please:
 **Context**: CONSTRUCTION - U1 Foundation & Agent Core - Code Generation Part 2 PAUSED; Steps 1-21 of 23 complete; Steps 22-23 open; Checkpoint 1 not met; U1 not approved
 
 ---
+
+## AI-DLC Session Resumption
+**Timestamp**: 2026-12-12T19:05:23Z
+**User Input**: "We are resuming AI-DLC for ClosetCast. Read `aidlc-docs/aidlc-state.md`, the end of `aidlc-docs/audit.md`, `reports/u1-handoff.md` and the U1 code generation plan. We are in U1 Code Generation, with Steps 22 and 23 open. This is a different codespace from the original, so repeat the automated checks for Step 22, with `OPENAI_API_KEY` set to empty for that step only. Then guide me through the browser check. After that, run Step 23 using the `OPENAI_API_KEY` Codespaces secret; no `.env` is needed. Never print or log thei key, keep port 8000 private, log my input in audit.md, and don't start U2 until the team approves U1."
+**AI Response**: "Resumed the existing AI-DLC session, loaded the state, handoff, U1 code generation plan, verification record, code-generation rules, and continuity rules. Confirmed that U1 Code Generation Part 2 is paused with Steps 22-23 open, Step 22 is not browser-confirmed, Step 23 is not run, Checkpoint 1 is not met, and U2 must remain untouched until team approval."
+**Context**: CONSTRUCTION - resuming U1 Foundation & Agent Core Code Generation Part 2 in a different Codespace
+
+---
+
+## U1 Step 22 - Browser Confirmation
+**Timestamp**: 2026-12-12T19:14:00Z
+**User Input**: "User selection: home_ai_banner, privacy_acceptance, health_ok"
+**AI Response**: "Recorded the team browser-confirmation selections, then inspected the Step 22 request log for the privacy POST and acceptance evidence."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; Browser check in the fresh Codespace
+
+---
+
+## U1 Step 22 - Privacy Follow-up
+**Timestamp**: 2026-12-12T19:14:30Z
+**User Input**: "true"
+**AI Response**: "Asked the team member to confirm that the Privacy POST completed and redirected to the accepted-notice page."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; Privacy acceptance verification
+
+---
+
+## U1 Step 22 - Privacy Acceptance Evidence
+**Timestamp**: 2026-12-12T19:15:00Z
+**User Input**: "no i understad button anymore, theres only You accepted this notice on 12 December 2026."
+**AI Response**: "Confirmed that the Privacy acceptance is already complete and the notice shows the accepted date. The log contains the earlier POST /privacy-notice with 303 and the follow-up accepted-notice GET."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; Step 22 privacy browser confirmation passed
+
+---
+
+## U1 Step 23 - Secret Availability Check
+**Timestamp**: 2026-12-12T19:16:00Z
+**User Input**: "We are resuming AI-DLC for ClosetCast. Read `aidlc-docs/aidlc-state.md`, the end of `aidlc-docs/audit.md`, `reports/u1-handoff.md` and the U1 code generation plan. We are in U1 Code Generation, with Steps 22 and 23 open. This is a different codespace from the original, so repeat the automated checks for Step 22, with `OPENAI_API_KEY` set to empty for that step only. Then guide me through the browser check. After that, run Step 23 using the `OPENAI_API_KEY` Codespaces secret; no `.env` is needed. Never print or log thei key, keep port 8000 private, log my input in audit.md, and don't start U2 until the team approves U1."
+**AI Response**: "Attempted Step 23 without creating `.env`. The live test was blocked because `OPENAI_API_KEY` was not available in this session. No key value was read, printed or logged."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; Step 23 not run; Checkpoint 1 not met
+
+---
+
+## U1 Step 23 - Secret Setup Pending
+**Timestamp**: 2026-12-12T19:17:00Z
+**User Input**: "false"
+**AI Response**: "The team confirmed the Codespaces secret is not yet ready in the reopened session. Left Step 23 unchecked and did not start U2."
+**Context**: CONSTRUCTION - U1 Code Generation Part 2; waiting for `OPENAI_API_KEY` Codespaces secret injection

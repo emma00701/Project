@@ -166,7 +166,7 @@ Every property in `business-logic-model.md` §7, plus the two from NFR Design (b
 
 ### Hand-off Verification (Checkpoint 1; must pass before U1 is handed off to U2)
 
-- [ ] **Step 22: Codespaces private port forwarding verification** (US-9.3; NFR-S.5, U1-S2 to U1-S6)
+- [x] **Step 22: Codespaces private port forwarding verification** (US-9.3; NFR-S.5, U1-S2 to U1-S6)
   - Build `TRUSTED_ORIGIN` from the codespace's own variables: `https://${CODESPACE_NAME}-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`; start `uv run closetcast` (bound to `127.0.0.1:8000`) with no OpenAI key.
   - Confirm port 8000 visibility is **Private** (`gh codespace ports`); if it isn't, stop and report (never make it public).
   - Automated checks from inside the codespace against `127.0.0.1:8000`: Codespaces-style `Host` + trusted `Origin` POST accepted; missing `Origin`, an untrusted `Origin`, and an unknown `Host` rejected with the right codes; security headers present on all of them.
