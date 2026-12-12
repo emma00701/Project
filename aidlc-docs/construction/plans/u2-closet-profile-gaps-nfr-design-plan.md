@@ -23,11 +23,11 @@ Each category was checked for open choices. Where U1 or the U2 requirements alre
 
 ## Part B: Checklist
 
-- [ ] A1. Analyze answers; create a clarification file if any answer is unclear
-- [ ] A2. Check the decisions against earlier documents; list and apply needed updates
-- [ ] A3. `nfr-design-patterns.md`: upload pipeline, tagging queue, transactions and cleanup, AI address check, photo serving, logging, testing seams
-- [ ] A4. `logical-components.md`: U2 components, locations, interfaces, startup order, shared-file changes, contracts for U3 and U4
-- [ ] A5. Validate diagrams; Security Baseline and PBT compliance summary; present the completion message
+- [x] A1. Analyze answers; create a clarification file if any answer is unclear
+- [x] A2. Check the decisions against earlier documents; list and apply needed updates
+- [x] A3. `nfr-design-patterns.md`: upload pipeline, tagging queue, transactions and cleanup, AI address check, photo serving, logging, testing seams
+- [x] A4. `logical-components.md`: U2 components, locations, interfaces, startup order, shared-file changes, contracts for U3 and U4
+- [x] A5. Validate diagrams; Security Baseline and PBT compliance summary; present the completion message
 
 ---
 
@@ -44,7 +44,7 @@ B) Show "failed" right away and let the user press Retry.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2 (Double uploads)
 An impatient double-click on "Upload" could send the same batch twice and create every item twice. How should this be prevented?
@@ -57,4 +57,4 @@ C) Do nothing. The user deletes the duplicates.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A

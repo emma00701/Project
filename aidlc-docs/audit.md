@@ -1108,3 +1108,35 @@ Before we stop, please:
 **Context**: CONSTRUCTION - U2 NFR Design Steps 1-4 done; waiting for answers (Step 5)
 
 ---
+
+## U2 NFR Design - Answers and Artifacts
+**Timestamp**: 2026-12-12T19:48:21Z
+**User Input**: "done"
+**AI Response**: "Read the saved plan: Q1 = A, Q2 = A; no ambiguity. Created nfr-design-patterns.md and logical-components.md in construction/u2-closet-profile-gaps/nfr-design/. Choices made by Claude beyond the answers: the one-time upload code doubles as the batch ID and is claimed before processing; startup file cleanup only touches the app's own photo names older than 24 hours and is skipped when the database has no items or photos; redirects are not followed for a local AI address. Updated the U2 functional design with dated notes (BR-PU7, BR-T6, UploadBatch, upload and tagging steps). Three properties added for Code Generation. The sequence diagram was checked by reading only, not with a parser; a text alternative is included. Security Baseline: compliant 01, 03, 04, 05, 08 (partly N/A), 09, 10, 11, 13, 15; partly N/A 14; N/A 02, 06, 07, 12 (except credentials). PBT: nothing blocking at this stage. Presented the standard 2-option completion message."
+**Context**: CONSTRUCTION - U2 NFR Design Step 7; awaiting explicit approval (Step 8)
+
+---
+
+## U2 NFR Design - Approval
+**Timestamp**: 2026-12-12T19:49:36Z
+**User Input**: "Approve NFR design and proceed to Code Generation"
+**AI Response**: "Recorded the approval of U2 NFR Design. Infrastructure Design is skipped for all units (approved execution plan). Started U2 Code Generation Part 1 (planning). The user had committed and pushed the earlier U2 documents to main themselves (4bca3de, 'U2 pt1')."
+**Context**: CONSTRUCTION - U2 NFR Design Steps 8-9 complete; U2 Code Generation Part 1 started
+
+---
+
+## U2 Code Generation - Plan Approval Prompt
+**Timestamp**: 2026-12-12T19:50:18Z
+**User Input**: (none - approval requested by Claude)
+**AI Response**: "Created construction/plans/u2-closet-profile-gaps-code-generation-plan.md: 19 steps covering 11 stories, no new dependencies. The shared OPENAI_BASE_URL change is isolated on its own branch. Approving the plan allows local branches and commits; pushing and pull requests are asked separately. Step 19 needs 3 to 5 clothing photos from the owner. Asked the user to approve the plan or request changes."
+**Context**: CONSTRUCTION - U2 Code Generation Part 1, Steps 1-6 done; awaiting explicit approval (Step 7)
+
+---
+
+## U2 Code Generation - Plan Approval
+**Timestamp**: 2026-12-12T19:51:43Z
+**User Input**: "approve the plan"
+**AI Response**: "Recorded the approval of the U2 code generation plan (19 steps). Part 1 complete; started Part 2 (Generation) with Step 1. Local branches and commits are allowed by the plan; nothing is pushed without asking."
+**Context**: CONSTRUCTION - U2 Code Generation Part 1 Steps 8-9 complete; Part 2 started
+
+---

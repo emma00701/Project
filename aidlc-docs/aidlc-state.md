@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: U2 Closet, Profile & Gaps - NFR Design, waiting for answers in construction/plans/u2-closet-profile-gaps-nfr-design-plan.md. U1 Code Generation approved (reported by May Wu, 2026-12-12T19:15:35Z); Step 23 (live OpenAI smoke test) passed 2026-12-12, 5 of 5: **Checkpoint 1 met**. U2 development can use OpenAI or local Ollama; the product provider stays OpenAI (D19)
+- **Current Stage**: U2 Closet, Profile & Gaps - Code Generation Part 2 (Generation) **IN PROGRESS** (construction/plans/u2-closet-profile-gaps-code-generation-plan.md). U1 Code Generation approved (reported by May Wu, 2026-12-12T19:15:35Z); Step 23 (live OpenAI smoke test) passed 2026-12-12, 5 of 5: **Checkpoint 1 met**. U2 development can use OpenAI or local Ollama; the product provider stays OpenAI (D19)
 
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
@@ -55,8 +55,8 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 #### U2 Closet, Profile & Gaps (owner: May Wu)
 - [x] Functional Design (approved 2026-12-12T19:26:00Z)
 - [x] NFR Requirements (approved 2026-12-12T19:41:10Z)
-- [ ] NFR Design (IN PROGRESS: plan and 2 questions created 2026-12-12; waiting for answers)
-- [ ] Code Generation
+- [x] NFR Design (approved 2026-12-12T19:49:36Z)
+- [ ] Code Generation (IN PROGRESS: Part 1 plan approved 2026-12-12T19:51:43Z; Part 2 started, 19 steps)
 
 #### U3 Daily, Occasion & Refine (owner: Katherine Yang)
 - [ ] Functional Design

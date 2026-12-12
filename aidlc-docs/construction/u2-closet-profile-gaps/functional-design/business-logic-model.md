@@ -9,7 +9,7 @@ Rules (BR-x) are in `business-rules.md`; models are in `domain-entities.md`.
 
 ### Upload (`ClosetService.upload_batch`)
 1. Check the privacy notice and the AI status (BR-PU1).
-2. Check the batch size (BR-PU2).
+2. Check the batch size (BR-PU2), then claim the form's one-time code. If it was already used, return the first batch (BR-PU7).
 3. For each file: check, clean and store it. Record a rejection if it fails (BR-PU3).
 4. For each accepted file: save a `pending` photo and enqueue a `tag_photo` job with the photo ID (BR-PU4, BR-PU6).
 5. Return `BatchUploadResult`.
@@ -17,14 +17,14 @@ Rules (BR-x) are in `business-rules.md`; models are in `domain-entities.md`.
 ### Tag one photo (`TaggingService.tag`, job handler)
 1. Load the photo. If it isn't `pending`, stop with success (BR-T7).
 2. Read the file. If it's missing, set `failed` (BR-T6).
-3. Ask the fast model for a `TaggingResult` (BR-T2).
+3. Ask the fast model for a `TaggingResult` (BR-T2). If the answer is unusable, ask once more (BR-T6).
 4. Act on the outcome:
 
 | Outcome | Photo | Job (U1 rules) |
 | --- | --- | --- |
 | Clothing | `tagged`, item created | `succeeded` |
 | Not clothing | `not_clothing`, file deleted | `succeeded` |
-| Unusable answer or missing file | `failed`, `TAGGING_FAILED` | `failed` |
+| Second unusable answer, or missing file | `failed`, `TAGGING_FAILED` | `failed` |
 | Temporary AI error | stays `pending` | `waiting_retry` with a next attempt time |
 | No key, rejected key or no credits | stays `pending` | `waiting_retry`, paused until resumed |
 
