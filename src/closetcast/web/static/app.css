@@ -1,8 +1,7 @@
-/* ClosetCast app look, on top of Pico CSS. No inline styles are used (CSP style-src 'self').
+/* ClosetCast look, on top of Pico CSS. No inline styles are used (CSP style-src 'self').
    The interface is grey, white and near-black on purpose: the clothes bring the color. */
 
 :root[data-theme="light"] {
-  --canvas: #cfccc9;
   --screen: #f6f5f3;
   --card: #fefdfc;
   --tile: #eae8e5;
@@ -15,6 +14,7 @@
   --radius-card: 1.5rem;
   --radius-field: 1rem;
   --gutter: 1.25rem;
+  --tab-bar-height: 4.75rem;
 
   --pico-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable",
     "Segoe UI", "Helvetica Neue", sans-serif;
@@ -44,49 +44,24 @@
   --pico-form-element-color: var(--ink);
 }
 
-/* ------------------------------------------------------------------ app frame */
+/* ------------------------------------------------------------------ page frame
 
-html {
-  background: var(--canvas);
-}
-
-body {
-  background: transparent;
-}
+   Mobile first. From 48rem the menu moves from the bottom of the screen to the header, and
+   pages use more columns. */
 
 .app {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
   background: var(--screen);
-  overflow: hidden;
 }
 
-/* On a laptop the app is a phone-sized screen in the middle of the window. */
-@media (min-width: 600px) and (min-height: 600px) {
-  body {
-    display: grid;
-    place-items: center;
-    min-height: 100vh;
-  }
-
-  .app {
-    width: 27rem;
-    height: min(100dvh - 3rem, 58rem);
-    border-radius: 2.75rem;
-    box-shadow: 0 2rem 4rem -1.5rem rgb(28 26 25 / 35%);
-  }
+html {
+  scroll-padding-block: 5.5rem 7rem;
 }
 
 .screen {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0.25rem var(--gutter) 1rem;
-  scroll-padding-block: 1rem 6rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 0.5rem var(--gutter) calc(var(--tab-bar-height) + 1.5rem);
 }
 
 .screen main:focus {
@@ -97,12 +72,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.25rem var(--gutter) 0.75rem;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 1rem var(--gutter) 0.75rem;
 }
 
 .site-name {
   color: var(--ink);
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   text-decoration: none;
@@ -142,8 +119,11 @@ body {
 }
 
 .tab-bar {
+  position: fixed;
+  z-index: 3;
+  inset: auto 0 0;
   display: block;
-  padding: 0.5rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
   background: var(--card);
 }
@@ -195,13 +175,18 @@ body {
 }
 
 .app-footer {
-  margin-top: 2rem;
+  margin-top: 2.5rem;
   color: var(--quiet);
   text-align: center;
 }
 
 .app-footer a {
   color: inherit;
+}
+
+.narrow {
+  max-width: 44rem;
+  margin-inline: auto;
 }
 
 /* ------------------------------------------------------------------ basics */
@@ -504,7 +489,7 @@ input[type="file"]::file-selector-button {
 .action-bar {
   position: sticky;
   z-index: 1;
-  bottom: -1rem;
+  bottom: var(--tab-bar-height);
   margin-inline: calc(var(--gutter) * -1);
   padding: 1.5rem var(--gutter) 1rem;
   background: linear-gradient(transparent, var(--screen) 1.5rem);
@@ -630,9 +615,8 @@ input[type="file"]::file-selector-button {
 }
 
 .detail-bar {
-  position: sticky;
+  position: relative;
   z-index: 1;
-  top: 0;
   display: flex;
   justify-content: space-between;
   height: 0;
@@ -640,12 +624,12 @@ input[type="file"]::file-selector-button {
   transform: translateY(0.75rem);
 }
 
-.detail-bar:has(+ h1) {
+.narrow .detail-bar {
+  position: static;
+  height: auto;
+  margin-bottom: 1rem;
   padding-inline: 0;
-}
-
-.detail-bar + h1 {
-  margin-top: 4.5rem;
+  transform: none;
 }
 
 .rail {
@@ -870,7 +854,7 @@ input[type="file"]::file-selector-button {
 
 .item-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 45%), 1fr));
   gap: 1.25rem 0.75rem;
   padding: 0;
 }
@@ -1018,6 +1002,195 @@ input[type="file"]::file-selector-button {
 .job-status ul {
   padding-left: 0;
   list-style: none;
+}
+
+/* ------------------------------------------------------------------ wider screens */
+
+@media (min-width: 48rem) {
+  :root[data-theme="light"] {
+    --gutter: clamp(1.5rem, 4vw, 3rem);
+    --tab-bar-height: 0rem;
+  }
+
+  .app-bar {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    gap: 2rem;
+    padding-block: 1rem;
+    background: var(--screen);
+  }
+
+  .tab-bar {
+    position: static;
+    margin-right: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .tab-bar ul:first-of-type {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .tab-bar a {
+    padding: 0.625rem 1rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    transition: background-color 160ms ease-out;
+  }
+
+  .tab-bar a:hover {
+    background: var(--tile);
+    color: var(--ink);
+  }
+
+  .tab-bar a[aria-current="page"] {
+    background: var(--ink);
+    color: var(--card);
+  }
+
+  .tab-icon {
+    display: none;
+  }
+
+  .screen {
+    padding-top: 1.5rem;
+  }
+
+  h1 {
+    margin-bottom: 1.5rem;
+    font-size: 2.75rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  section {
+    margin-bottom: 2.5rem;
+  }
+
+  /* Home: question and photo side by side */
+  .home-top {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .home-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .home-side .setup-prompt {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 1.25rem;
+    border-radius: var(--radius-card);
+  }
+
+  .hero,
+  .hero.with-photo {
+    min-height: 27rem;
+    margin: 0;
+  }
+
+  .hero .hero-text,
+  .hero.with-photo .hero-text {
+    align-self: end;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .hero h1 {
+    max-width: 6em;
+    font-size: clamp(2.5rem, 4vw, 3.6rem);
+  }
+
+  .hero.with-photo .hero-text {
+    max-width: 52%;
+  }
+
+  .hero img {
+    inset: 1.5rem 1.5rem auto auto;
+    width: 46%;
+    height: calc(100% - 3rem);
+  }
+
+  .plan-links {
+    flex: 1;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .plan-links a {
+    padding: 1.5rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .item-rail a {
+    width: 12rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Closet */
+  .item-grid {
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 2rem 1.25rem;
+  }
+
+  .panel {
+    max-width: 44rem;
+    padding: 1.75rem;
+  }
+
+  .photo-tiles .rail > li {
+    width: 12rem;
+  }
+
+  /* Item: the photo stays in view next to its tags */
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .detail .detail-media {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .detail .item-photo img {
+    height: min(38rem, 100vh - 12rem);
+    padding: 2rem;
+  }
+
+  .gap-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: 1rem;
+  }
+
+  .gap-list > li,
+  .to-buy {
+    height: 100%;
+    margin: 0;
+  }
+}
+
+/* With enough room, the plans move next to the question. */
+@media (min-width: 64rem) {
+  .home-top {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .plan-links {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ------------------------------------------------------------------ user settings */

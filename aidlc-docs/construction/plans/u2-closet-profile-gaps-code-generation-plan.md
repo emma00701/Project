@@ -109,6 +109,8 @@
 
 - [x] **Step 20: App-style design** (requested by May Wu, 2026-12-12)
   - Restyle every page after the pictures provided: phone-like frame, tab bar, cards, chips and cut-out photos. Same features, routes and checks; no new dependency. On its own branch, `u2-app-design`, because it changes the page frame shared by all units.
+- [x] **Step 21: Responsive web layout** (requested by May Wu, 2026-12-12)
+  - Replace the phone frame with a normal responsive page that uses the laptop's full width, in the same style. Matches the approved scope (web app, no mobile app).
 
 **Not part of this plan's completion:** the full 60-photo accuracy run. It needs the labeled photos and is recorded in Build and Test (U2-Q1).
 

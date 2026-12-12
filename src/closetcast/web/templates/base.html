@@ -17,6 +17,13 @@
     <a href="#main" class="skip-link" data-testid="layout-skip-link">Skip to main content</a>
     <header class="app-bar">
       <a href="/" class="site-name" data-testid="nav-site-name-link">ClosetCast</a>
+      <nav aria-label="Main" class="tab-bar">
+        <ul>
+          {% for item in NAV if item.place == "tabs" %}
+          <li><a href="{{ item.path }}" data-testid="nav-{{ item.key }}-link"{% if active_nav == item.key %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon(item.key) }}</span>{{ item.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
       <nav aria-label="Shortcuts" class="app-bar-links">
         <ul>
           {% for item in NAV if item.place == "top" %}
@@ -52,13 +59,6 @@
         </small>
       </footer>
     </div>
-    <nav aria-label="Main" class="tab-bar">
-      <ul>
-        {% for item in NAV if item.place == "tabs" %}
-        <li><a href="{{ item.path }}" data-testid="nav-{{ item.key }}-link"{% if active_nav == item.key %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon(item.key) }}</span>{{ item.label }}</a></li>
-        {% endfor %}
-      </ul>
-    </nav>
   </div>
 </body>
 </html>

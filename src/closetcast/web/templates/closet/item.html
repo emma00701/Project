@@ -25,12 +25,18 @@
 </fieldset>
 {% endmacro %}
 {% block content %}
+<div class="{{ "detail" if item else "narrow" }}">
+<div class="detail-media">
 <div class="detail-bar">
   <a href="/closet" class="round-button" title="Back to closet" data-testid="item-back-link">{{ icon("back") }}<span class="visually-hidden">Back to closet</span></a>
   {% if item %}<a href="/closet/{{ item.id }}/delete" class="round-button" title="Delete this item" data-testid="item-delete-link">{{ icon("trash") }}<span class="visually-hidden">Delete this item</span></a>{% endif %}
 </div>
 {% if item %}
 <div class="cutout item-photo"><img src="{% if item.photo_ref %}/closet/{{ item.id }}/image{% else %}/static/placeholder.svg{% endif %}" alt="{{ item.description }}"></div>
+{% endif %}
+</div>
+<div class="detail-body">
+{% if item %}
 <h1>{{ item.description | sentence }}</h1>
 {% if not item.reviewed %}
 <form method="post" action="/closet/{{ item.id }}/confirm" class="confirm-tags">
@@ -73,4 +79,6 @@
   </fieldset>
   <div class="action-bar"><button type="submit" data-testid="item-save-button">Save</button></div>
 </form>
+</div>
+</div>
 {% endblock %}

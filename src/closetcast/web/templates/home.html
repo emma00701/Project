@@ -2,6 +2,7 @@
 {% from "icons.html" import icon %}
 {% block content %}
 {% set cover = latest | selectattr("photo_ref") | first %}
+<div class="home-top">
 <section class="hero{% if cover %} with-photo{% endif %}">
   {% if cover %}<img src="/closet/{{ cover.id }}/image" alt="">{% endif %}
   <div class="hero-text">
@@ -11,6 +12,7 @@
   </div>
 </section>
 
+<div class="home-side">
 {% if not profile_complete %}
 <p role="status" class="setup-prompt" data-testid="home-profile-prompt">
   <span>Set up your style profile to get outfit recommendations.</span>
@@ -22,6 +24,8 @@
   <li><a href="/occasions" data-testid="home-occasions-link">{{ icon("occasions") }}<span>Dress for an event</span></a></li>
   <li><a href="/trips" data-testid="home-trips-link">{{ icon("trips") }}<span>Pack for a trip</span></a></li>
 </ul>
+</div>
+</div>
 
 <section aria-labelledby="latest-heading">
   <div class="section-head">
