@@ -45,6 +45,7 @@ logger = logging.getLogger(__name__)
 LLM_ATTEMPTS = 3
 RETRY_AFTER_CAP_S = 20.0
 JITTER_MAX_S = 0.5
+LOCAL_PLACEHOLDER_KEY = "local-no-key"  # local servers ignore it; never the real key
 
 # ------------------------------------------------------------------ neutral types
 
@@ -248,8 +249,20 @@ def _translate(exc: Exception) -> LLMError:
     return LLMUnavailableError(internal=reason)
 
 
+def local_http_client(transport: httpx2.AsyncBaseTransport | None = None) -> httpx2.AsyncClient:
+    """HTTP client for an AI server on this computer (U2-S4).
+
+    Redirects and proxy settings are ignored, so photos can't leave the computer that way.
+    """
+    return httpx2.AsyncClient(transport=transport, follow_redirects=False, trust_env=False)
+
+
 class OpenAILLMClient:
-    """``LLMClient`` over the OpenAI Responses API."""
+    """``LLMClient`` over the OpenAI Responses API.
+
+    The address always comes from ``Settings``: the SDK would otherwise read
+    ``OPENAI_BASE_URL`` from the environment itself, without our checks.
+    """
 
     def __init__(
         self,
@@ -264,12 +277,23 @@ class OpenAILLMClient:
         self._status = status
         self._sleep = sleep
         self._rng = rng or SystemRandom()
+        self._client: AsyncOpenAI | None = None
+        address = settings.ai_address
         key = settings.openai_api_key
-        self._client: AsyncOpenAI | None = (
-            AsyncOpenAI(api_key=key.get_secret_value(), max_retries=0, http_client=http_client)
-            if key is not None
-            else None
-        )
+        if address.kind == "local":
+            self._client = AsyncOpenAI(
+                api_key=LOCAL_PLACEHOLDER_KEY,
+                base_url=address.url,
+                max_retries=0,
+                http_client=http_client or local_http_client(),
+            )
+        elif key is not None:
+            self._client = AsyncOpenAI(
+                api_key=key.get_secret_value(),
+                base_url=address.url,
+                max_retries=0,
+                http_client=http_client,
+            )
 
     async def aclose(self) -> None:
         if self._client is not None:

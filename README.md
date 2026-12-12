@@ -62,6 +62,7 @@ ClosetCast is a local web app for one user. The server always binds to `127.0.0.
 2. Install the locked dependencies: `uv sync --locked`
 3. Copy the settings file: `cp .env.example .env`. `.env` is gitignored; never commit it or paste its contents anywhere.
 4. Optional: put **your own** OpenAI API key in `OPENAI_API_KEY` (set a monthly budget in the OpenAI dashboard). Without a key the app still runs, and AI features show "AI features are not configured".
+   - Optional, for development without a key: `OPENAI_BASE_URL` can point to an AI server on this computer, for example [Ollama](https://ollama.com) at `http://127.0.0.1:11434/v1`, with `OPENAI_MODEL_FAST` set to a local vision model. Only OpenAI and this computer are accepted, and your OpenAI key is never sent to a local address.
 5. **Laptops:** check that full-disk encryption is on (FileVault on macOS, BitLocker or Device Encryption on Windows, LUKS on Linux). `data/` holds your closet photos and plans.
 
 ### Run
