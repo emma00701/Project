@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: U2 Closet, Profile & Gaps - Code Generation **AWAITING APPROVAL** (Steps 1-18 of 19 done, 2026-12-12T20:21:52Z; Step 19: six real photos tagged, browser check open; change requests Steps 20-21, new responsive design, done; code on local branches `u2-ai-address`, `u2-closet-profile-gaps` and `u2-app-design`, not pushed). U1 Code Generation approved (reported by May Wu, 2026-12-12T19:15:35Z); Step 23 (live OpenAI smoke test) passed 2026-12-12, 5 of 5: **Checkpoint 1 met**. U2 development can use OpenAI or local Ollama; the product provider stays OpenAI (D19)
+- **Current Stage**: U2 Closet, Profile & Gaps - Code Generation **AWAITING APPROVAL** (Steps 1-18 of 19 done, 2026-12-12T20:21:52Z; Step 19: six real photos tagged, browser check open; change requests Steps 20-21, new responsive design, done; code merged into local `main` 2026-12-12 at the request of May Wu). U1 Code Generation approved (reported by May Wu, 2026-12-12T19:15:35Z); Step 23 (live OpenAI smoke test) passed 2026-12-12, 5 of 5: **Checkpoint 1 met**. U2 development can use OpenAI or local Ollama; the product provider stays OpenAI (D19)
 
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
