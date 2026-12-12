@@ -53,19 +53,19 @@
 
 ### Domain (pure rules)
 
-- [ ] **Step 2: Models and error codes** (US-1.1, 1.3, 1.4, 2.1, 2.2)
+- [x] **Step 2: Models and error codes** (US-1.1, 1.3, 1.4, 2.1, 2.2)
   - Add the U2 enumerations, models and optional `ClosetItem` fields to `domain/models.py`, and `ITEM_NOT_FOUND` and `PHOTO_NOT_FOUND` to `domain/errors.py`.
-- [ ] **Step 3: Business rules** (US-1.3, 1.5, 2.3, 7.1, 7.2)
+- [x] **Step 3: Business rules** (US-1.3, 1.5, 2.3, 7.1, 7.2)
   - `domain/closet.py` (normalize, describe, filter), `domain/preferences.py` (pair scores, ranking), `domain/gaps.py` (detect, merge, order, text), `domain/tagging_accuracy.py`.
-- [ ] **Step 4: Domain tests** (US-1.3, 1.5, 2.3, 7.1, 7.2)
+- [x] **Step 4: Domain tests** (US-1.3, 1.5, 2.3, 7.1, 7.2)
   - Example tests, including the worked examples in the functional design.
   - `tests/strategies/closet.py` and property tests for every domain property in business-logic-model section 7.
 
 ### Storage
 
-- [ ] **Step 5: Tables and repositories** (US-1.1 to 1.6, 2.1, 2.2)
+- [x] **Step 5: Tables and repositories** (US-1.1 to 1.6, 2.1, 2.2)
   - Add tables to `db/tables.py`; create `db/closet.py` and `db/photos.py`; extend `db/profile.py`. One transaction per change, compare-and-set status changes, paging in the database.
-- [ ] **Step 6: Storage tests** (US-1.1 to 1.6, 2.1, 2.2)
+- [x] **Step 6: Storage tests** (US-1.1 to 1.6, 2.1, 2.2)
   - Example tests, round trips, idempotence, and stateful tests for photo states and for the closet with its change log.
 
 ### AI, tools and services

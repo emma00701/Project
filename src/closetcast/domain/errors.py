@@ -41,6 +41,8 @@ CATALOG: dict[str, ErrorSpec] = {
     "ITINERARY_UNPARSEABLE": ErrorSpec(422, "We couldn't read days from this itinerary."),
     "EVENT_INCOMPLETE": ErrorSpec(422, "Some event details are missing."),
     "PLAN_NOT_FOUND": ErrorSpec(404, "This plan no longer exists."),
+    "ITEM_NOT_FOUND": ErrorSpec(404, "This item is no longer in your closet."),
+    "PHOTO_NOT_FOUND": ErrorSpec(404, "This photo is no longer available."),
     "JOB_NOT_FOUND": ErrorSpec(404, "This task no longer exists."),
     "UNKNOWN_CLOSET_ITEM": ErrorSpec(None, "An outfit used an item that isn't in the closet."),
     "DUPLICATE_CLOSET_ITEM": ErrorSpec(None, "An outfit listed the same item twice."),
@@ -133,6 +135,30 @@ class JobNotFoundError(ClosetCastError):
 
 class PlanNotFoundError(ClosetCastError):
     default_code = "PLAN_NOT_FOUND"
+
+
+class ItemNotFoundError(ClosetCastError):
+    default_code = "ITEM_NOT_FOUND"
+
+
+class PhotoNotFoundError(ClosetCastError):
+    default_code = "PHOTO_NOT_FOUND"
+
+
+class BatchTooLargeError(ClosetCastError):
+    default_code = "BATCH_TOO_LARGE"
+
+
+class TaggingFailedError(ClosetCastError):
+    default_code = "TAGGING_FAILED"
+
+
+class ProfileMissingError(ClosetCastError):
+    default_code = "PROFILE_MISSING"
+
+
+class ClosetEmptyError(ClosetCastError):
+    default_code = "CLOSET_EMPTY"
 
 
 class OutfitValidationError(ClosetCastError):
