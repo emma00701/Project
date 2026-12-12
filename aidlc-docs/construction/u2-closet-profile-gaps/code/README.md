@@ -16,6 +16,7 @@ Application code is in `src/closetcast/`, the accuracy script is in `scripts/` a
 | [api-layer-summary.md](api-layer-summary.md) | JSON routes, AI address, wiring, **what U3 and U4 use** (Steps 1, 9, 12) |
 | [frontend-summary.md](frontend-summary.md) | Pages, shared template parts, page behavior (Steps 13-14) |
 | [live-tryout-results.md](live-tryout-results.md) | Real photos with the OpenAI model (Step 19) |
+| [browser-check-results.md](browser-check-results.md) | Browser and read-only backend check, Step 19 acceptance; K2, K3 and M deferred to U3/U4 (Step 19) |
 
 No database migration scripts and no new dependencies. The app starts the same way as in U1.
 
