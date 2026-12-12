@@ -2,7 +2,8 @@
 
 Geocodes the city, gets weather for each day, derives ``WeatherNeeds`` per day with the
 profile's sensitivity, and collects labels the agent must mention (fallback and stale
-data). U2 to U4 add the closet subset, profile summary, places and guidance.
+data). U2 adds the ranked closet and the profile summary (``wardrobe``); U3 and U4 add
+places and guidance.
 """
 
 from __future__ import annotations
@@ -24,7 +25,9 @@ from closetcast.domain.models import (
 )
 from closetcast.domain.typical_weather import check_target_day, weather_label
 from closetcast.domain.weather_rules import weather_needs
+from closetcast.tools.closet_search import ClosetSearch
 from closetcast.tools.geocoding import Geocoder
+from closetcast.tools.style_profile import StyleProfileReader, profile_text
 from closetcast.tools.weather import WeatherService
 
 MAX_DAYS = 31
@@ -57,10 +60,30 @@ def location_labels(location: GeoLocation) -> list[str]:
 
 
 class ContextBuilder:
-    def __init__(self, geocoder: Geocoder, weather: WeatherService, clock: Clock) -> None:
+    def __init__(
+        self,
+        geocoder: Geocoder,
+        weather: WeatherService,
+        clock: Clock,
+        closet: ClosetSearch | None = None,
+        profile: StyleProfileReader | None = None,
+    ) -> None:
         self._geocoder = geocoder
         self._weather = weather
         self._clock = clock
+        self._closet = closet
+        self._profile = profile
+
+    def wardrobe(self) -> tuple[list[ClosetItem], str]:
+        """The ranked closet and the profile summary, ready for ``build``.
+
+        Raises CLOSET_EMPTY. Photo names and dates are left out: the AI doesn't need them.
+        """
+        if self._closet is None or self._profile is None:
+            raise RuntimeError("the closet and profile were not provided")
+        unneeded = {"photo_ref": None, "created_at": None, "updated_at": None}
+        items = [item.model_copy(update=unneeded) for item in self._closet.ranked()]
+        return items, profile_text(self._profile.view())
 
     async def resolve_location(self, city: str) -> GeoLocation:
         return await self._geocoder.geocode(city)

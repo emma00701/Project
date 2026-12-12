@@ -70,9 +70,9 @@
 
 ### AI, tools and services
 
-- [ ] **Step 7: Photo tagging** (US-1.2, 1.3)
+- [x] **Step 7: Photo tagging** (US-1.2, 1.3)
   - `tools/tagging.py` with its prompt in `agent/prompts/`, and `services/tagging.py` (job handler with one second try). Tests with the fake AI: clothing, not clothing, unusable once and twice, outage, rejected key, repeated job.
-- [ ] **Step 8: Search, profile tool and gaps** (US-2.3, 7.1, 7.2)
+- [x] **Step 8: Search, profile tool and gaps** (US-2.3, 7.1, 7.2)
   - `tools/closet_search.py`, `tools/style_profile.py`, `tools/search_links.py`, `services/gaps.py`, and the `PlanUsage` and `PlanNeedsSource` contracts with sample plans in `tests/fakes/plans.py`. Tests and properties for each.
 - [ ] **Step 9: Services and wiring** (US-1.1 to 1.6, 2.1, 2.2, 7.1, 7.2)
   - `services/closet.py`, `services/profile.py`, `services/closet_cleanup.py`; additions to `container.py`, `main.py` and `services/context_builder.py`; upload body limit; `tag_photo` handler and agent tools registered.

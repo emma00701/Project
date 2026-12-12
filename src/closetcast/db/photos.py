@@ -3,12 +3,17 @@
 A status only changes if it still has the expected value (compare and set), so a job
 that runs twice can't create two items. Methods that release a photo return its file
 name; the caller deletes the file after the change is saved.
+
+``PhotoFiles`` is the folder with the photo files themselves.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import logging
+import re
+from collections.abc import Collection, Sequence
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import and_, delete, or_, update
@@ -28,6 +33,10 @@ from closetcast.domain.models import (
     RejectedFile,
     UploadBatch,
 )
+
+logger = logging.getLogger(__name__)
+
+_PHOTO_NAME_RE = re.compile(r"[0-9a-f]{32}\.jpg")
 
 RECEIVING = "receiving"
 READY = "ready"
@@ -61,6 +70,51 @@ def _change(session: Session, photo_id: int, *conditions: Any, **values: Any) ->
         .values(**values)
     )
     return bool(result.rowcount == 1)  # type: ignore[attr-defined]
+
+
+class PhotoFiles:
+    """Only touches files named like the app's own photos, directly in its folder."""
+
+    def __init__(self, directory: Path) -> None:
+        self.directory = directory
+
+    def path(self, name: str | None) -> Path | None:
+        """The file, or None if the name isn't ours or the file doesn't exist."""
+        if name is None or not _PHOTO_NAME_RE.fullmatch(name):
+            return None
+        path = self.directory / name
+        return path if path.is_file() and not path.is_symlink() else None
+
+    def read(self, name: str | None) -> bytes | None:
+        path = self.path(name)
+        try:
+            return path.read_bytes() if path is not None else None
+        except OSError:
+            return None
+
+    def delete(self, name: str | None) -> bool:
+        """Delete the file if it is there. A problem is logged, never raised."""
+        path = self.path(name)
+        if path is None:
+            return False
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as exc:
+            logger.warning("photo file not deleted", extra={"reason": type(exc).__name__})
+            return False
+        return True
+
+    def unused(self, in_use: Collection[str], older_than: datetime) -> list[str]:
+        """The app's photos from before ``older_than`` that no record points to."""
+        if not self.directory.is_dir():
+            return []
+        found = []
+        for entry in self.directory.iterdir():
+            if entry.name in in_use or self.path(entry.name) is None:
+                continue
+            if entry.stat().st_mtime < older_than.timestamp():
+                found.append(entry.name)
+        return sorted(found)
 
 
 class PhotoRepository:
