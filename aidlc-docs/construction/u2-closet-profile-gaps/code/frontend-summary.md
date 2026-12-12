@@ -1,0 +1,45 @@
+# U2 Frontend Summary
+
+**Unit**: U2 Closet, Profile & Gaps
+**Plan steps**: 13 (pages), 14 (page tests)
+**Stories**: US-1.1 to US-1.6, US-2.1, US-2.2, US-7.1, US-7.2
+**Created**: 2026-12-12
+
+The pages use U1's shell: server-rendered Jinja2, HTMX for partial updates, and no inline scripts or styles.
+
+## 1. Pages
+
+| Path | Template | What the user can do |
+|---|---|---|
+| `/closet` | `closet/index.html`, `closet/tiles.html` | Upload photos, follow tagging, filter and browse (60 per page) |
+| `/closet/new`, `/closet/{id}` | `closet/item.html` | Add an item, edit tags, or confirm that the tags look right |
+| `/closet/{id}/delete` | `closet/delete.html` | Confirm before deleting |
+| `/profile` | `profile.html` | Home city, sensitivity, units, styles, colors, comfort rules |
+| `/gaps` | `gaps.html` | Buying list, most useful first |
+| `/` | `home.html` (extended) | Setup prompt until the profile is complete |
+
+`/closet`, `/profile` and `/gaps` replace U1's placeholder pages.
+
+## 2. Parts for U3 and U4 (`macros.html`)
+
+- `to_buy_card`: one gap suggestion, with its reason, the days it covers and a search link.
+- `rating_form(item_ids, rating, next_path)`: Like and Dislike with an optional comment.
+
+## 3. Page Behavior
+
+| Behavior | With JavaScript | Without JavaScript |
+|---|---|---|
+| Tagging progress | Tiles refresh every few seconds and stop when done; the server answers 204 when nothing changed | Reload the page |
+| New items | The item grid refreshes when a photo is tagged | Reload the page |
+| Type suggestions | Follow the chosen category | The first category's suggestions stay; any text can be typed |
+| Rating | Only the rating form updates | The page reloads |
+
+- A form with an error keeps everything the user typed and shows the problem at the field.
+- All other text from the user or the AI is escaped when shown.
+- The same upload form sent twice shows the first upload again.
+
+## 4. Tests and What Is Still Open
+
+`integration/test_closet_pages.py` covers each page and form, the polling answers, paging, a page request during an upload, and speed with 500 items and 1,000 ratings (pages under 1 s; search and gap detection under 200 ms).
+
+Screenshots of the closet, item, profile and gaps pages were checked in dark mode with a fake AI. **Not yet checked in a real browser:** live tile updates, the grid refresh, switching type suggestions, and the rating update without a reload. These are part of Step 19.

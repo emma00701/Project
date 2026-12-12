@@ -113,6 +113,8 @@
 }
 
 .item-photo {
+  display: block;
+  margin-bottom: 1rem;
   max-width: 16rem;
   max-height: 20rem;
   border-radius: 0.25rem;

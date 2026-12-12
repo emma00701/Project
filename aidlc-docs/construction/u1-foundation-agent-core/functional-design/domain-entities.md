@@ -107,7 +107,7 @@ Added to every value that can come from the cache.
 ### UseCaseConfig
 | Field | Type | Rules |
 | --- | --- | --- |
-| `name` | text | `daily`, `occasion`, `trip`, `refine`, `gap_details` (each unit adds its own) |
+| `name` | text | `daily`, `occasion`, `trip`, `refine` (each unit adds its own) (updated 2026-12-12, U2 Code Generation) |
 | `system_prompt` | text | Fixed text from `agent/prompts/`. Never contains user data (FR-9.4) |
 | `allowed_tools` | set of tool names | Subset of the read-only agent tools |
 | `output_schema` | structured model type | Final output type `T` |

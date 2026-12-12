@@ -22,17 +22,17 @@
 
 ### Stories
 
-- [ ] **US-1.1** Upload a batch of photos: Steps 2, 5, 6, 9, 10, 12, 13, 14
-- [ ] **US-1.2** See tagging progress and retry: Steps 5, 6, 7, 9, 10, 12, 13, 14
-- [ ] **US-1.3** Review and edit AI tags: Steps 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14
-- [ ] **US-1.4** Add an item manually: Steps 2, 5, 6, 9, 10, 12, 13, 14
-- [ ] **US-1.5** Browse and filter: Steps 3, 4, 5, 6, 9, 10, 12, 13, 14
-- [ ] **US-1.6** Delete an item: Steps 5, 6, 9, 10, 12, 13, 14. "Removed from closet" inside plans is shown by U3 and U4
-- [ ] **US-2.1** Style profile: Steps 2, 5, 6, 9, 10, 12, 13, 14. Temperatures in recommendations are shown by U3 and U4
-- [ ] **US-2.2** Rate an outfit: Steps 2, 5, 6, 9, 10, 12, 13, 14. The component is placed next to real outfits by U3 and U4
-- [ ] **US-2.3** Recommendations respect ratings: Steps 3, 4, 8, 10. The final check on outfits is done by U3
-- [ ] **US-7.1** "To buy" next to an outfit: Steps 3, 4, 8, 9, 10, 13, 14. Placed next to real outfits by U3 and U4
-- [ ] **US-7.2** Prioritized buying list: Steps 3, 4, 8, 9, 10, 12, 13, 14
+- [x] **US-1.1** Upload a batch of photos: Steps 2, 5, 6, 9, 10, 12, 13, 14
+- [x] **US-1.2** See tagging progress and retry: Steps 5, 6, 7, 9, 10, 12, 13, 14
+- [x] **US-1.3** Review and edit AI tags: Steps 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14
+- [x] **US-1.4** Add an item manually: Steps 2, 5, 6, 9, 10, 12, 13, 14
+- [x] **US-1.5** Browse and filter: Steps 3, 4, 5, 6, 9, 10, 12, 13, 14
+- [x] **US-1.6** Delete an item: Steps 5, 6, 9, 10, 12, 13, 14. "Removed from closet" inside plans is shown by U3 and U4
+- [x] **US-2.1** Style profile: Steps 2, 5, 6, 9, 10, 12, 13, 14. Temperatures in recommendations are shown by U3 and U4
+- [x] **US-2.2** Rate an outfit: Steps 2, 5, 6, 9, 10, 12, 13, 14. The component is placed next to real outfits by U3 and U4
+- [x] **US-2.3** Recommendations respect ratings: Steps 3, 4, 8, 10. The final check on outfits is done by U3
+- [x] **US-7.1** "To buy" next to an outfit: Steps 3, 4, 8, 9, 10, 13, 14. Placed next to real outfits by U3 and U4
+- [x] **US-7.2** Prioritized buying list: Steps 3, 4, 8, 9, 10, 12, 13, 14
 
 ### Branches and commits
 - Code is written on branches, not on `main`. Approving this plan allows **local** branches and commits. Pushing and opening pull requests is asked separately.
@@ -78,7 +78,7 @@
   - `services/closet.py`, `services/profile.py`, `services/closet_cleanup.py`; additions to `container.py`, `main.py` and `services/context_builder.py`; upload body limit; `tag_photo` handler and agent tools registered.
 - [x] **Step 10: Service tests** (all U2 stories)
   - Upload rules, one-time code, partial rejection, outages, city lookup outcomes, deletes with and without plans, startup cleanup and its safety limits, crash recovery.
-- [ ] **Step 11: Business logic and storage summaries**
+- [x] **Step 11: Business logic and storage summaries**
   - `code/business-logic-summary.md`, `code/repository-layer-summary.md`.
 
 ### API and pages
@@ -89,19 +89,20 @@
   - `web/routes/` and templates for the closet, item form, delete confirmation, profile and gaps; photo tiles, item card, rating component and to-buy card; the home page prompt; CSS and JavaScript only in static files. Every control has a label and a stable `data-testid`.
 - [x] **Step 14: Page tests** (US-1.1 to 1.6, 2.1, 2.2, 7.1, 7.2)
   - Full flows with the fake AI, forms without JavaScript, paging with filters, escaping of user text, the HTML accessibility check on every page and state, and the 1-second test with 500 items.
-- [ ] **Step 15: API and frontend summaries**
+- [x] **Step 15: API and frontend summaries**
   - `code/api-layer-summary.md`, `code/frontend-summary.md`.
 
 ### Accuracy check, documentation and verification
 
-- [ ] **Step 16: Tagging accuracy script** (NFR-Q.1)
+- [x] **Step 16: Tagging accuracy script** (NFR-Q.1)
   - `scripts/evaluate_tagging.py`, a label file with headers only, and instructions. Add the photo folder to `.gitignore` first.
-- [ ] **Step 17: Documentation**
+- [x] **Step 17: Documentation**
   - README: U2 features, Ollama setup, accuracy check, and the gap finder no longer listed as an AI feature. `code/README.md`: story and property map. Remove the last `GAP_DETAILS` mentions.
-- [ ] **Step 18: Quality gate**
+- [x] **Step 18: Quality gate**
   - ruff, format, `mypy --strict`, all tests with the `ci` profile, coverage limits and `pip-audit`. Fix anything that fails and record the results.
 - [ ] **Step 19: Try it for real** (Checkpoint 2)
   - Start the app with a temporary data folder. Save a profile and tag a few clothing photos with the OpenAI key (a few cents), then check the pages in a browser. May Wu provides 3 to 5 clothing photos without people in them.
+  - Done so far (2026-12-12): two generated drawings were tagged correctly by the OpenAI model through the accuracy script. Real photos and the browser check are still open.
   - Record the results without photos or keys. If no photos are available, this step stays unchecked and the completion message says so.
 
 **Not part of this plan's completion:** the full 60-photo accuracy run. It needs the labeled photos and is recorded in Build and Test (U2-Q1).

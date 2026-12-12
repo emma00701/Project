@@ -15,6 +15,7 @@ from closetcast.domain.models import (
     DayNeeds,
     Gap,
     GapItem,
+    GapSuggestion,
     GapType,
     Outfit,
     TemperatureSensitivity,
@@ -22,6 +23,7 @@ from closetcast.domain.models import (
     WeatherNeeds,
 )
 from closetcast.domain.weather_rules import check_weather_fit, weather_needs
+from closetcast.tools.search_links import build_search_link
 from tests.strategies.closet import day_needs, tagged_closets
 from tests.strategies.domain import daily_weathers, sensitivities
 from tests.support.closet import make_item
@@ -140,3 +142,12 @@ def test_gap_order_and_text(needs: list[DayNeeds], items: list[ClosetItem]) -> N
         text = describe_gap(gap, items)
         assert text.title and text.reason and text.covers
         assert "SECRETPLAN" not in text.title + " ".join(text.search_attributes)
+        suggestion = GapSuggestion(
+            gap=gap,
+            title=text.title,
+            attributes=(*text.search_attributes, text.color_hint),
+            reason=text.reason,
+            covers_text=text.covers,
+            search_url=build_search_link(text.title, text.search_attributes),
+        )
+        assert GapSuggestion.model_validate_json(suggestion.model_dump_json()) == suggestion
