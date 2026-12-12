@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% macro error(name) %}{% if errors.get(name) %}<small id="{{ name }}-error" class="field-error" data-testid="item-{{ name | replace('_', '-') }}-error">{{ errors[name] }}</small>{% endif %}{% endmacro %}
+{% macro invalid(name) %}{% if errors.get(name) %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% endmacro %}
+{% macro select(name, text, options, required=True, empty="Choose…") %}
+<label for="item-{{ name }}">{{ text }}{% if not required %} (optional){% endif %}</label>
+<select id="item-{{ name }}" name="{{ name }}"{% if required %} required{% endif %}{{ invalid(name) }} data-testid="item-{{ name | replace('_', '-') }}-select">
+  <option value="">{{ empty }}</option>
+  {% for value, words in options %}
+  <option value="{{ value }}"{% if values.get(name) | string == value | string %} selected{% endif %}>{{ words }}</option>
+  {% endfor %}
+</select>
+{{ error(name) }}
+{% endmacro %}
+{% block content %}
+<h1>{{ "Edit item" if item else "Add an item" }}</h1>
+{% if item %}
+<img class="item-photo" src="{% if item.photo_ref %}/closet/{{ item.id }}/image{% else %}/static/placeholder.svg{% endif %}" alt="{{ item.description }}">
+{% if not item.reviewed %}
+<form method="post" action="/closet/{{ item.id }}/confirm">
+  <p>The AI tagged this item. Check the tags below.</p>
+  <button type="submit" data-testid="item-confirm-button">Tags look right</button>
+</form>
+{% endif %}
+{% endif %}
+<form method="post" action="{{ '/closet/' ~ item.id if item else '/closet/new' }}" data-testid="item-form">
+  {{ select("category", "Category", category_options) }}
+  <label for="item-subcategory">Type (optional)</label>
+  <input type="text" id="item-subcategory" name="subcategory" maxlength="40" value="{{ values.get('subcategory') or '' }}" list="subcategories-{{ values.get('category') or 'top' }}" autocomplete="off"{{ invalid("subcategory") }} data-testid="item-subcategory-input">
+  {{ error("subcategory") }}
+  {% for category, names in subcategories.items() %}
+  <datalist id="subcategories-{{ category }}">{% for name in names %}<option value="{{ name }}"></option>{% endfor %}</datalist>
+  {% endfor %}
+  <div class="grid">
+    <div>{{ select("primary_color", "Main color", color_options) }}</div>
+    <div>{{ select("secondary_color", "Second color", color_options, required=False, empty="None") }}</div>
+    <div>{{ select("pattern", "Pattern", pattern_options) }}</div>
+  </div>
+  <div class="grid">
+    <div>{{ select("formality", "Formality", formality_options) }}</div>
+    <div>{{ select("warmth", "Warmth", warmth_options) }}</div>
+  </div>
+  <fieldset{{ invalid("seasons") }}>
+    <legend>Seasons</legend>
+    {% for season in seasons %}
+    <label for="item-season-{{ season }}"><input type="checkbox" id="item-season-{{ season }}" name="seasons" value="{{ season }}"{% if season in values.get("seasons", []) %} checked{% endif %} data-testid="item-season-{{ season }}-checkbox"> {{ season }}</label>
+    {% endfor %}
+    {{ error("seasons") }}
+  </fieldset>
+  <label for="item-rain"><input type="checkbox" id="item-rain" name="rain_suitable" value="true"{% if values.get("rain_suitable") in (True, "true") %} checked{% endif %} data-testid="item-rain-checkbox"> Good in rain</label>
+  <button type="submit" data-testid="item-save-button">Save</button>
+</form>
+<p><a href="/closet" data-testid="item-back-link">Back to closet</a>{% if item %} · <a href="/closet/{{ item.id }}/delete" data-testid="item-delete-link">Delete this item</a>{% endif %}</p>
+{% endblock %}

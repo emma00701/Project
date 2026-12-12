@@ -12,6 +12,7 @@ from starlette.responses import HTMLResponse
 
 from closetcast.api.errors import MappedError
 from closetcast.container import AppContainer
+from closetcast.domain.closet import FORMALITY_LABELS, WARMTH_LABELS, label
 from closetcast.domain.models import AIStatus, TemperatureUnit
 from closetcast.domain.units import format_temperature
 
@@ -61,7 +62,10 @@ def _temperature(value_c: float, unit: str = "celsius") -> str:
 def build_templates() -> Jinja2Templates:
     templates = Jinja2Templates(directory=str(TEMPLATE_DIR))
     templates.env.filters["temperature"] = _temperature
+    templates.env.filters["label"] = label
     templates.env.globals["NAV"] = NAV
+    templates.env.globals["FORMALITY_LABELS"] = FORMALITY_LABELS
+    templates.env.globals["WARMTH_LABELS"] = WARMTH_LABELS
     return templates
 
 

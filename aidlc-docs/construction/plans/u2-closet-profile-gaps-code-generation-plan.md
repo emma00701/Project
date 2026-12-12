@@ -83,11 +83,11 @@
 
 ### API and pages
 
-- [ ] **Step 12: JSON routes and tests** (US-1.1 to 1.6, 2.1, 2.2, 7.2)
+- [x] **Step 12: JSON routes and tests** (US-1.1 to 1.6, 2.1, 2.2, 7.2)
   - `api/routes/closet.py`, `profile.py`, `ratings.py`, `gaps.py`. Tests for success, each error code, Origin check, body limit, privacy notice and photo headers.
-- [ ] **Step 13: Pages** (US-1.1 to 1.6, 2.1, 2.2, 7.1, 7.2)
+- [x] **Step 13: Pages** (US-1.1 to 1.6, 2.1, 2.2, 7.1, 7.2)
   - `web/routes/` and templates for the closet, item form, delete confirmation, profile and gaps; photo tiles, item card, rating component and to-buy card; the home page prompt; CSS and JavaScript only in static files. Every control has a label and a stable `data-testid`.
-- [ ] **Step 14: Page tests** (US-1.1 to 1.6, 2.1, 2.2, 7.1, 7.2)
+- [x] **Step 14: Page tests** (US-1.1 to 1.6, 2.1, 2.2, 7.1, 7.2)
   - Full flows with the fake AI, forms without JavaScript, paging with filters, escaping of user text, the HTML accessibility check on every page and state, and the 1-second test with 500 items.
 - [ ] **Step 15: API and frontend summaries**
   - `code/api-layer-summary.md`, `code/frontend-summary.md`.

@@ -29,7 +29,10 @@ def build_router(templates: Jinja2Templates) -> APIRouter:
 
     @router.get("/", response_class=HTMLResponse)
     def home(request: Request, container: ContainerDep) -> HTMLResponse:
-        return render(templates, container, request, "home.html", PageContext("Home", "home"))
+        page = PageContext(
+            "Home", "home", extra={"profile_complete": container.profile.get().complete}
+        )
+        return render(templates, container, request, "home.html", page)
 
     @router.get("/privacy-notice", response_class=HTMLResponse)
     def privacy_notice(

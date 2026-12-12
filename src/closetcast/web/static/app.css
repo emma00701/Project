@@ -44,3 +44,119 @@
 .weather-label {
   color: #374151;
 }
+
+/* U2: closet, profile and gaps */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.notice,
+.setup-prompt {
+  border-left: 0.3rem solid #15803d;
+  padding: 0.5rem 1rem;
+  background: #f0fdf4;
+  color: #1f2937;
+}
+
+.setup-prompt a {
+  color: #14532d;
+}
+
+.photo-tiles ul,
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+}
+
+.photo-tiles li,
+.item-grid > li {
+  list-style: none;
+}
+
+.item-card {
+  height: 100%;
+  margin: 0;
+  position: relative;
+}
+
+.item-card h3 {
+  font-size: 1rem;
+  margin: 0.75rem 0 0.5rem;
+}
+
+/* The whole card is clickable, with one link for keyboards and screen readers. */
+.item-card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.item-card p {
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.item-card img,
+.photo-tiles img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
+
+.item-photo {
+  max-width: 16rem;
+  max-height: 20rem;
+  border-radius: 0.25rem;
+}
+
+.badge {
+  background: #fde68a;
+  color: #1f2937;
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+.field-error {
+  color: #b91c1c;
+  font-weight: bold;
+}
+
+@media (prefers-color-scheme: dark) {
+  .field-error {
+    color: #fca5a5;
+  }
+}
+
+.choices label {
+  display: inline-block;
+  margin-right: 1.25rem;
+}
+
+.pages {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.to-buy {
+  border: 2px dashed #b45309;
+}
+
+.to-buy h2 {
+  font-size: 1.25rem;
+}
+
+.rating [aria-pressed="true"] {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}

@@ -3,6 +3,12 @@
 {% block content %}
 <h1>ClosetCast</h1>
 <p>Plan outfits from the clothes you already own, for today, for events and for trips.</p>
+{% if not profile_complete %}
+<p role="status" class="setup-prompt" data-testid="home-profile-prompt">
+  Set up your style profile to get outfit recommendations.
+  <a href="/profile" data-testid="home-profile-link">Set up your profile</a>
+</p>
+{% endif %}
 <ul>
   <li><a href="/closet" data-testid="home-closet-link">Build your closet</a> from photos.</li>
   <li><a href="/today" data-testid="home-today-link">Get today's outfit</a> for your weather and plans.</li>

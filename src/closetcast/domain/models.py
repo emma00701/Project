@@ -694,7 +694,7 @@ class ClosetFilters(_Model):
         for name in ("formality", "warmth"):
             low, high = getattr(self, f"{name}_min"), getattr(self, f"{name}_max")
             if low is not None and high is not None and low > high:
-                raise ValueError(f"{name}_min must not exceed {name}_max")
+                raise ValueError(f"the lowest {name} must not be above the highest")
         return self
 
 

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Remove item</h1>
+<img class="item-photo" src="{% if item.photo_ref %}/closet/{{ item.id }}/image{% else %}/static/placeholder.svg{% endif %}" alt="{{ item.description }}">
+<p>Remove this item from your closet? Saved plans will show it as removed.</p>
+<form method="post" action="/closet/{{ item.id }}/delete">
+  <button type="submit" data-testid="item-delete-confirm-button">Remove {{ item.description }}</button>
+</form>
+<p><a href="/closet/{{ item.id }}" data-testid="item-delete-cancel-link">Keep it</a></p>
+{% endblock %}
