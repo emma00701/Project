@@ -79,7 +79,7 @@
 
 ### Knowledge and tools
 
-- [ ] **Step 4: Curated content** (US-4.1, 4.2, 5.5; BR-DC1 to DC6, BR-PN3; U3-R7, U3-M5)
+- [x] **Step 4: Curated content** (US-4.1, 4.2, 5.5; BR-DC1 to DC6, BR-PN3; U3-R7, U3-M5)
   - `knowledge/dress_codes.json` (18 types; `jacket_allowed` as approved; Religious service and garden party wording), `knowledge/place_norms.json` (8 types, each ending "Check the venue's own rules."), `knowledge/loader.py` (strict models, startup check), `tools/dress_codes.py`.
   - Tests: every type resolves; bad files stop startup with a clear message; the wording rule.
 - [ ] **Step 5: Place lookup** (US-5.5; BR-PN1, PN5; U3-P6, U3-R6, U3-S5, U3-M4; NFR design section 6)
