@@ -56,18 +56,18 @@ Items 1 to 3 are the t-shirt, jeans and sneakers; items 4 and 5 are the situatio
 
 ## 3. AI-judged scenarios (U3-Q3): `test_ai_judged_scenarios`
 
-Facts computed in code from the saved plans. **The pass or fail is a teammate's judgment against each story's wording (U3-Q3), not Claude's, and is not recorded yet.** Item IDs refer to `LIVE_CLOSET` in `tests/live/u3_support.py`: 2 shirt, 3 jeans, 4 black jeans, 5 chinos, 6 sneakers, 7 loafers, 9 rain jacket, 11 tie, 12 dress trousers, 13 stiletto heels, 15 midi dress.
+Facts computed in code from the saved plans. **The pass or fail is a teammate's judgment against each story's wording (U3-Q3), not Claude's.** Emma Dai judged all 8: "all 8 scenarios pass, no notes." Item IDs refer to `LIVE_CLOSET` in `tests/live/u3_support.py`: 2 shirt, 3 jeans, 4 black jeans, 5 chinos, 6 sneakers, 7 loafers, 9 rain jacket, 11 tie, 12 dress trousers, 13 stiletto heels, 15 midi dress.
 
 | Story | Facts from the run | Teammate verdict | Judged by |
 |---|---|---|---|
-| US-3.2 Plans text | Items 2, 5, 6; the explanation refers to the plans (hiking, seminar): yes | | |
-| US-3.6 Rain jacket | Items 2, 3, 6, 9; rain jacket worn: yes | | |
-| US-4.2 Garden shoes | Items 2, 5, 7; stiletto heels chosen: no | | |
-| US-4.3 More formal, and why | Items 15, 13; low-confidence guidance: yes; level 4; reason given: yes | | |
-| US-5.5 Sagrada Família | Items 2, 5, 7; place of worship identified; light layer allowed: yes | | |
-| US-8.2 No tie | Before 2, 12, 7, 11 (tie: yes); after 2, 12, 7 (tie: no); below dress code: no | | |
-| US-8.2 Casual Friday | Before 2, 12, 7; after 2, 3, 6 | | |
-| US-2.3 Disliked pair | Items 2, 4, 7; the disliked pair (2 and 5) together: no | | |
+| US-3.2 Plans text | Items 2, 5, 6; the explanation refers to the plans (hiking, seminar): yes | **Pass** | Emma Dai, 2026-12-13T05:29:03Z |
+| US-3.6 Rain jacket | Items 2, 3, 6, 9; rain jacket worn: yes | **Pass** | Emma Dai, 2026-12-13T05:29:03Z |
+| US-4.2 Garden shoes | Items 2, 5, 7; stiletto heels chosen: no | **Pass** | Emma Dai, 2026-12-13T05:29:03Z |
+| US-4.3 More formal, and why | Items 15, 13; low-confidence guidance: yes; level 4; reason given: yes | **Pass** | Emma Dai, 2026-12-13T05:29:03Z |
+| US-5.5 Sagrada Família | Items 2, 5, 7; place of worship identified; light layer allowed: yes | **Pass** | Emma Dai, 2026-12-13T05:29:03Z |
+| US-8.2 No tie | Before 2, 12, 7, 11 (tie: yes); after 2, 12, 7 (tie: no); below dress code: no | **Pass** | Emma Dai, 2026-12-13T05:29:03Z |
+| US-8.2 Casual Friday | Before 2, 12, 7; after 2, 3, 6 | **Pass** | Emma Dai, 2026-12-13T05:29:03Z |
+| US-2.3 Disliked pair | Items 2, 4, 7; the disliked pair (2 and 5) together: no | **Pass** | Emma Dai, 2026-12-13T05:29:03Z |
 
 To judge the wording of an explanation (US-3.2, US-4.3), the judge can run the same request in the app; explanations are not recorded here.
 

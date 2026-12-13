@@ -22,18 +22,18 @@
 
 ### Stories
 
-- [ ] **US-3.1** Get today's outfit: Steps 2, 3, 7, 9, 10, 12, 14, 15, 16, 21
-- [ ] **US-3.2** Tailor the outfit to my plans: Steps 9, 10, 12, 14, 15, 16, 21
-- [ ] **US-3.3** Plan tomorrow the night before: Steps 7, 10, 12, 14, 15, 16, 21
-- [ ] **US-3.4** Regenerate a saved daily outfit: Steps 3, 10, 12, 14, 15, 16, 21
-- [ ] **US-3.5** Outfit for a different city: Steps 10, 12, 14, 15, 16, 21
-- [ ] **US-3.6** Log what I wore and get variety: Steps 2, 3, 10, 12, 14, 15, 16, 21
-- [ ] **US-4.1** Understand an event's dress code: Steps 4, 6, 10, 12, 14, 15, 16, 21
-- [ ] **US-4.2** Get an outfit for the event: Steps 2, 3, 4, 10, 12, 14, 15, 16, 21
-- [ ] **US-4.3** Guidance for an unusual event type: Steps 1, 9, 10, 12, 15, 21
-- [ ] **US-4.4** Revisit saved occasion plans: Steps 7, 8, 10, 14, 15, 16, 21
-- [ ] **US-5.5** Dress norms for places: Steps 2, 4, 5, 10, 12, 15, 21. Full trip-day acceptance is verified with U4 (Checkpoint 4)
-- [ ] **US-8.2** Refine an occasion plan or daily outfit: Steps 3, 9, 10, 12, 14, 15, 16, 21
+- [x] **US-3.1** Get today's outfit: Steps 2, 3, 7, 9, 10, 12, 14, 15, 16, 21
+- [x] **US-3.2** Tailor the outfit to my plans: Steps 9, 10, 12, 14, 15, 16, 21
+- [x] **US-3.3** Plan tomorrow the night before: Steps 7, 10, 12, 14, 15, 16, 21
+- [x] **US-3.4** Regenerate a saved daily outfit: Steps 3, 10, 12, 14, 15, 16, 21
+- [x] **US-3.5** Outfit for a different city: Steps 10, 12, 14, 15, 16, 21
+- [x] **US-3.6** Log what I wore and get variety: Steps 2, 3, 10, 12, 14, 15, 16, 21
+- [x] **US-4.1** Understand an event's dress code: Steps 4, 6, 10, 12, 14, 15, 16, 21
+- [x] **US-4.2** Get an outfit for the event: Steps 2, 3, 4, 10, 12, 14, 15, 16, 21
+- [x] **US-4.3** Guidance for an unusual event type: Steps 1, 9, 10, 12, 15, 21
+- [x] **US-4.4** Revisit saved occasion plans: Steps 7, 8, 10, 14, 15, 16, 21
+- [x] **US-5.5** Dress norms for places: Steps 2, 4, 5, 10, 12, 15, 21. Full trip-day acceptance is verified with U4 (Checkpoint 4)
+- [x] **US-8.2** Refine an occasion plan or daily outfit: Steps 3, 9, 10, 12, 14, 15, 16, 21
 - Related: US-2.3 final check on outfits (Steps 3, 12); US-1.6 "removed from closet" in plans (Steps 15, 16); US-2.2 and US-7.1 components on outfit cards (Steps 15, 16)
 
 ### Branches, commits and reviews
@@ -202,7 +202,7 @@
 - [x] **Step 20: Quality gate**
   - ruff, format check, `mypy --strict`, all tests with the `ci` profile, coverage limits and `pip-audit`. Fix anything that fails, and record the results.
   - Result (2026-12-13T03:29:38Z, commit 81fab69 on `u3-daily-occasion-refine`): ruff clean; format check 246 files clean; `mypy --strict` clean (244 files); `HYPOTHESIS_PROFILE=ci pytest --cov` 920 passed, 9 live tests deselected, total coverage 97.36% (limit 60%); `domain/*` 99% and `tools/*` 96% (limit 80%); `pip-audit --strict` no known vulnerabilities (97 packages). Nothing needed fixing.
-- [ ] **Step 21: Try it for real** (Checkpoint 3)
+- [x] **Step 21: Try it for real** (Checkpoint 3)
   - Live runs with the OpenAI key from `.env`: timing (5 runs per request type), the 20 weather scenarios and about 8 AI-judged scenarios. **Before running, the expected number of AI calls is shown and Katherine Yang's go-ahead is asked**, because it costs credits.
   - Browser checks by Katherine Yang, with the port **Private**:
     - journeys J1, J2 and J4;
@@ -212,6 +212,7 @@
     - the timezone used is recorded;
     - results go into `code/browser-check-results.md` and `code/live-results.md` without keys, prompts, responses or photos;
     - checks that can't be run stay unchecked, and nothing is marked passed without Katherine's confirmation.
+  - Done 2026-12-13: browser checks J1, J2 (including next morning), J4, K2, K3, M and privacy notice v2 passed, confirmed by Katherine Yang (`code/browser-check-results.md`, 5 OpenAI requests); live runs met U3-P1 and U3-Q1 part 2, and Emma Dai judged all 8 U3-Q3 scenarios as passing (`code/live-results.md`, 50 OpenAI requests, about $0.25). Timezone: America/New_York.
 
 ---
 
