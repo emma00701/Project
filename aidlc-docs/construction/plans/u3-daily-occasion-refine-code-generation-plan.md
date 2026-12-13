@@ -92,7 +92,7 @@
     - not found cached;
     - fixed host and encoded query.
   - One optional live test (`@pytest.mark.live`) confirms the real Sagrada Família tags. It is not run in CI.
-- [ ] **Step 6: Event parsing** (US-4.1; BR-EV1 to EV7)
+- [x] **Step 6: Event parsing** (US-4.1; BR-EV1 to EV7)
   - `tools/parsing.py` and `agent/prompts/event.py` (`fast` model, no tools, delimited text, today's date, fixed guide list).
   - Tests with the fake LLM:
     - a full parse;
