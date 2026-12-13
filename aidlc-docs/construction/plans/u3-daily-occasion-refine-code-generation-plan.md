@@ -199,8 +199,9 @@
     - the interim Codespaces instruction to start with `TZ=America/New_York` (U3-X4);
     - how to run the live modules.
   - `code/README.md`: story, rule and property map.
-- [ ] **Step 20: Quality gate**
+- [x] **Step 20: Quality gate**
   - ruff, format check, `mypy --strict`, all tests with the `ci` profile, coverage limits and `pip-audit`. Fix anything that fails, and record the results.
+  - Result (2026-12-13T03:29:38Z, commit 81fab69 on `u3-daily-occasion-refine`): ruff clean; format check 246 files clean; `mypy --strict` clean (244 files); `HYPOTHESIS_PROFILE=ci pytest --cov` 920 passed, 9 live tests deselected, total coverage 97.36% (limit 60%); `domain/*` 99% and `tools/*` 96% (limit 80%); `pip-audit --strict` no known vulnerabilities (97 packages). Nothing needed fixing.
 - [ ] **Step 21: Try it for real** (Checkpoint 3)
   - Live runs with the OpenAI key from `.env`: timing (5 runs per request type), the 20 weather scenarios and about 8 AI-judged scenarios. **Before running, the expected number of AI calls is shown and Katherine Yang's go-ahead is asked**, because it costs credits.
   - Browser checks by Katherine Yang, with the port **Private**:

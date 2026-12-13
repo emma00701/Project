@@ -1718,3 +1718,11 @@ Do not mark Code Generation complete or proceed beyond the approval checkpoint w
 **Context**: CONSTRUCTION - U3 Code Generation Part 2 resumed at Step 18
 
 ---
+
+## U3 Code Generation - Steps 18 to 20 Done; Step 21 Go-Ahead Requested
+**Timestamp**: 2026-12-13T03:29:38Z
+**User Input**: "(none; continuing the resumed Part 2 per the request logged at 2026-12-13T03:20:18Z)"
+**AI Response**: "Step 18: tests/live/u3_support.py, test_u3_timing.py and test_u3_scenarios.py written; checked offline that they are skipped without RUN_LIVE_TESTS=1 and deselected by default, that the synthetic closets are valid, and that each run gets a fresh database; not run (commit 8299c2d). Step 19: README (Today and Occasions features, External services, interim TZ=America/New_York start, U3 live commands with expected AI calls; the Checkpoint 1 smoke command now names tests/live/test_smoke.py so it no longer runs the U3 live modules) and code/README.md (story, property and rule maps) (commit 81fab69). Step 20 quality gate passed: ruff, format, mypy --strict clean; 920 passed with the ci profile, 97.36% total, domain 99%, tools 96%; pip-audit no known vulnerabilities. Asked Katherine Yang for the go-ahead for Step 21 live runs: timing about 20 to 35 OpenAI calls, scenarios about 30 to 60. Browser checks (J1, J2, J4, K2, K3, M, privacy notice v2) are Katherine's, with the port Private. Code Generation is not marked complete."
+**Context**: CONSTRUCTION - U3 Code Generation Part 2, waiting at Step 21 for explicit go-ahead
+
+---
