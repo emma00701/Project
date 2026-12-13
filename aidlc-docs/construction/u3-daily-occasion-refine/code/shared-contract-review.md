@@ -1,0 +1,53 @@
+# U3 Shared-Contract Review Checklist
+
+**Unit**: U3 Daily, Occasion & Refine (owner: Katherine Yang)
+**Reviewers needed**: May Wu, Emma Dai and Katherine Yang (all three)
+**Rule**: shared-contract changes are additive. No U1 or U2 model, enum value, error code, table or interface changes. Each change is listed here with what to check.
+
+This checklist covers two review rounds:
+
+| Part | Branch | Contents |
+| --- | --- | --- |
+| A | `u3-shared-contracts` (from `main`) | Code Generation Step 1: U3 models, U3 tables, privacy notice v2 |
+| B | `u3-daily-occasion-refine` | Code Generation Step 11: wiring in `container.py` and `main.py` |
+
+**Not in either part**: the timezone change (`timezone-proposal.md`). It gets its own branch and pull request only after the U1, U2 and U4 reviews (U3-X2).
+
+---
+
+## Part A: `u3-shared-contracts`
+
+| # | File | Change | Additive? | What to check |
+| --- | --- | --- | --- | --- |
+| A1 | `src/closetcast/domain/models.py` | New section "U3: daily, occasion and refinement", placed before "health". Enums: `DailyTarget`, `OutfitRole`, `ExceptionKind`, `EventSetting`, `GuideType` (18), `GuidanceSource`, `PlaceType` (8), `PlaceNormSource`, `PlaceConfidence`, `MissingCategory`. Agent output: `OutfitException`, `OutfitChoice`, `DailyOutput`, `LowConfidenceGuidance`, `OccasionOutput`, `ParsedEvent`. Guidance and places: `DressCodeGuidance`, `PlaceInfo`, `PlaceNorms`. Requests: `DailyRequest`, `WornMark`, `EventInput`, `ConfirmedEvent`, `RefineRequest`. Saved plans: `SavedOutfit`, `DailyPlan`, `OccasionPlan`, `OccasionSummary`, `UnreadablePlan`. Context: `ContextOutfit`, `U3PlanningContext(PlanningContext)` | Yes | Names don't clash with U4's planned models. `U3PlanningContext` uses U1's documented extension point and leaves `closet` empty. U4 can reuse `OutfitChoice`, `OutfitException`, `PlaceInfo` and `PlaceType` |
+| A2 | `src/closetcast/domain/models.py` | Import of `BeforeValidator` from pydantic | Yes | No behavior change |
+| A3 | `src/closetcast/domain/models.py` | `PrivacyNotice.other_services: tuple[str, ...] = ()` | Yes (optional field with a default) | Existing `PrivacyNotice(version, items_sent)` calls still work |
+| A4 | `src/closetcast/db/tables.py` | New tables `daily_plans` (`day` unique), `occasion_plans` (`event_date` indexed, `title`), `plan_items` (primary key: kind, plan, item; index on item), `plan_needs` (primary key: kind, plan, day; index on day). Created at startup by the existing `create_tables()` | Yes | No foreign key to `closet_items` on `plan_items`, on purpose: deleted items stay in the closet table anyway (FR-1.7). U4 adds its own trip tables in the same style |
+| A5 | `src/closetcast/domain/privacy.py` | **U1 content change** (U3-S7): `NOTICE.version` goes from 1 to 2, and `other_services` gets one line: "Venue names you enter for events, with their city, are looked up on OpenStreetMap (Nominatim)." The six OpenAI items are unchanged | Content change to U1 | Everyone who accepted version 1 is asked to accept again before the next AI action (BR-N4). This is the intended effect: venue lookups ship only with this notice |
+| A6 | `src/closetcast/web/templates/privacy_notice.html` | Shows the `other_services` list under "Some features also use other services", only when the list isn't empty | Yes | Page passes the accessibility check |
+| A7 | `tests/unit/domain/test_privacy.py` | **U1 test change**: expects version 2, plus a new test for the OpenStreetMap line | Follows A5 | Only the version number changed in the existing test |
+| A8 | `tests/unit/services/test_privacy_service.py` | **U1 test change**: the "version bump" check now bumps to `current + 1` instead of a hard-coded 2, so it still tests BR-N4 | Follows A5 | Same rule tested |
+| A9 | `tests/strategies/u3.py`, `tests/unit/property/test_u3_models_props.py`, `tests/integration/test_u3_privacy_notice.py` | New U3 tests: JSON round trips for the new models, model rules, the notice v2 page and "accepted v1 is not enough" | New files | None |
+
+**Checks run on the branch** (2026-12-13): ruff, ruff format check and `mypy --strict` clean; `HYPOTHESIS_PROFILE=ci pytest --cov`: 696 passed, total coverage 90.88% (limit 60%); domain 99% and tools 95% (limits 80%).
+
+### Part A sign-off
+
+- [ ] May Wu (U2 owner)
+- [ ] Emma Dai (U4 owner)
+- [ ] Katherine Yang (U3 owner)
+
+---
+
+## Part B: wiring on `u3-daily-occasion-refine` (Code Generation Step 11)
+
+Filled in when Step 11 is done.
+
+| # | File | Change | Additive? | What to check |
+| --- | --- | --- | --- | --- |
+
+### Part B sign-off
+
+- [ ] May Wu (U2 owner)
+- [ ] Emma Dai (U4 owner)
+- [ ] Katherine Yang (U3 owner)

@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: U2 Closet, Profile & Gaps - Code Generation **APPROVED** (approved by May Wu, reported by Katherine Yang 2026-12-12T22:09:53Z; May Wu's wording as relayed: "The remaining steps for u1 are done, and u2 is also finished."; date and channel of the statement not given). Next: U3 Daily, Occasion & Refine (owner: Katherine Yang), Functional Design, not started. Carried forward to U3/U4: browser checks K2, K3 and M (deferred, not passed; see u2 code/browser-check-results.md) and the review of the shared contract changes by all three members (U2 was merged into `main` 2026-12-12 without a pull request; the review is not recorded). U1 Code Generation approved (reported by May Wu, 2026-12-12T19:15:35Z); Step 23 (live OpenAI smoke test) passed 2026-12-12, 5 of 5: **Checkpoint 1 met**. U2 development can use OpenAI or local Ollama; the product provider stays OpenAI (D19)
+- **Current Stage**: U3 Daily, Occasion & Refine (owner: Katherine Yang) - Functional Design **APPROVED** 2026-12-12T23:42:09Z; NFR Requirements **APPROVED** 2026-12-12T23:53:08Z; NFR Design **APPROVED** 2026-12-12T23:59:27Z; Code Generation **IN PROGRESS** (plan approved 2026-12-13T00:05:22Z; Part 2 generation) (FD started 2026-12-12T22:30:39Z on branch `u3-daily-occasion-refine`; plan and 21 questions in construction/plans/u3-daily-occasion-refine-functional-design-plan.md answered 2026-12-12T22:56:08Z; clarifications reviewed 2026-12-12T23:02:16Z; design artifacts generated 2026-12-12T23:14:50Z in construction/u3-daily-occasion-refine/functional-design/; **awaiting approval**). Carried forward: browser checks K2, K3 and M (deferred, not passed; see u2 code/browser-check-results.md) and the review of the U2 shared contract changes by all three members (checklist: construction/u2-closet-profile-gaps/shared-contract-review-checklist.md; no sign-offs yet). Infrastructure item for NFR Requirements and cross-unit review (recorded 2026-12-12T23:32:36Z; proposal approved by Katherine Yang 2026-12-12T23:41:07Z, not implemented): date-sensitive features must use the user's intended timezone; GitHub Codespaces runs in UTC. Proposal: optional CLOSETCAST_TIMEZONE setting, falling back to the computer's timezone, with a visible warning when that is UTC; it changes U1's SystemClock implementation and BR-F1 (no interface change). Review by May Wu (U2 behaviour, display helper) and Emma Dai (trip dates) pending; see construction/u3-daily-occasion-refine/timezone-proposal.md. Windows tzdata decided (runtime, Windows only, added with the timezone change); interim: start the server with TZ=America/New_York in Codespaces. Privacy notice v2 (OpenStreetMap line, U3 NFR Q8 = B) is a U1 content change for the U3 shared-contract PR review. U3 shared-document notes for May Wu and Emma Dai to review: component-methods.md, components.md, unit-of-work.md. U2 Code Generation approved (May Wu, reported by Katherine Yang 2026-12-12T22:09:53Z). U1 Code Generation approved (reported by May Wu, 2026-12-12T19:15:35Z); Checkpoint 1 met. The product provider stays OpenAI (D19)
 
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
@@ -59,10 +59,10 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 - [x] Code Generation (approved by May Wu, reported by Katherine Yang 2026-12-12T22:09:53Z; all 21 steps done; Step 19 accepted by Katherine Yang, K2, K3 and M deferred to U3/U4)
 
 #### U3 Daily, Occasion & Refine (owner: Katherine Yang)
-- [ ] Functional Design
-- [ ] NFR Requirements
-- [ ] NFR Design
-- [ ] Code Generation
+- [x] Functional Design (approved by Katherine Yang 2026-12-12T23:42:09Z)
+- [x] NFR Requirements (approved by Katherine Yang 2026-12-12T23:53:08Z)
+- [x] NFR Design (approved by Katherine Yang 2026-12-12T23:59:27Z)
+- [ ] Code Generation (Part 1 plan created 2026-12-13T00:00:57Z: 21 steps; plan approved by Katherine Yang 2026-12-13T00:05:22Z; Part 2 in progress)
 
 #### U4 Trip, Packing & Trip Refinement (owner: Emma Dai)
 - [ ] Functional Design

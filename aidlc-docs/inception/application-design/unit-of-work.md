@@ -54,7 +54,7 @@ src/closetcast/
   db/           session.py, tables base, JobRepository, CacheRepository (U1); ClosetRepository,
                 ProfileRepository (U2); PlanRepository daily + occasion parts (U3), trip + packing parts (U4)
   jobs/         runner.py (U1); handlers registered by U2 (tag_photo) and U4 (plan_trip)
-  knowledge/    dress_codes.json + loader (U3)
+  knowledge/    dress_codes.json, place_norms.json + loader (U3; place_norms.json added 2026-12-12, U3 Functional Design)
 tests/
   unit/ and integration/ mirror the layers; property-based tests in tests/unit/property/
   fakes/ FakeLLMClient, fixtures (U1)

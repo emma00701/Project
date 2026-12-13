@@ -1342,3 +1342,361 @@ Do not modify completed U1 or U2 implementation."
 **Context**: CONSTRUCTION - U2 Code Generation APPROVED (reported); next: U3 Daily, Occasion & Refine, Functional Design (not started)
 
 ---
+
+## U3 Construction Kickoff - Functional Design Started
+**Timestamp**: 2026-12-12T22:30:39Z
+**User Input**: "We are officially starting Construction for **U3: Daily, Occasion & Refine**.
+
+**Unit Owner and Driver: Katherine Yang**
+
+Our current branch is `u3-daily-occasion-refine`, created from the latest main after U2 was merged.
+
+Please follow the existing AI-DLC v1.0.1 workflow.
+
+### 1. Review existing project documentation
+
+Before doing anything, carefully read:
+
+- `aidlc-docs/aidlc-state.md`
+- `aidlc-docs/audit.md`
+- `aidlc-docs/inception/application-design/unit-of-work.md`
+- U3 requirements and user stories
+- Relevant application design documents
+- U1 and U2 Functional Design and NFR documents
+- U1 and U2 implementation documentation
+
+### 2. Understand existing implementations
+
+Inspect the actual code and interfaces from U1 and U2.
+
+In particular, identify how U3 should reuse:
+
+- The existing Agent Engine and LLM infrastructure.
+- `search_closet` and `get_style_profile`.
+- `ProfileService` and the worn log.
+- `GapService`, `PlanUsage` and `PlanNeedsSource`.
+- The existing `to_buy_card` and `rating_form` components.
+- The shared frontend layout and navigation.
+
+Do not duplicate existing functionality or redesign shared infrastructure unnecessarily.
+
+### 3. U3 scope
+
+Our responsibility is:
+
+**U3 — Daily, Occasion & Refine**
+
+Review the existing requirements and stories covering:
+
+- Daily outfit recommendations.
+- Occasion-based outfit recommendations.
+- Outfit refinement through natural language.
+- Regenerating and modifying existing outfits.
+- Weather-aware outfit composition.
+- Integration with the user's closet, profile and wearing history.
+
+Identify the exact user stories and acceptance criteria assigned to U3. Do not invent additional MVP features.
+
+### 4. Carry over outstanding U2 dependencies
+
+Two items must be addressed during U3:
+
+- **K2 and K3:** Test actual buying recommendations and the empty/upcoming-plan states on the Gap page once U3 registers its plan source and saves plans.
+- **M:** Test the rating form and rating updates without a page reload once U3 integrates the rating component into an outfit page.
+
+These checks must eventually be verified in a real browser. Do not mark them as passed prematurely.
+
+Also, the shared-contract review of U2 changes by all three team members remains outstanding. Identify the relevant changes and prepare a review checklist, but do not mark the review as approved on anyone's behalf.
+
+### 5. Follow the AI-DLC workflow
+
+- Identify the current U3 stage and resume from the correct point.
+- Follow all required design, security and property-based testing extensions.
+- Ask questions whenever decisions are required.
+- Present recommended answers with explanations.
+- Record every question, answer, clarification, decision and approval verbatim in `audit.md`.
+- Keep `aidlc-state.md` updated.
+- Stop at every required approval gate.
+- Do not begin code generation without explicit approval.
+
+### 6. Git and implementation rules
+
+- Stay on `u3-daily-occasion-refine`.
+- Preserve all existing U1 and U2 work.
+- Do not modify shared contracts without identifying the impact and obtaining the required team review.
+- Keep implementation within the agreed MVP scope.
+
+**First task:** Complete the U3 context review and present the Functional Design starting point, including the relevant user stories, existing interfaces, dependencies, and the first questions I need to answer.
+
+Do not generate code or skip any AI-DLC stage."
+**AI Response**: "Read aidlc-state.md, audit.md, unit-of-work.md, the story map, requirements.md, stories.md, the application design documents, the U1 and U2 design and NFR documents and code documentation. Inspected the U1/U2 code on main (57f0f75) that U3 will reuse: AgentEngine.run and UseCaseRegistry, ToolRegistry, ContextBuilder (wardrobe, build, weather_for_days), ClosetSearch/search_closet (3-day recently-worn ranking), StyleProfileReader/get_style_profile, ProfileService (require_complete, rate, rating_for, mark_worn) and ProfileRepository.worn_since, GapService.find, PlanSources (add_usage, add_needs; nothing registered yet), validate_outfit, check_weather_fit, the rating_form and to_buy_card macros, and the shared shell and navigation (/today and /occasions are still placeholders). Identified the current stage: U3 Functional Design, not started. U3 stories: US-3.1 to US-3.6, US-4.1 to US-4.4, US-5.5, US-8.2; U3 also verifies US-2.3 and places U2's components (US-1.6, US-2.2, US-7.1). No MVP features added. Created aidlc-docs/construction/plans/u3-daily-occasion-refine-functional-design-plan.md: Part A (unit context, reuse map, already-decided table, 7 assumptions, carried-over items K2/K3/M and the shared-contract review), Part B (execution checklist B1-B10, not started), Part C (21 questions, each with a recommended option). Created aidlc-docs/construction/u2-closet-profile-gaps/shared-contract-review-checklist.md: 16 shared files changed between a367053 and 57f0f75 (+1,018/-74), with the changes that alter behaviour, signatures or layout marked 'Check'. All three sign-off boxes are unticked; nobody's review is recorded. K2, K3 and M remain deferred, not passed. No code was generated or changed. Waiting for Katherine Yang's answers to the 21 questions."
+**Context**: CONSTRUCTION - U3 Daily, Occasion & Refine, Functional Design IN PROGRESS (plan and questions created; waiting for answers)
+
+---
+
+## U3 Functional Design - Answers Received; Clarification Needed
+**Timestamp**: 2026-12-12T22:56:08Z
+**User Input**: "done"
+**AI Response**: "Read the 21 answers in u3-daily-occasion-refine-functional-design-plan.md. Questions 1-13, 15-17 and 19-21: A. Question 14: 'B (Religious service (3; modest attire may be appropriate depending on the venue and religious tradition; users should follow venue-specific guidance).' Question 18: 'B (Place norms are contextual recommendations, not universal dress-code requirements.)' Found a conflict between these answers and the approved US-5.5 acceptance criterion ('day 2's outfit covers shoulders and knees, with the explanation saying why'), and that Question 18's answer gives a principle rather than the list of changes. Created u3-daily-occasion-refine-functional-design-clarification-questions.md with 2 clarification questions (each with a recommended option) and one recorded interpretation of Question 14. No design artifacts or code were generated."
+**Context**: CONSTRUCTION - U3 Functional Design, step B1 (analyze answers); waiting for clarification answers
+
+---
+
+## U3 Functional Design - Clarification Answers and Review
+**Timestamp**: 2026-12-12T23:02:16Z
+**User Input**: "I've decided on the two clarifications:
+
+**Clarification 1: A**
+
+Place norms are recommendations, not code-enforced rules. However, the AI should follow them when the user's closet allows.
+
+For places of worship, such as Sagrada Família, the AI should recommend outfits with covered shoulders and knees and explain why. It should also advise users to check the venue's own rules.
+
+This preserves the existing US-5.5 acceptance criteria without making place norms strict validation rules.
+
+**Clarification 2: Keep all 8 place types.**
+
+Keep the original eight categories, but word each as a contextual recommendation rather than a universal requirement. Each recommendation should end with "Check the venue's own rules."
+
+Remove the guidance about hats, since this varies by religious tradition.
+
+**Additional confirmation:**
+
+Yes, Religious service stays at formality level 3 (smart casual), and code continues to validate that formality level. The modesty guidance about covered shoulders and knees is displayed as additional guidance only, not enforced as a code validation rule.
+
+Please record these answers and my reasoning in the clarification file and audit.md. Check them against US-5.5, the existing requirements, and U4 dependencies before proceeding.
+
+Do not start writing the Functional Design documents until the clarification review is complete."
+**AI Response**: "Recorded both answers and Katherine Yang's reasoning in u3-daily-occasion-refine-functional-design-clarification-questions.md (Clarification 1: A; Clarification 2: A, keep all 8 place types worded as recommendations ending 'Check the venue's own rules.', hats point removed), plus her confirmation that Religious service stays at level 3 with formality checked in code and the modesty note shown as guidance only. Reviewed them against US-5.5, FR-5.4, FR-4.3, D6, D7, D13, NFR-Q.2, NFR-Q.3, Question 17 and U4's dependencies (unit-of-work-dependency.md) and appended the review (R1-R8). Result: no contradiction remains; no requirement, story or shared contract change is needed. US-5.5 AC 1 is met by the agent's output and checked by a scenario test, not by a code validation rule. Two consequences to state in the Functional Design: (R6) no 'to buy' card for place norms, because U2's gap types do not cover modesty; the explanation says so when the closet cannot follow the norm; (R7) U4 must also treat place norms as recommendations; recommended telling Emma Dai, with no interface change and no approval needed from her. Functional Design documents not started, as instructed."
+**Context**: CONSTRUCTION - U3 Functional Design, step B1 complete (clarifications resolved and reviewed); waiting for the go-ahead to start B2 onward
+
+---
+
+## U3 Functional Design - Go-Ahead and Artifacts Generated
+**Timestamp**: 2026-12-12T23:14:50Z
+**AI Prompt**: "Should I start writing the U3 Functional Design documents (steps B2 to B10)?"
+**User Input**: "yes"
+**AI Response**: "Generated the U3 Functional Design in aidlc-docs/construction/u3-daily-occasion-refine/functional-design/: domain-entities.md, business-rules.md, business-logic-model.md, frontend-components.md. Applied Q1-Q21 and clarifications 1 and 2 as answered. Design decisions made within the answers, for review at the gate: (1) context is pre-gathered by code; agent tools per use case: daily and refine_daily = search_closet, get_style_profile; occasion and refine_occasion also get_dress_code_guidance; lookup_place is called by code in U3 and stays registered for U4; (2) REFINE is one config per plan kind (refine_daily, refine_occasion; U4 adds refine_trip); (3) soft rules (recently worn, disliked pair, same as before) use structured OutfitException reasons that are always shown on the page; (4) with a dress, 0 to 2 tops are allowed; (5) dress-code entries carry jacket_expected (white tie, black tie, black tie optional, business formal), which allows outerwear under D8; (6) recently_worn counts the 3 days before the target date; U2's ranking window is left unchanged; (7) the disliked-pair check applies to the daily primary and the occasion outfit; (8) place norms are stored in knowledge/place_norms.json; the 'upscale restaurant or bar' type is labeled 'Restaurant or bar' because OpenStreetMap cannot tell upscale places apart, with 'upscale places often expect more' in its recommendation; (9) refinement feedback is not stored; (10) no new error codes. B2 document updates (annotated, additive): component-methods.md (refine configs, U3 tool subset, get_dress_code_guidance returns curated or nothing), components.md and unit-of-work.md (place_norms.json). No requirement or story changed. Added BR-AV7 (no user text in logs, SECURITY-03). Plan steps B1-B10 checked. No code generated."
+**Context**: CONSTRUCTION - U3 Functional Design artifacts complete; awaiting approval (Request Changes or Continue to Next Stage)
+
+---
+
+## U3 Functional Design - Consistency Review Requested
+**Timestamp**: 2026-12-12T23:23:45Z
+**User Input**: "Before approving U3 Functional Design, I want to review the 10 additional decisions you made under "Decisions to check."
+
+Please conduct a focused consistency review.
+
+Pay particular attention to these issues:
+
+1. **Regenerate validation:** Q8 explicitly requires the new outfit to differ from the previous primary. Why is this now classified as a soft rule that allows an identical result with an explanation? I recommend making this a hard validation rule.
+
+2. **Missing categories:** Clarify which categories are actually required. Core categories should be validated according to outfit type. Accessories should remain optional, and outerwear should only be required when weather or dress code calls for it.
+
+3. **Item classification:** Check whether cardigans and formal jackets are consistent with U2's existing ClosetItem categories. Do not introduce conflicting classifications between U2 and U3.
+
+4. **Formal jackets:** Clarify what "jacket expected" means for white tie, black tie, black tie optional and business formal. It should not unnecessarily force the same jacket requirement onto every outfit style.
+
+5. **Agent tools and context gathering:** Explain why the code pre-gathers closet/profile/weather data while the agent can also call search_closet and get_style_profile. Define when each tool should be used and avoid redundant calls.
+
+6. **Recently worn:** Define the exact three-day date window, timezone and relationship between U2's ranking and U3's validation.
+
+7. **Disliked pairs:** Confirm that validation applies to the daily primary and occasion outfit, consistent with Q6 and US-2.3.
+
+8. **Place norms:** Confirm the recommendations remain contextual guidance and never override hard weather, ownership or dress-code checks.
+
+9. **Plan interfaces:** Verify that U3's PlanUsage and PlanNeedsSource implementations correctly satisfy U2's existing contracts, without modifying U2's interfaces.
+
+10. **Shared design documents:** List the changes made to component-methods.md, components.md and unit-of-work.md for May and Emma to review.
+
+For each point:
+- Show the exact relevant design document and section.
+- Explain the current behavior.
+- Identify any contradiction with approved answers or existing requirements.
+- Recommend a resolution.
+
+Do not modify any documents yet. Present the findings and proposed changes for my review first.
+
+Do not proceed to NFR Requirements or Code Generation until I explicitly approve Functional Design."
+**AI Response**: "Presented a read-only consistency review of the 10 decisions, with no documents modified. Findings: (1) BR-RG3's same_as_before exception contradicted Q8; recommended a hard rule on item IDs, removing same_as_before, and no different-outfit rule for refinement. (2) Required categories are consistent with D8; Q1's '1 or 2 tops' read with D8 gives 0-2 tops with a dress; recommended a required-category table. (3) U2 classifies blazers and cardigans worn as outer layers as outerwear (tagging prompt); the chat example 'cardigan with a dress' was wrong; with Q2 A, blazers are not allowed on mild daily outfits; recommended BR-CO10 (categories as stored) and asked decision A. (4) jacket_expected was misnamed and too narrow; recommended renaming it jacket_allowed, limiting it to one light layer (warmth 1-2), never required, and setting it for 14 types. (5) Tools were redundant with the pre-gathered context (wardrobe() returns the whole ranked closet); recommended an empty allowed_tools set, with the tools kept registered for U4 and a test for an empty tool set. (6) Documented the window (day-3 to day-1 inclusive) and showed that U2's ranking window always contains it; found that Clock.today() uses the process timezone, which is UTC in this Codespace. (7) The disliked-pair check on the occasion outfit goes beyond the US-2.3 acceptance criterion's wording but follows the story's goal; recommended keeping it. (8) Place norms never override hard checks, but Q2 A blocks a light cover-up at a place of worship; asked decision B. (9) U3's implementations match U2's PlanUsage and PlanNeedsSource protocols; additive container and table wiring needs team review. (10) Listed the 5 annotated edits to component-methods.md, components.md and unit-of-work.md. Asked for decisions A (blazers on daily outfits), B (places of worship) and C (accept the rest)."
+**Context**: CONSTRUCTION - U3 Functional Design, review before approval; no changes made
+
+---
+
+## U3 Functional Design - Review Decisions Applied
+**Timestamp**: 2026-12-12T23:32:36Z
+**User Input**: "I've reviewed the 10 decisions. My decisions are:
+
+**A. Blazers on daily outfits: A1.**
+Keep the original Q2 rule. Outerwear is only allowed when weather or dress code calls for it. I understand that this means blazers won't be recommended for mild-weather daily office outfits.
+
+**B. Places of worship: B1.**
+Allow one lightweight outerwear item (warmth 1–2) for place-of-worship occasions, even when weather doesn't require it. This is permission, not a requirement. Place norms remain recommendations, and this exception must not override hard weather rules or allow heavy coats.
+
+Please keep this as a separate place-of-worship allowance. Do not silently change the `jacket_allowed` settings for the Religious Service dress-code guide.
+
+**C. Accept the remaining recommendations**, with the following details:
+
+1. Make Regenerate's different-outfit requirement a hard validation rule based on item IDs. Remove `same_as_before`. Refinement does not need this restriction.
+2. Keep the required-category table. Accessories remain optional, and dresses may have 0–2 additional tops.
+3. Add the rule that U3 uses U2's stored item category without reclassification.
+4. Rename `jacket_expected` to `jacket_allowed`. It permits one light layer but never requires one. Keep the separate place-of-worship exception described above.
+5. U3 gathers its context in code and uses an empty `allowed_tools` set. Keep the tools registered for U4 and test that the agent engine supports an empty tool set.
+6. Document the recently-worn date window and its relationship with U2's ranking.
+7. Keep disliked-pair validation for the daily primary and occasion outfit, with structured explanations for exceptions.
+9. Keep U2's PlanUsage and PlanNeedsSource interfaces unchanged. Document the additive database and container wiring for team review.
+
+**Additional timezone issue:**
+Please record the Codespaces UTC versus user-local-time issue as an infrastructure item for NFR Requirements and team review. Date-sensitive features must use the intended user timezone, rather than silently relying on UTC in Codespaces.
+
+Before modifying anything, please confirm these decisions and identify any remaining contradictions. Once confirmed, update the Functional Design documents and audit records.
+
+Do not proceed to NFR Requirements until I explicitly approve the revised Functional Design."
+**AI Response**: "Confirmed the decisions. No remaining contradiction blocks the design. Three consequences were noted before editing: (1) the user-timezone rule changes U1's BR-F1 ('local date of the computer'); recorded as an NFR and team-review item, and U1 documents were not edited; (2) the place-of-worship allowance applies only when the venue is identified as a place of worship, so a religious-service event with no identified venue gets none; (3) whether U4 trip days get the same allowance is U4's decision (Emma Dai). Updated the U3 Functional Design. domain-entities.md: ExceptionKind without same_as_before; required-category table; categories as stored; OutfitNeeds split into weather_requires_outerwear and light_layer_allowed; jacket_expected renamed jacket_allowed (one light layer, never required), set for 14 types, with Religious service unchanged (no); place-of-worship allowance; plan-contract implementation notes. business-rules.md: BR-AV2 and BR-AV3; BR-CO2, BR-CO4, new BR-CO10 and BR-CO11; BR-VA1 and BR-VA4 (window and ranking relationship); BR-DP2 note; BR-DL1 (user's intended timezone); BR-RG3 hard; new BR-RG6 hint; BR-RF3 (no different-outfit rule); BR-OC3; BR-PN6, BR-PN8; BR-PL2; new BR-PL7. business-logic-model.md: no agent tools, plus an empty-tool-set test; validators updated; examples 5 and 9 revised; examples 12 and 13 added; properties added for the allowance and Regenerate. frontend-components.md: Regenerate failure hint and place-of-worship note. Shared document component-methods.md: the U3 tool note now says no agent tools. Plan assumption 1 marked superseded. aidlc-state.md: timezone infrastructure item recorded for NFR Requirements and team review."
+**Context**: CONSTRUCTION - U3 Functional Design revised; awaiting explicit approval (Request Changes or Continue to Next Stage)
+
+---
+
+## U3 Functional Design - Final Readiness Review
+**Timestamp**: 2026-12-12T23:35:57Z
+**User Input**: "The revised U3 Functional Design looks good. Before I approve it, please perform one final readiness review.
+
+Focus on these remaining items:
+
+1. **Timezone implementation**
+   - Identify exactly how the user's intended timezone is obtained and configured.
+   - Define the fallback if no timezone is configured.
+   - Confirm date calculations handle daylight saving time correctly.
+   - Ensure Codespaces UTC does not silently determine the user's Today/Tomorrow dates.
+   - Identify any required U1 infrastructure changes for team review.
+
+2. **Place-of-worship behavior**
+   - Verify that the Sagrada Família example still satisfies US-5.5.
+   - Confirm the light-layer allowance applies only when the venue is identified as a place of worship.
+   - Confirm weather constraints always take priority.
+
+3. **U4 dependencies**
+   - List all interfaces and decisions Emma needs to know.
+   - Clearly identify the place-norm and outerwear behavior that U4 must decide independently.
+
+4. **Requirements traceability**
+   - Confirm all U3 user stories have corresponding business rules, components and testable acceptance criteria.
+   - Confirm U1/U2 interfaces remain unchanged.
+   - Confirm all previously approved answers and clarifications are reflected in the final documents.
+
+5. **Final quality review**
+   - Check for contradictions across all Functional Design documents.
+   - Validate diagrams, entity definitions, component methods and business logic.
+   - Confirm Security Baseline and PBT compliance.
+
+Do not introduce additional features or change approved product decisions.
+
+Present the final findings and any remaining blockers. Do not proceed to NFR Requirements or Code Generation without my explicit approval."
+**AI Response**: "Ran a read-only readiness review; no design documents changed. (1) Timezone: no mechanism exists today. U1's SystemClock.today() uses date.today() (process timezone, UTC in Codespaces); weather requests use timezone=auto; stored timestamps are UTC. Proposed for NFR Requirements: an optional CLOSETCAST_TIMEZONE setting (IANA name, validated at startup); fallback to the system timezone; when the result is UTC and the setting is unset, a startup warning and a visible date-basis note, so UTC is never silent; today() computed from the UTC instant converted with zoneinfo (handles DST); all U3 date arithmetic on calendar dates. U1 changes for team review: config.py, domain/clock.py (SystemClock implementation only; Clock protocol unchanged), container.py, .env.example, BR-F1, local-time display of fetched_at. Open point: Windows would need the tzdata package. US-3.3 and J2 fail in Codespaces after 7 pm Ithaca time until this is done. (2) Place of worship: example 9 meets US-5.5 AC 1 and AC 2; the allowance needs source = matched; weather always takes priority. Caveat: the OpenStreetMap tags for Sagrada Familia must be confirmed with a recorded response in Code Generation; full US-5.5 acceptance is a trip scenario verified at U4. (3) Listed the U3 interfaces U4 consumes and 7 decisions U4 must make itself. (4) Every Q1-Q21 answer, both clarifications and review decisions A1, B1, C1-C9 are reflected; every U3 story maps to rules, components and tests; no U1 or U2 interface changes. (5) Found 5 small documentation gaps (F1-F5): F1 the review page lacks the curated guidance required by US-4.1 AC 1; F2 US-4.3 AC 2 'says why' is not stated; F3 BR-DC5 makes refinement of a low-confidence plan return guidance that is then ignored; F4 PlaceNormSource.no_venue is unused; F5 partial results cannot occur with no agent tools. Diagrams use only allowed characters; Security and PBT remain compliant. No blockers to the design itself; asked for permission to fix F1-F5."
+**Context**: CONSTRUCTION - U3 Functional Design, final readiness review; awaiting decision on F1-F5 and explicit approval
+
+---
+
+## U3 Functional Design - F1 to F5 Applied; Timezone Proposal Recorded
+**Timestamp**: 2026-12-12T23:41:07Z
+**User Input**: "Please apply F1–F5 and record the approved timezone proposal for NFR Requirements.
+
+Keep these constraints:
+- Do not change existing U1/U2 interfaces or implementation.
+- Record the timezone changes requiring cross-unit review, especially by May.
+- Update the relevant design documents, audit.md and aidlc-state.md.
+- Verify that no inconsistencies remain.
+
+Once complete, present the revised Functional Design for my approval. Do not proceed to NFR Requirements or Code Generation."
+**AI Response**: "Applied F1-F5 to the U3 Functional Design. F1: new BR-EV7; frontend 2.8 and the J4 flow show the curated guidance for the parsed guide type on the review page (code lookup, no AI). F2: the LowConfidenceGuidance summary and BR-DC4 require the reason when the more formal level is chosen; a scenario test is listed. F3: BR-DC5 split into planning (guidance exactly when there is no guide type) and refinement (guidance always absent; the saved guidance and level are kept); OccasionOutput, occasion_validator and refine_occasion updated; one property added. F4: PlaceNormSource.no_venue removed. F5: BR-AV6 and partial_note state that partial results are not expected in U3, which uses no agent tools. Recorded the timezone proposal, approved by Katherine Yang for NFR Requirements, in construction/u3-daily-occasion-refine/timezone-proposal.md: optional CLOSETCAST_TIMEZONE setting validated with zoneinfo; fallback to the computer's timezone; a startup warning and a /today note when the result is UTC; DST-safe computation of today(); UTC storage unchanged. It lists the U1 and shared changes for cross-unit review (config.py, domain/clock.py implementation only, container.py, .env.example, the display helper, U1 BR-F1), with May Wu named for the U2 behaviour check and the display helper and Emma Dai for trip dates, and the open tzdata point for Windows. Sign-offs are unticked; nothing is implemented. BR-DL1 links to the proposal. Verified: 99 rules defined; no dangling rule references; no retired terms (same_as_before, jacket_expected, outerwear_allowed, no_venue, old tool lists); no changes under src, tests, pyproject.toml, uv.lock or .env.example."
+**Context**: CONSTRUCTION - U3 Functional Design revised; awaiting explicit approval (Request Changes or Continue to Next Stage)
+
+---
+
+## U3 Functional Design - Approval
+**Timestamp**: 2026-12-12T23:42:09Z
+**AI Prompt**: "Functional Design Complete - u3-daily-occasion-refine. ... Request Changes or Continue to Next Stage (approve functional design and proceed to NFR Requirements)."
+**User Response**: "I approve the U3 Functional Design.
+
+Please update aidlc-state.md and audit.md, record my approval, and proceed to U3 NFR Requirements.
+
+Carry the timezone proposal forward as a cross-unit requirement. Do not implement it until the U1/U2/U4 reviews are completed. Address the Windows tzdata dependency during NFR Requirements.
+
+Do not start NFR Design or Code Generation without my approval."
+**Status**: Approved (Katherine Yang, U3 owner)
+**AI Response**: "Recorded approval of the U3 Functional Design. The timezone proposal is carried forward as a cross-unit requirement; it is not to be implemented until the U1, U2 and U4 reviews are complete. The Windows tzdata dependency will be addressed in NFR Requirements. Starting U3 NFR Requirements; NFR Design and Code Generation need separate approval."
+**Context**: CONSTRUCTION - U3 Functional Design APPROVED; next: U3 NFR Requirements
+
+---
+
+## U3 NFR Requirements - Plan and Questions Created
+**Timestamp**: 2026-12-12T23:44:11Z
+**AI Response**: "Started U3 NFR Requirements. Read the NFR Requirements rule, requirements.md section 5, the U1 and U2 NFR requirements and tech stack decisions, the U3 functional design, the timezone proposal, the privacy notice template and uv.lock. Found that tzdata 2026.6 is locked only as a transitive development dependency (pip-audit and cyclonedx-bom through arrow and python-dateutil), so the runtime has no Windows timezone data, and that the privacy notice lists only data sent to OpenAI (venue names to Nominatim are new in U3). Created aidlc-docs/construction/plans/u3-daily-occasion-refine-nfr-requirements-plan.md: Part A (already fixed items, including the timezone as a cross-unit requirement not to be implemented until the U1/U2/U4 reviews; 5 assumptions), Part B (checklist B1-B5), Part C (10 questions with recommended options: occasion and refinement time targets; a missed daily target; closet context size and cost; concurrent requests; AI request limits; how NFR-Q.2 is measured; AI-judged acceptance criteria; disclosure of venue names to OpenStreetMap; Windows tzdata; the interim timezone in Codespaces). No NFR artifacts or code generated."
+**Context**: CONSTRUCTION - U3 NFR Requirements IN PROGRESS; waiting for answers
+
+---
+
+## U3 NFR Requirements - Answers Received; Artifacts Generated
+**Timestamp**: 2026-12-12T23:48:19Z
+**User Input**: "done"
+**AI Response**: "Read the 10 answers in u3-daily-occasion-refine-nfr-requirements-plan.md: Q1-Q7, Q9 and Q10: A; Q8: B. No ambiguity, so no clarification file. Q8 = B: the setup docs get an 'External services' section, and the privacy notice gets a line about OpenStreetMap Nominatim with the version going from 1 to 2. The notice model lists only data sent to OpenAI (domain/privacy.py), so this needs an additive optional field on PrivacyNotice and a template change: U1 content for team review; venue lookups ship only with notice v2. Generated aidlc-docs/construction/u3-daily-occasion-refine/nfr-requirements/nfr-requirements.md (U3-SC1-SC3, U3-P1-P6, U3-R1-R7, U3-S1-S8, U3-Q1-Q4, U3-X1-X4, U3-M1-M6, U3-U1-U5, carried checks K2/K3/M, compliance) and tech-stack-decisions.md (no new runtime dependency for U3; tzdata on Windows only, already locked at 2026.6 through development tools, added with the timezone change after review; shared files for the U3 shared-contract PR, including privacy notice v2; the timezone in a separate cross-unit PR). Updated requirements.md NFR-P.1 with the U3 measured targets (annotated). U1 BR-N1 and BR-F1 are not edited until the team review. Plan steps B1-B5 checked. No code generated."
+**Context**: CONSTRUCTION - U3 NFR Requirements artifacts complete; awaiting approval (Request Changes or Continue to Next Stage)
+
+---
+
+## U3 NFR Requirements - Approval
+**Timestamp**: 2026-12-12T23:53:08Z
+**AI Prompt**: "NFR Requirements Complete - u3-daily-occasion-refine. ... Request Changes or Continue to Next Stage (approve NFR requirements and proceed to NFR Design)."
+**User Response**: "I approve the U3 NFR Requirements."
+**Status**: Approved (Katherine Yang, U3 owner)
+**AI Response**: "Recorded approval of the U3 NFR Requirements. Starting U3 NFR Design (plan and questions only). Code Generation needs separate approval."
+**Context**: CONSTRUCTION - U3 NFR Requirements APPROVED; next: U3 NFR Design
+
+---
+
+## U3 NFR Design - Plan and Questions Created
+**Timestamp**: 2026-12-12T23:54:04Z
+**AI Response**: "Started U3 NFR Design. Read the NFR Design rule, the U3 NFR requirements and functional design, the U2 NFR design plan, and U1's cache, limiter, HTTP and session code. Confirmed that U1 already provides the places cache kind (30 days, 1-year stale grace), MinIntervalLimiter (not yet created in the container), the shared HTTP client with U1's User-Agent, session_scope transactions and asyncio.to_thread. Created aidlc-docs/construction/plans/u3-daily-occasion-refine-nfr-design-plan.md: Part A (category review with already-decided patterns; 5 assumptions), Part B (checklist B1-B5), Part C (6 questions with recommended options: plan storage shape; unreadable saved plans; reusing U2's ClosetItemSummary for the compact closet; Nominatim retry; how speed is measured; inputs for the live scenarios). No artifacts or code generated."
+**Context**: CONSTRUCTION - U3 NFR Design IN PROGRESS; waiting for answers
+
+---
+
+## U3 NFR Design - Answers Received; Artifacts Generated
+**Timestamp**: 2026-12-12T23:57:53Z
+**User Input**: "done"
+**AI Response**: "Read the 6 answers in u3-daily-occasion-refine-nfr-design-plan.md: all A. No ambiguity, so no clarification file. Checked against earlier documents: PlanningContext allows subclassing ('Units may subclass to add fields'), so U3PlanningContext needs no U1 change; ClosetItemSummary, has_avoided_color, pair_scores and disliked_pairs are public U2 items reused unchanged; Overrides.http_transport fakes Open-Meteo and Nominatim while OpenAI stays real; no earlier document needs an update. Generated aidlc-docs/construction/u3-daily-occasion-refine/nfr-design/nfr-design-patterns.md (request pipeline, compact closet context with the U3 worn window, validation and retry, storage with JSON content and index tables plan_items and plan_needs in one transaction, unreadable plans with a format version, place lookup with cache, limiter and no retry, curated content loading, logging, live timing and scenario modules with fixed weather and a synthetic closet, testing seams, scalability, timezone note, compliance) and logical-components.md (catalog C3-1 to C3-18, components reused without change, the shared-contract PR including privacy notice v2, the separate timezone PR, contracts for U4, startup order, key interactions). Plan steps B1-B5 checked. No code generated."
+**Context**: CONSTRUCTION - U3 NFR Design artifacts complete; awaiting approval (Request Changes or Continue to Next Stage)
+
+---
+
+## U3 NFR Design - Approval
+**Timestamp**: 2026-12-12T23:59:27Z
+**AI Prompt**: "NFR Design Complete - u3-daily-occasion-refine. ... Request Changes or Continue to Next Stage (approve NFR design and proceed to Code Generation)."
+**User Response**: "I approve the U3 NFR Design.
+
+Please update audit.md and aidlc-state.md, record my approval, and proceed to Code Generation.
+
+Keep the timezone changes separate pending cross-unit reviews. Ensure shared-contract changes receive review from all three team members.
+
+Stop at the Code Generation approval checkpoint. Do not proceed without my approval."
+**Status**: Approved (Katherine Yang, U3 owner)
+**AI Response**: "Recorded approval of the U3 NFR Design. Starting U3 Code Generation Part 1 (planning). The timezone changes stay in a separate cross-unit PR pending the reviews; shared-contract changes go to review by all three members. Stopping at the Code Generation plan approval checkpoint."
+**Context**: CONSTRUCTION - U3 NFR Design APPROVED; next: U3 Code Generation Part 1 (plan)
+
+---
+
+## U3 Code Generation - Plan Created; Approval Requested
+**Timestamp**: 2026-12-13T00:00:57Z
+**AI Prompt**: "U3 Code Generation plan ready at aidlc-docs/construction/plans/u3-daily-occasion-refine-code-generation-plan.md (21 steps, 12 stories). Approve the plan to start Part 2, or request changes."
+**AI Response**: "Created the U3 Code Generation plan: unit context; story-to-step traceability for the 12 U3 stories plus related U2 stories; branches (u3-shared-contracts for the additive shared-contract changes, reviewed by all three members; u3-daily-occasion-refine for everything else; local commits only, with pushes and PRs asked separately); the timezone change excluded and kept for a separate cross-unit PR after the U1, U2 and U4 reviews; 21 steps (shared contracts with a review checklist; domain rules and validators; curated content; place lookup; event parsing; PlanRepository; prompts, use cases with empty tool sets, and context; services; wiring; service tests including the 20 automated weather scenarios; summaries; JSON routes; pages; page tests; live test modules written but not run; documentation; quality gate; Checkpoint 3 live runs and browser checks, including K2, K3 and M, with a cost go-ahead before live runs); planned extension compliance; scope. No code generated."
+**Context**: CONSTRUCTION - U3 Code Generation Part 1 (planning) complete; waiting for explicit plan approval
+
+---
+
+## U3 Code Generation - Plan Approved
+**Timestamp**: 2026-12-13T00:05:22Z
+**User Input**: "yes"
+**AI Response**: "Recorded Katherine Yang's approval of the U3 Code Generation plan (21 steps). Starting Part 2 with Step 1 (shared contracts on branch u3-shared-contracts). The timezone change stays excluded; shared-contract changes get a review checklist for all three members."
+**Context**: CONSTRUCTION - U3 Code Generation Part 1 approved; Part 2 (generation) starting
+
+---

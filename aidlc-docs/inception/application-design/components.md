@@ -27,7 +27,7 @@ src/closetcast/
   domain/              # Pydantic models, errors, pure rules (validation, composition, weather rules, optimizer, gaps, variety, units)
   db/                  # SQLModel tables, session factory, repositories (AD-6)
   jobs/                # (new) job runner and job handlers (AD-4)
-  knowledge/           # dress_codes.json + loader
+  knowledge/           # dress_codes.json, place_norms.json + loader (place_norms.json added 2026-12-12, U3 Functional Design)
 ```
 
 ---
