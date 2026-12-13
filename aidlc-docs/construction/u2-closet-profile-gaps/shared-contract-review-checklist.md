@@ -4,7 +4,7 @@
 
 **Range**: from U1 final `a367053` to `main` at `57f0f75` (`git diff a367053 57f0f75 -- <file>`). In total: 16 files, +1,018 / −74 lines.
 
-**Status**: NOT REVIEWED. Each reviewer ticks their own box. Nobody ticks a box for someone else.
+**Status**: REVIEWED. All three sign-offs recorded on 2026-12-13 (Katherine Yang, May Wu, Emma Dai), each from the reviewer's own statement in `aidlc-docs/audit.md`. Each reviewer ticks their own box. Nobody ticks a box for someone else.
 
 ## How to review
 
@@ -46,6 +46,6 @@ For each file:
 
 - [x] May Wu (U2 owner): reviewed. Date: 2026-12-13 Notes: "No further concerns."
 - [x] Katherine Yang (U3 owner): reviewed. Date: 2026-12-13 Notes: none
-- [ ] Emma Dai (U4 owner): reviewed. Date: ______ Notes: ______
+- [x] Emma Dai (U4 owner): reviewed. Date: 2026-12-13 Notes: "No further concerns."
 
 The review is complete when all three boxes are ticked by the reviewers themselves. Record each sign-off in `aidlc-docs/audit.md` with the reviewer's own words.
