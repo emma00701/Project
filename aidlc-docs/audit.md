@@ -1853,3 +1853,11 @@ Don't mark U3 complete until I approve."
 **Context**: CONSTRUCTION - U3 Code Generation Step 21 (live runs done; teammate verdicts and sign-offs pending)
 
 ---
+
+## Shared-Contract Reviews - Approvals Reported by Katherine Yang (not sign-offs)
+**Timestamp**: 2026-12-13T05:22:22Z
+**User Input**: "May approves Part A and Part B, no notes， Emma approves her corresponding parts"
+**AI Response**: "Logged as approvals reported by Katherine Yang. May Wu's and Emma Dai's boxes were not ticked: the checklists require each reviewer to tick their own box and sign-offs to be recorded in the reviewer's own words, and Katherine Yang asked earlier that boxes never be ticked on anyone's behalf. Emma Dai's scope ('her corresponding parts') is not specific: U2 checklist, U3 Part A and Part B are not distinguished. May Wu's report does not mention the U2 checklist. Waiting for each reviewer's own words or their own ticks."
+**Context**: U2 shared-contract checklist and U3 shared-contract review (Parts A and B); U3 Code Generation Step 21
+
+---
