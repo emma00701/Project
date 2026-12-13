@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "u3/macros.html" as u3 %}
+{% block content %}
+<script src="/static/u3.js" defer></script>
+<h1>{{ "Today's" if target == "today" else "Tomorrow's" }} outfit</h1>
+<nav aria-label="Day" class="chips" data-testid="today-day-switch">
+  <a href="/today" class="chip"{% if target == "today" %} aria-current="page"{% endif %} data-testid="today-day-today-link">Today</a>
+  <a href="/today?day=tomorrow" class="chip"{% if target == "tomorrow" %} aria-current="page"{% endif %} data-testid="today-day-tomorrow-link">Tomorrow</a>
+</nav>
+<p class="quiet" data-testid="today-date">{{ day.strftime("%A, %B ") ~ day.day }}</p>
+
+{% if setup_link %}<p><a href="{{ setup_link[0] }}" class="pill" data-testid="today-setup-link">{{ setup_link[1] }}</a></p>{% endif %}
+{% if hint %}<p role="status" class="notice" data-testid="today-regenerate-hint">{{ hint }}</p>{% endif %}
+{% if unreadable %}<p class="notice" data-testid="today-unreadable">The saved outfit for this day can't be read. Get a new outfit below.</p>{% endif %}
+
+{% macro daily_form(action, label, testid) %}
+<form method="post" action="{{ action }}" class="panel" data-busy="Choosing your outfit…" data-testid="today-form">
+  <input type="hidden" name="target" value="{{ target }}">
+  <label for="today-city">City (optional)</label>
+  <input type="text" id="today-city" name="city" maxlength="100" value="{{ values.get('city') or '' }}" placeholder="Your home city" autocomplete="address-level2"{{ u3.described(errors, "city", "today") }} data-testid="today-city-input">
+  <small id="today-city-hint">Leave empty for your home city. Another city is used this time only.</small>
+  {{ u3.field_error(errors, "city", "today") }}
+  {{ u3.counted_textarea("today", "plans", "Plans for the day (optional)", 1000, values.get("plans"), errors, "For example: lab in the morning, dinner out.") }}
+  {{ u3.ai_submit(label, testid, ai_enabled) }}
+</form>
+{% endmacro %}
+
+{% if plan %}
+{{ u3.weather_strip(weather, "today") }}
+{% if mode == "regenerate" %}
+<section aria-labelledby="today-regenerate-heading">
+  <h2 id="today-regenerate-heading">Suggest something different</h2>
+  {{ daily_form("/today/regenerate", "Regenerate", "today-regenerate-button") }}
+</section>
+{% endif %}
+{% for view in outfits %}{{ u3.outfit_card(view, next_path, "today") }}{% endfor %}
+{% if not plan.alternative and plan.no_alternative_reason %}<p class="quiet" data-testid="today-no-alternative">No second option: {{ plan.no_alternative_reason }}</p>{% endif %}
+{% if plan.partial_note %}<p class="notice" data-testid="today-partial-note">{{ plan.partial_note }}</p>{% endif %}
+{{ u3.to_buy_section(gaps, "today") }}
+<div class="tools" data-testid="today-actions">
+  {% if mode != "regenerate" %}<a href="/today/regenerate{% if target == 'tomorrow' %}?day=tomorrow{% endif %}" class="pill" data-testid="today-regenerate-link">Regenerate</a>{% endif %}
+  {{ u3.refine_form("/today/refine", "today", values, errors, ai_enabled, open=(mode == "refine"), hidden={"target": target}) }}
+</div>
+{% else %}
+{{ daily_form("/today", "Get outfit", "today-get-button") }}
+{% endif %}
+{% endblock %}

@@ -43,8 +43,10 @@ from closetcast.security.middleware import (
 )
 from closetcast.web.routes.closet import build_closet_router
 from closetcast.web.routes.gaps import build_gaps_router
+from closetcast.web.routes.occasions import build_occasions_router
 from closetcast.web.routes.pages import add_placeholders, build_router
 from closetcast.web.routes.profile import build_profile_router
+from closetcast.web.routes.today import build_today_router
 from closetcast.web.templating import STATIC_DIR, TemplateErrorRenderer, build_templates
 
 logger = logging.getLogger("closetcast")
@@ -67,6 +69,8 @@ def add_daily_occasions(app: FastAPI, container: AppContainer) -> None:
     """U3 routes. They replace the ``/today`` and ``/occasions`` placeholders."""
     for router in (outfits.router, occasions.router):
         app.include_router(router)
+    for build in (build_today_router, build_occasions_router):
+        app.include_router(build(app.state.templates))
 
 
 EXTENSIONS: list[Extension] = [add_closet_profile_gaps, add_daily_occasions]

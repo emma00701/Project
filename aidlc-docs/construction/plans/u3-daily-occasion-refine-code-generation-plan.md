@@ -132,7 +132,7 @@
     - `mark_worn` for today only;
     - the place-of-worship allowance only for matched venues;
     - the one log line per request.
-- [ ] **Step 11: Wiring** (NFR design logical-components 2a and 4)
+- [x] **Step 11: Wiring** (NFR design logical-components 2a and 4)
   - `container.py`:
     - U3 services;
     - one Nominatim `MinIntervalLimiter(1.0)`;
@@ -141,7 +141,7 @@
     - `plans.add_usage` and `plans.add_needs`.
   - `main.py`: load curated content at startup; mount U3 routes; remove the `/today` and `/occasions` placeholders.
   - Add both files to `code/shared-contract-review.md`.
-  - Progress (2026-12-13): `container.py` is done and recorded as row B1. The `main.py` part is done with Step 14, when the routes exist; this step is ticked then.
+  - Done 2026-12-13: `container.py` (row B1) in Step 11; `main.py` (row B2) with Steps 14 and 15. Curated content is loaded when the container is built, before the job runner starts.
 - [x] **Step 12: Service tests** (all U3 stories; U3-Q1 part 1, U3-Q2)
   - Full flows with the fake LLM, fixed clock and mock transport:
     - gates, `CITY_NOT_FOUND`, override not remembered;
@@ -169,7 +169,7 @@
     - privacy notice v2 required;
     - input limits;
     - no user text in error details.
-- [ ] **Step 15: Pages** (all U3 stories; FD frontend-components; U3-U1 to U4)
+- [x] **Step 15: Pages** (all U3 stories; FD frontend-components; U3-U1 to U4)
   - `web/routes/today.py`, `web/routes/occasions.py`; templates `today.html`, `occasions/list.html`, `occasions/review.html`, `occasions/plan.html` and partials.
   - Page elements:
     - weather strip; outfit card with U2's `rating_form` and `to_buy_card`;
@@ -177,7 +177,7 @@
     - "I wore this"; the guidance panel on the review page and plan page; the place-norms panel;
     - the Regenerate hint; refine form; disabled buttons with an `aria-live` status.
   - No inline scripts or styles; stable `data-testid`s.
-- [ ] **Step 16: Page tests** (all U3 stories; U3-P4, U3-U1, U3-U4)
+- [x] **Step 16: Page tests** (all U3 stories; U3-P4, U3-U1, U3-U4)
   - Journeys J1, J2 and J4 with the fake AI.
   - Forms without JavaScript; escaping of user text.
   - The HTML accessibility check on every page and state.

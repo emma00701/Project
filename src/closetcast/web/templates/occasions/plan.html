@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "u3/macros.html" as u3 %}
+{% block content %}
+<script src="/static/u3.js" defer></script>
+<h1 data-testid="plan-title">{{ event.title }}</h1>
+<p class="quiet" data-testid="plan-event-summary">{{ event_date.strftime("%A, %B ") ~ event_date.day ~ event_date.strftime(", %Y") }}{% if event.venue %} · {{ event.venue }}{% endif %} · {{ setting_words }}{% if event.dress_code %} · Dress code: {{ event.dress_code }}{% endif %}</p>
+{{ u3.weather_strip(weather, "plan") }}
+{{ u3.guidance_panel(guidance, "plan") }}
+{% if norms %}{{ u3.place_panel(norms, place_note, "plan") }}{% endif %}
+{{ u3.outfit_card(outfit, next_path, "plan") }}
+{% if plan.partial_note %}<p class="notice" data-testid="plan-partial-note">{{ plan.partial_note }}</p>{% endif %}
+{{ u3.to_buy_section(gaps, "plan") }}
+<div class="tools">
+  {{ u3.refine_form("/occasions/" ~ plan.id ~ "/refine", "plan", values, errors, ai_enabled, open=(errors | length > 0 or alerts | length > 0)) }}
+  <a href="/occasions" class="pill ghost" data-testid="plan-back-link">All events</a>
+</div>
+{% endblock %}
