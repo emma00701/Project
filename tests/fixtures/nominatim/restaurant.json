@@ -1,0 +1,19 @@
+[
+  {
+    "place_id": 2001,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 3001,
+    "lat": "42.4396",
+    "lon": "-76.4970",
+    "category": "amenity",
+    "type": "restaurant",
+    "place_rank": 30,
+    "importance": 0.0001,
+    "addresstype": "amenity",
+    "name": "Example Bistro",
+    "display_name": "Example Bistro, The Commons, Ithaca, Tompkins County, New York, United States",
+    "extratags": {"cuisine": "french", "opening_hours": "Tu-Su 17:00-22:00"},
+    "boundingbox": ["42.4395", "42.4397", "-76.4971", "-76.4969"]
+  }
+]

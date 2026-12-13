@@ -1,0 +1,19 @@
+[
+  {
+    "place_id": 2002,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 3002,
+    "lat": "42.4500",
+    "lon": "-76.5100",
+    "category": "leisure",
+    "type": "park",
+    "place_rank": 24,
+    "importance": 0.2,
+    "addresstype": "park",
+    "name": "Example Lake Park",
+    "display_name": "Example Lake Park, Ithaca, Tompkins County, New York, United States",
+    "extratags": {},
+    "boundingbox": ["42.4480", "42.4520", "-76.5130", "-76.5070"]
+  }
+]
