@@ -10,6 +10,7 @@ from pydantic import (
     AfterValidator,
     AwareDatetime,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     ValidationInfo,
@@ -575,6 +576,7 @@ class CacheHit(_Model):
 class PrivacyNotice(_Model):
     version: int = Field(ge=1)
     items_sent: tuple[str, ...]
+    other_services: tuple[str, ...] = ()  # U3: services other than OpenAI (U3-S7)
 
 
 class NoticeAcknowledgement(_Model):
@@ -833,6 +835,382 @@ class GapSuggestion(_Model):
     reason: str
     covers_text: str
     search_url: str
+
+
+# ------------------------------------------------- U3: daily, occasion and refinement
+# U3 functional design, domain-entities.md. Additive only: no U1 or U2 model changes.
+
+
+class DailyTarget(StrEnum):
+    TODAY = "today"
+    TOMORROW = "tomorrow"
+
+
+class OutfitRole(StrEnum):
+    PRIMARY = "primary"
+    ALTERNATIVE = "alternative"
+
+
+class ExceptionKind(StrEnum):
+    """Soft rules the agent may break with a reason (BR-AV3). Regenerate's rule is hard."""
+
+    RECENTLY_WORN = "recently_worn"
+    DISLIKED_PAIR = "disliked_pair"
+
+
+class EventSetting(StrEnum):
+    INDOOR = "indoor"
+    OUTDOOR = "outdoor"
+    UNKNOWN = "unknown"
+
+
+class GuideType(StrEnum):
+    """The 18 curated dress-code types (Q14, Q15)."""
+
+    WHITE_TIE = "white_tie"
+    BLACK_TIE = "black_tie"
+    BLACK_TIE_OPTIONAL = "black_tie_optional"
+    FORMAL_EVENING = "formal_evening"
+    COCKTAIL = "cocktail"
+    SEMI_FORMAL = "semi_formal"
+    BUSINESS_FORMAL = "business_formal"
+    BUSINESS_CASUAL = "business_casual"
+    SMART_CASUAL = "smart_casual"
+    CASUAL = "casual"
+    WEDDING_GUEST = "wedding_guest"
+    GARDEN_PARTY = "garden_party"
+    FUNERAL = "funeral"
+    JOB_INTERVIEW = "job_interview"
+    RELIGIOUS_SERVICE = "religious_service"
+    GRADUATION = "graduation"
+    THEATER_CONCERT = "theater_concert"
+    BEACH_RESORT = "beach_resort"
+
+
+class GuidanceSource(StrEnum):
+    CURATED = "curated"
+    LLM_LOW_CONFIDENCE = "llm_low_confidence"
+
+
+class PlaceType(StrEnum):
+    """The 8 place types (Q18, clarification 2)."""
+
+    PLACE_OF_WORSHIP = "place_of_worship"
+    RESTAURANT_BAR = "restaurant_bar"
+    MUSEUM_GALLERY = "museum_gallery"
+    THEATER_CONCERT = "theater_concert"
+    BEACH = "beach"
+    PARK_OUTDOORS = "park_outdoors"
+    OFFICE_GOVERNMENT = "office_government"
+    OTHER = "other"
+
+
+class PlaceNormSource(StrEnum):
+    MATCHED = "matched"
+    NOT_FOUND = "not_found"
+    UNAVAILABLE = "unavailable"
+
+
+class PlaceConfidence(StrEnum):
+    HIGH = "high"
+    LOW = "low"
+
+
+class MissingCategory(StrEnum):
+    """A required kind the outfit lacks because the closet has none (Q3; BR-CO7)."""
+
+    TOP = "top"
+    BODY = "body"
+    SHOES = "shoes"
+
+
+def _blank_to_none(value: object) -> object:
+    if isinstance(value, str) and not value.strip():
+        return None
+    return value
+
+
+def _text(max_length: int) -> AfterValidator:
+    """Trimmed, not blank, at most ``max_length`` characters.
+
+    Checked in code rather than as schema keywords, because OpenAI's strict output
+    schema doesn't accept string length limits.
+    """
+
+    def check(value: str) -> str:
+        text = value.strip()
+        if not text:
+            raise ValueError("must not be blank")
+        if len(text) > max_length:
+            raise ValueError(f"use at most {max_length} characters")
+        return text
+
+    return AfterValidator(check)
+
+
+Text80 = Annotated[str, _text(80)]
+Text100 = Annotated[str, _text(100)]
+Text200 = Annotated[str, _text(200)]
+Text300 = Annotated[str, _text(300)]
+Text1000 = Annotated[str, _text(1000)]
+Text2000 = Annotated[str, _text(2000)]
+OptionalText100 = Annotated[Text100 | None, BeforeValidator(_blank_to_none)]
+OptionalText200 = Annotated[Text200 | None, BeforeValidator(_blank_to_none)]
+OptionalText1000 = Annotated[Text1000 | None, BeforeValidator(_blank_to_none)]
+
+
+# ---------------------------------------------------------- U3: agent output (BR-AV)
+
+
+class OutfitException(_Model):
+    kind: ExceptionKind
+    item_ids: list[int] = Field(
+        min_length=1,
+        max_length=2,
+        description="recently_worn: the one item; disliked_pair: both items of the pair",
+    )
+    reason: Text200
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        expected = 1 if self.kind is ExceptionKind.RECENTLY_WORN else 2
+        if len(set(self.item_ids)) != expected or len(self.item_ids) != expected:
+            raise ValueError(f"{self.kind.value} names exactly {expected} different item(s)")
+        return self
+
+
+class OutfitChoice(_Model):
+    item_ids: list[int] = Field(min_length=1, max_length=10)
+    explanation: Text1000
+    exceptions: list[OutfitException] = Field(
+        max_length=5, description="Empty unless a soft rule is broken on purpose"
+    )
+
+    def as_outfit(self) -> Outfit:
+        return Outfit(item_ids=list(self.item_ids), explanation=self.explanation)
+
+
+class DailyOutput(_Model):
+    primary: OutfitChoice
+    alternative: OutfitChoice | None = None
+    no_alternative_reason: OptionalText200 = None
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if (self.alternative is None) == (self.no_alternative_reason is None):
+            raise ValueError("give either an alternative or no_alternative_reason (BR-AL3)")
+        return self
+
+
+class LowConfidenceGuidance(_Model):
+    level: Level
+    summary: Text300
+    expected: list[Text80] = Field(max_length=6)
+    avoid: list[Text80] = Field(max_length=6)
+
+
+class OccasionOutput(_Model):
+    outfit: OutfitChoice
+    guidance: LowConfidenceGuidance | None = None
+
+
+class ParsedEvent(_Model):
+    """What the event parser returns. Code decides what needs the user (BR-EV3)."""
+
+    title: OptionalText100 = None
+    event_date: date | None = None
+    city: OptionalText100 = None
+    venue: OptionalText100 = None
+    dress_code: OptionalText100 = None
+    setting: EventSetting
+    guide_type: GuideType | None = None
+
+
+# ----------------------------------------------------------- U3: guidance and places
+
+
+class DressCodeGuidance(_Model):
+    source: GuidanceSource
+    type: GuideType | None = None
+    name: Text100
+    level: Level
+    expected: tuple[Text80, ...] = Field(default=(), max_length=6)
+    avoid: tuple[Text80, ...] = Field(default=(), max_length=6)
+    notes: str = Field(default="", max_length=300)
+    jacket_allowed: bool = False
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if (self.type is not None) != (self.source is GuidanceSource.CURATED):
+            raise ValueError("type is set exactly for curated guidance")
+        if self.source is GuidanceSource.LLM_LOW_CONFIDENCE and self.jacket_allowed:
+            raise ValueError("low-confidence guidance never allows a jacket")
+        return self
+
+
+class PlaceInfo(_Model):
+    """One Nominatim result, mapped (BR-PN1, BR-PN2). Cached; never the raw response."""
+
+    display_name: str = Field(min_length=1, max_length=200)
+    place_type: PlaceType
+    confidence: PlaceConfidence
+
+
+class PlaceNorms(_Model):
+    place_type: PlaceType
+    label: Text100
+    recommendation: Text300
+    source: PlaceNormSource
+    venue: OptionalText100 = None
+
+    @property
+    def worship_allowance(self) -> bool:
+        """BR-CO11: only an identified place of worship allows a light layer."""
+        return self.source is PlaceNormSource.MATCHED and (
+            self.place_type is PlaceType.PLACE_OF_WORSHIP
+        )
+
+
+# --------------------------------------------------------------------- U3: requests
+
+
+class DailyRequest(_Model):
+    target: DailyTarget
+    city: OptionalText100 = None
+    plans: OptionalText1000 = None
+
+
+class WornMark(_Model):
+    role: OutfitRole
+
+
+class EventInput(_Model):
+    description: Text2000
+
+
+class ConfirmedEvent(_Model):
+    """The reviewed event (Q11). ``event_date`` is checked by the service (BR-EV4)."""
+
+    description: Text2000
+    title: Text100
+    event_date: date | None = None
+    city: OptionalText100 = None
+    venue: OptionalText100 = None
+    dress_code: OptionalText100 = None
+    setting: EventSetting = EventSetting.UNKNOWN
+    guide_type: GuideType | None = None
+
+
+class RefineRequest(_Model):
+    feedback: Text2000
+
+
+# -------------------------------------------------------------------- U3: saved plans
+
+
+class SavedOutfit(_Model):
+    item_ids: tuple[int, ...] = Field(min_length=1, max_length=10)
+    explanation: str = Field(min_length=1, max_length=1000)
+    exceptions: tuple[OutfitException, ...] = ()
+    missing: tuple[MissingCategory, ...] = ()
+    weather_notes: tuple[str, ...] = ()
+    below_dress_code: bool = False
+
+    @property
+    def incomplete(self) -> bool:
+        return bool(self.missing)
+
+
+class DailyPlan(_Model):
+    id: int = Field(gt=0)
+    day: date
+    location: GeoLocation
+    city_input: OptionalText100 = None
+    plans: OptionalText1000 = None
+    weather: DailyWeather
+    weather_needs: WeatherNeeds
+    labels: tuple[str, ...] = ()
+    primary: SavedOutfit
+    alternative: SavedOutfit | None = None
+    no_alternative_reason: str | None = Field(default=None, max_length=200)
+    partial_note: str | None = Field(default=None, max_length=500)
+    needs: DayNeeds
+    gaps: tuple[GapSuggestion, ...] = ()
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+    def outfit(self, role: OutfitRole) -> SavedOutfit | None:
+        return self.primary if role is OutfitRole.PRIMARY else self.alternative
+
+
+class OccasionPlan(_Model):
+    id: int = Field(gt=0)
+    event: ConfirmedEvent
+    location: GeoLocation
+    weather: DailyWeather
+    weather_needs: WeatherNeeds
+    labels: tuple[str, ...] = ()
+    guidance: DressCodeGuidance
+    place_norms: PlaceNorms | None = None
+    outfit: SavedOutfit
+    partial_note: str | None = Field(default=None, max_length=500)
+    needs: DayNeeds
+    gaps: tuple[GapSuggestion, ...] = ()
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if self.event.event_date is None:
+            raise ValueError("a saved occasion has an event date")
+        return self
+
+    @property
+    def event_date(self) -> date:
+        assert self.event.event_date is not None  # checked above
+        return self.event.event_date
+
+
+class OccasionSummary(_Model):
+    id: int = Field(gt=0)
+    title: str
+    event_date: date
+    city: str | None = None
+    guidance_name: str | None = None
+    upcoming: bool
+    readable: bool = True
+
+
+class UnreadablePlan(_Model):
+    """A saved plan whose content can't be read (U3 NFR design 5). Never raw JSON."""
+
+    kind: PlanKind
+    id: int = Field(gt=0)
+    day: date
+    title: str | None = None
+
+
+# ------------------------------------------------------------------- U3: agent context
+
+
+class ContextOutfit(_Model):
+    role: str = Field(max_length=40)
+    item_ids: tuple[int, ...]
+    explanation: str = Field(default="", max_length=1000)
+
+
+class U3PlanningContext(PlanningContext):
+    """U1's extension point. U1's ``closet`` stays empty; ``items`` is the compact form."""
+
+    target_day: date
+    items: list[ClosetItemSummary] = Field(default_factory=list)
+    disliked_pairs: list[tuple[int, int]] = Field(default_factory=list)
+    previous_outfits: list[ContextOutfit] = Field(default_factory=list)
+    current_outfits: list[ContextOutfit] = Field(default_factory=list)
+    guidance: DressCodeGuidance | None = None
+    place_norms: PlaceNorms | None = None
+    setting: EventSetting | None = None
+    instructions: list[str] = Field(default_factory=list)
 
 
 # -------------------------------------------------------------------------- health

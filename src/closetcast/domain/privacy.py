@@ -5,7 +5,7 @@ from __future__ import annotations
 from closetcast.domain.models import PrivacyNotice
 
 NOTICE = PrivacyNotice(
-    version=1,
+    version=2,  # U3-S7: version 2 adds the OpenStreetMap line, so it is accepted again
     items_sent=(
         "Clothing photos you upload (for tagging)",
         "Itinerary text and PDFs you paste or upload",
@@ -14,6 +14,10 @@ NOTICE = PrivacyNotice(
         "Feedback you give when refining a plan",
         "The tags of your closet items and a summary of your style profile, "
         "used to make recommendations",
+    ),
+    other_services=(
+        "Venue names you enter for events, with their city, are looked up on "
+        "OpenStreetMap (Nominatim).",
     ),
 )
 

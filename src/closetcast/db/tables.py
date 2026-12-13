@@ -1,4 +1,4 @@
-"""Database tables: U1 (jobs, cache, privacy notice) and U2 (closet, photos, profile).
+"""Database tables: U1 (jobs, cache, privacy notice), U2 (closet, photos, profile), U3 (plans).
 
 Later units add their tables to the same ``SQLModel.metadata``. Timestamps are stored
 as UTC and always read back timezone-aware (``UTCDateTime``).
@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import UTC, date, datetime
 from typing import Any
 
-from sqlalchemy import JSON, Column, Index, String, Text
+from sqlalchemy import JSON, Column, Date, Index, String, Text
 from sqlalchemy.engine import Dialect
 from sqlalchemy.types import DateTime, TypeDecorator
 from sqlmodel import Field, SQLModel
@@ -165,3 +165,55 @@ class WornEntryRow(SQLModel, table=True):
 
     day: date = Field(primary_key=True)
     item_id: int = Field(primary_key=True, foreign_key="closet_items.id")
+
+
+# ------------------------------------------------------------------ U3: daily and occasion plans
+# U3 NFR design 4. ``content`` is the plan model as JSON, checked when read; the index
+# tables answer U2's PlanUsage and PlanNeedsSource without reading any content.
+
+
+class DailyPlanRow(SQLModel, table=True):
+    __tablename__ = "daily_plans"
+
+    id: int | None = Field(default=None, primary_key=True)
+    day: date = Field(sa_column=Column(Date, nullable=False, unique=True))
+    format_version: int
+    content: dict[str, Any] = Field(sa_column=Column(JSON, nullable=False))
+    created_at: datetime = _utc_column()
+    updated_at: datetime = _utc_column()
+
+
+class OccasionPlanRow(SQLModel, table=True):
+    """``event_date`` and ``title`` are columns, so lists work even if ``content`` can't be read."""
+
+    __tablename__ = "occasion_plans"
+
+    id: int | None = Field(default=None, primary_key=True)
+    event_date: date = Field(sa_column=Column(Date, nullable=False, index=True))
+    title: str = Field(sa_column=Column(String(100), nullable=False))
+    format_version: int
+    content: dict[str, Any] = Field(sa_column=Column(JSON, nullable=False))
+    created_at: datetime = _utc_column()
+    updated_at: datetime = _utc_column()
+
+
+class PlanItemRow(SQLModel, table=True):
+    """Every item shown in any outfit of a plan (U2 PlanUsage)."""
+
+    __tablename__ = "plan_items"
+    __table_args__ = (Index("ix_plan_items_item", "item_id"),)
+
+    plan_kind: str = Field(sa_column=Column(String(10), primary_key=True))
+    plan_id: int = Field(primary_key=True)
+    item_id: int = Field(primary_key=True)
+
+
+class PlanNeedsRow(SQLModel, table=True):
+    """The stored ``DayNeeds`` of each plan-day (U2 PlanNeedsSource)."""
+
+    __tablename__ = "plan_needs"
+
+    plan_kind: str = Field(sa_column=Column(String(10), primary_key=True))
+    plan_id: int = Field(primary_key=True)
+    day: date = Field(sa_column=Column(Date, primary_key=True, index=True))
+    needs: dict[str, Any] = Field(sa_column=Column(JSON, nullable=False))
