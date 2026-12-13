@@ -183,7 +183,7 @@
   - The HTML accessibility check on every page and state.
   - The 1-second timing test with 500 items and 200 plans.
   - Page-level tests for K2, K3 and M. **These don't replace the browser checks.**
-- [ ] **Step 17: API and frontend summaries**
+- [x] **Step 17: API and frontend summaries**
   - `code/api-layer-summary.md`, `code/frontend-summary.md`.
 
 ### Live modules, documentation and verification
