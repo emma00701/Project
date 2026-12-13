@@ -1822,3 +1822,11 @@ Do not modify May's or Emma's sign-offs."
 **Context**: CONSTRUCTION - U3 Code Generation Step 21 (browser checks complete; live runs pending)
 
 ---
+
+## U3 Shared-Contract Review - Sign-off: Katherine Yang (Parts A and B)
+**Timestamp**: 2026-12-13T05:13:05Z
+**User Input**: "Let's complete the U3 shared-contract review first." then "I approve Part A and Part B, no notes"
+**AI Response**: "Ticked only Katherine Yang's (U3 owner) boxes in code/shared-contract-review.md, Part A (models, tables, privacy notice v2; u3-shared-contracts 0d491fe) and Part B (container.py and main.py wiring), each with 'approved 2026-12-13. Notes: none'. Before the sign-off, showed that every removed line in the shared files is an import, a docstring, the deliberate notice version bump or a moved line with identical arguments. May Wu's and Emma Dai's boxes were not changed and remain unticked, so the U3 shared-contract review is not complete (1 of 3 in each part)."
+**Context**: CONSTRUCTION - U3 Code Generation Step 21; U3 shared-contract review
+
+---
