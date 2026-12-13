@@ -155,7 +155,7 @@
     - gaps saved with the plan, and `/gaps` (K2, K3) fed by U3's needs;
     - last save wins.
   - The **20 automated weather scenarios** (NFR-Q.2 part 1), **closet faithfulness** (NFR-Q.3), and the US-3.2 injection case.
-- [ ] **Step 13: Business logic and storage summaries**
+- [x] **Step 13: Business logic and storage summaries**
   - `code/business-logic-summary.md`, `code/repository-layer-summary.md`.
 
 ### API and pages

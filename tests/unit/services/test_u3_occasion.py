@@ -251,3 +251,34 @@ async def test_gaps_page_uses_u3_needs_and_deleted_items_keep_photos(tmp_path: P
     assert container.plans.is_item_used(IDS["shirt"])
     assert not container.plans.is_item_used(IDS["coat"])
     assert isinstance(container.occasions.get(plan.id), OccasionPlan)
+
+
+# ------------------------------------------------------- NFR-Q.3 closet faithfulness
+
+
+@pytest.mark.parametrize("unowned", [0, 11, 4242])
+async def test_an_unowned_item_is_never_saved(tmp_path: Path, unowned: int) -> None:
+    """U3-Q2: an answer naming an unowned item is refused twice, then fails closed."""
+    bad = OccasionOutput(
+        outfit=OutfitChoice(
+            item_ids=[IDS["shirt"], IDS["chinos"], IDS["loafers"], unowned],
+            explanation="e",
+            exceptions=[],
+        )
+    )
+    container, llm = build(tmp_path, bad, bad)
+    with pytest.raises(ClosetCastError) as exc:
+        await container.occasions.plan(event())
+    assert exc.value.code == "LLM_OUTPUT_INVALID"
+    assert "UNKNOWN_CLOSET_ITEM" in str(llm.turns[1].messages[-1])
+    assert container.occasions.list() == []
+
+
+async def test_to_buy_items_appear_only_as_gap_suggestions(tmp_path: Path) -> None:
+    """U3-Q2: saved outfits hold owned IDs only; what to buy is a separate gap card."""
+    container, _ = build(tmp_path, SMART)
+    plan = await container.occasions.plan(event(guide_type=GuideType.BLACK_TIE))
+    owned = {item.id for item in container.closet_search.ranked()}
+    assert set(plan.outfit.item_ids) <= owned
+    assert plan.gaps and all(g.search_url.startswith("https://") for g in plan.gaps)
+    assert "item_ids" not in plan.model_dump(include={"gaps"})["gaps"][0]
