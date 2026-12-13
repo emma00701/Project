@@ -188,7 +188,7 @@
 
 ### Live modules, documentation and verification
 
-- [ ] **Step 18: Live test modules** (U3-P1, U3-Q1 part 2, U3-Q3; NFR design section 9)
+- [x] **Step 18: Live test modules** (U3-P1, U3-Q1 part 2, U3-Q3; NFR design section 9)
   - `tests/live/test_u3_timing.py` and `tests/live/test_u3_scenarios.py`, with a synthetic closet and profile fixture, fixed weather and the recorded Nominatim response through `Overrides.http_transport`, and the real OpenAI client.
   - They print medians, token counts, item IDs and rule results, never prompt or response text.
   - Written and checked to be skipped without `RUN_LIVE_TESTS=1`; **not run in this step**.

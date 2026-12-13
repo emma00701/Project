@@ -1700,3 +1700,21 @@ Stop at the Code Generation approval checkpoint. Do not proceed without my appro
 **Context**: CONSTRUCTION - U3 Code Generation Part 1 approved; Part 2 (generation) starting
 
 ---
+
+## U3 Code Generation - Resume Requested
+**Timestamp**: 2026-12-13T03:20:18Z
+**User Input**: "Resume U3 Code Generation from the current branch.
+
+First, inspect git status, audit.md, aidlc-state.md and the U3 Code Generation plan.
+
+Identify exactly which steps are completed and which remain unfinished.
+
+Preserve all existing work. Do not repeat completed steps or overwrite working code.
+
+Continue from the next incomplete step, run the necessary tests, and update the audit and state files.
+
+Do not mark Code Generation complete or proceed beyond the approval checkpoint without my approval."
+**AI Response**: "Inspected branch u3-daily-occasion-refine: working tree clean; latest commit 497e25a (Katherine Yang's checkpoint, holding the Step 17 summaries). Plan Steps 1 to 17 are ticked and committed (0d491fe on u3-shared-contracts; 89dc9a0 to 497e25a here). Remaining: Step 18 (live test modules, not started), Step 19 (documentation), Step 20 (quality gate) and Step 21 (live runs and browser checks, which need Katherine's go-ahead). Continuing with Step 18; live modules are written and checked to be skipped, not run."
+**Context**: CONSTRUCTION - U3 Code Generation Part 2 resumed at Step 18
+
+---
