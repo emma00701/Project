@@ -22,7 +22,9 @@ def test_gate_acknowledge_and_version_bump(database: Database, clock: FixedClock
     first = service.acknowledge()
     service.require_acknowledged()
     assert service.acknowledge() == first  # idempotent
-    bumped = PrivacyService(profiles, PrivacyNotice(version=2, items_sent=("x",)))
+    bumped = PrivacyService(
+        profiles, PrivacyNotice(version=service.notice.version + 1, items_sent=("x",))
+    )
     assert not bumped.is_acknowledged()  # BR-N4
 
 
