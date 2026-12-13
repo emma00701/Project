@@ -114,7 +114,7 @@
 
 ### AI, context and services
 
-- [ ] **Step 9: Prompts, use cases and context** (US-3.2, 4.3, 8.2; FD C5; U3-SC2, U3-M3, U3-M6)
+- [x] **Step 9: Prompts, use cases and context** (US-3.2, 4.3, 8.2; FD C5; U3-SC2, U3-M3, U3-M6)
   - `agent/prompts/daily.py`, `occasion.py`, `refine.py` with the four configs (`daily`, `occasion`, `refine_daily`, `refine_occasion`), all with **empty** `allowed_tools`.
   - `services/u3_context.py`: compact closet with U2's `ClosetItemSummary`, U3's worn flag, disliked pairs, guidance, place norms with the recommendation instruction, previous outfits, delimited user text.
   - Tests:
@@ -122,7 +122,7 @@
     - the context holds no photo references, dates, deleted items or coordinates;
     - user text is delimited;
     - the 25-per-category fallback works but is off.
-- [ ] **Step 10: Services** (all U3 stories; BR-DL, BR-RG, BR-WO, BR-OC, BR-RF; U3-R2 to R5; NFR design sections 1 and 8)
+- [x] **Step 10: Services** (all U3 stories; BR-DL, BR-RG, BR-WO, BR-OC, BR-RF; U3-R2 to R5; NFR design sections 1 and 8)
   - `services/daily.py`, `services/occasion.py`, `services/refinement.py`. Includes:
     - gates;
     - city override;
@@ -141,7 +141,8 @@
     - `plans.add_usage` and `plans.add_needs`.
   - `main.py`: load curated content at startup; mount U3 routes; remove the `/today` and `/occasions` placeholders.
   - Add both files to `code/shared-contract-review.md`.
-- [ ] **Step 12: Service tests** (all U3 stories; U3-Q1 part 1, U3-Q2)
+  - Progress (2026-12-13): `container.py` is done and recorded as row B1. The `main.py` part is done with Step 14, when the routes exist; this step is ticked then.
+- [x] **Step 12: Service tests** (all U3 stories; U3-Q1 part 1, U3-Q2)
   - Full flows with the fake LLM, fixed clock and mock transport:
     - gates, `CITY_NOT_FOUND`, override not remembered;
     - Today/Tomorrow by date; a saved plan shown without an AI call;

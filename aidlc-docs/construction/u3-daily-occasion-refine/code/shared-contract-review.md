@@ -41,10 +41,11 @@ This checklist covers two review rounds:
 
 ## Part B: wiring on `u3-daily-occasion-refine` (Code Generation Step 11)
 
-Filled in when Step 11 is done.
+The `main.py` row is added in Code Generation Step 14, when the U3 routes exist.
 
 | # | File | Change | Additive? | What to check |
 | --- | --- | --- | --- | --- |
+| B1 | `src/closetcast/container.py` | New `AppContainer` fields `knowledge`, `plan_store`, `places`, `daily`, `occasions` and `refinement`. The curated content is loaded with `load_knowledge()` when the container is built, so a bad file stops startup. A `PlanRepository` is created and registered with U2's `plans.add_usage` and `plans.add_needs`. One Nominatim `MinIntervalLimiter` (1 request a second) and a `PlaceLookup`. The tools `get_dress_code_guidance` and `lookup_place` are registered, and the four U3 use cases are added. | Yes. `engine`, `context_builder`, `deadline`, `profile` and `gaps` are now made as local variables before the `AppContainer(...)` call, so U3 can share the same objects. Their constructor arguments are unchanged. No U1 or U2 field, type or call was removed or renamed. | U2's gaps page and item deletion now see U3 plans through the registered usage and needs contracts (`has_plans`, `is_item_used`). The tool registry has two more tools; no U2 use case lists them. The U1 and U2 tests pass unchanged (881 passed, 2026-12-13). |
 
 ### Part B sign-off
 

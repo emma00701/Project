@@ -34,6 +34,7 @@ from closetcast.domain.models import (
     SavedOutfit,
     TemperatureSensitivity,
     TemperatureUnit,
+    WeatherNeedKind,
     WeatherNeeds,
 )
 from closetcast.domain.outfits import outfit_problems, owned_ids
@@ -287,3 +288,14 @@ def low_confidence_guidance(
 def exception_for(choice: SavedOutfit, item_ids: Iterable[int]) -> OutfitException | None:
     key = frozenset(item_ids)
     return next((e for e in choice.exceptions if frozenset(e.item_ids) == key), None)
+
+
+def weather_need_kind(needs: WeatherNeeds) -> WeatherNeedKind | None:
+    """The day's weather need for ``DayNeeds`` (U3 BR-PL5; U2 BR-P2). None: no need."""
+    if not needs.outerwear_required:
+        return None
+    if needs.rain_layer_required:
+        if needs.light_layer_only:
+            return WeatherNeedKind.LIGHT_RAIN_LAYER
+        return WeatherNeedKind.RAIN_LAYER
+    return WeatherNeedKind.LIGHT_LAYER if needs.light_layer_only else WeatherNeedKind.OUTERWEAR
