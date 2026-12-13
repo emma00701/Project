@@ -68,9 +68,9 @@
 
 ### Domain (pure rules)
 
-- [ ] **Step 2: Composition, variety, formality and place mapping** (US-3.1, 3.6, 4.2, 5.5; BR-CO, BR-VA, BR-FO, BR-PN2)
+- [x] **Step 2: Composition, variety, formality and place mapping** (US-3.1, 3.6, 4.2, 5.5; BR-CO, BR-VA, BR-FO, BR-PN2)
   - `domain/composition.py` (`check_composition`, `missing_categories`, `OutfitNeeds`), `domain/variety.py` (`recently_worn`), `domain/formality.py` (`formality_issues`), `domain/places.py` (`map_place_type`).
-- [ ] **Step 3: Outfit validators** (US-3.1, 3.4, 3.6, 4.2, 8.2, 2.3; BR-AV, BR-AL, BR-DP, BR-RG3, BR-RF3 to RF5, BR-DC5)
+- [x] **Step 3: Outfit validators** (US-3.1, 3.4, 3.6, 4.2, 8.2, 2.3; BR-AV, BR-AL, BR-DP, BR-RG3, BR-RF3 to RF5, BR-DC5)
   - `domain/outfit_checks.py`: `daily_validator`, `occasion_validator(refine)`, exception matching, the alternative rule, the hard Regenerate rule, and the derived fields (`missing`, `below_dress_code`).
   - Tests for Steps 2 and 3:
     - example tests for all 13 worked examples;
