@@ -1726,3 +1726,17 @@ Do not mark Code Generation complete or proceed beyond the approval checkpoint w
 **Context**: CONSTRUCTION - U3 Code Generation Part 2, waiting at Step 21 for explicit go-ahead
 
 ---
+
+## U3 Code Generation - Step 21 Browser Checks Requested
+**Timestamp**: 2026-12-13T03:31:30Z
+**User Input**: "Let's do browser checks first.
+
+Push the current commits to the U3 branch (no PR or merge), keep port 8000 Private, and start with `TZ=America/New_York`.
+
+Guide me through J1, J2, J4, K2, K3, M, and Privacy Notice v2.
+
+Don't run live AI tests or spend OpenAI credits yet. Record results as I confirm them. Stop before Code Generation approval."
+**AI Response**: "Pushing branch u3-daily-occasion-refine only (no PR, no merge), starting the app with TZ=America/New_York with port 8000 Private, and guiding the browser checks. Live AI test modules are not run. Results are recorded only as Katherine Yang confirms them."
+**Context**: CONSTRUCTION - U3 Code Generation Step 21 (browser checks); Code Generation not complete
+
+---
