@@ -104,9 +104,9 @@
 
 ### Storage
 
-- [ ] **Step 7: PlanRepository** (US-3.3, 4.4, 1.6; BR-PL, BR-DL6; NFR design sections 4 and 5)
+- [x] **Step 7: PlanRepository** (US-3.3, 4.4, 1.6; BR-PL, BR-DL6; NFR design sections 4 and 5)
   - `db/plans.py`: JSON content with format version, `plan_items` and `plan_needs` index tables, one transaction per save, upsert by date keeping the ID, `UnreadablePlan`, `is_item_used`, `upcoming_needs`, occasion list order.
-- [ ] **Step 8: Storage tests** (US-3.3, 4.4)
+- [x] **Step 8: Storage tests** (US-3.3, 4.4)
   - Round trips; saving twice equals once; replace leaves only the new plan.
   - A stateful test for `PlanUsage`, and an oracle test for `upcoming_needs`.
   - An unreadable plan never crashes and lists still show its date and title.
