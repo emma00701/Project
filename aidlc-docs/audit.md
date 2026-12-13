@@ -1740,3 +1740,65 @@ Don't run live AI tests or spend OpenAI credits yet. Record results as I confirm
 **Context**: CONSTRUCTION - U3 Code Generation Step 21 (browser checks); Code Generation not complete
 
 ---
+
+## U3 Code Generation - Step 21 Browser Check Limits
+**Timestamp**: 2026-12-13T03:33:38Z
+**User Input**: "Complete the Privacy Notice v2 check first. After I confirm acceptance, proceed with the browser tests using a maximum of 10 OpenAI calls.
+
+Don't run the larger live test modules. If more than 10 calls are needed, stop and ask me.
+
+For J2, keep `TZ=America/New_York`. Don't switch to Tokyo just to simulate the next day; use a controlled clock if available, otherwise leave that check pending."
+**AI Response**: "Recorded: Privacy Notice v2 first; then browser checks with at most 10 OpenAI calls, counted from the server log; stop and ask before an 11th. Live test modules are not run. TZ stays America/New_York; J2's next-morning step uses a controlled clock only if the app has one, otherwise it stays pending."
+**Context**: CONSTRUCTION - U3 Code Generation Step 21 (browser checks)
+
+---
+
+## U3 Code Generation - Browser Check: Privacy Notice v2
+**Timestamp**: 2026-12-13T03:37:01Z
+**User Input**: "Everything worked. 
+
+Please record this and guide me through the next browser check. Keep the 10-call limit."
+**AI Response**: "Recorded Privacy Notice v2 as passed, confirmed by Katherine Yang, in code/browser-check-results.md. OpenAI requests used: 0 of 10. Found the data/ closet empty and no profile, so J1 starts with a setup that needs no OpenAI calls (items added by hand, profile saved)."
+**Context**: CONSTRUCTION - U3 Code Generation Step 21 (browser checks)
+
+---
+
+## U3 Code Generation - Browser Check: J1 and M
+**Timestamp**: 2026-12-13T03:47:34Z
+**User Input**: "J1 results:
+1. Today page loaded correctly.
+2. Outfit generation succeeded.
+3. Weather, both outfit options, item descriptions and explanations all displayed correctly.
+4. Like updated without a page refresh. Passed.
+5. I wore this worked; it displayed \"Worn today\" after reloading.
+
+No errors."
+**AI Response**: "Recorded J1 as passed and the carried-over U2 check M as passed, confirmed by Katherine Yang, in code/browser-check-results.md. Noted that the busy state was not reported separately. OpenAI requests used: 1 of 10 (one daily request, no retry). The saved plan has no to-buy gaps, so K3 can be checked next on /gaps with no AI call."
+**Context**: CONSTRUCTION - U3 Code Generation Step 21 (browser checks)
+
+---
+
+## U3 Code Generation - Browser Check: K3 and J2
+**Timestamp**: 2026-12-13T03:52:09Z
+**User Input**: "K3 passed: The Gaps page showed \"Your closet covers all your upcoming plans\" with no to-buy cards.
+
+J2 passed:
+- Tomorrow's outfit generated successfully.
+- Weather and forecast timestamp displayed correctly.
+- No \"I wore this\" button.
+- Switching back to Today preserved the original outfit and \"Worn today\" status.
+- Returning to Tomorrow showed the same saved outfit without regenerating.
+
+No visible errors. Please record the results and verify the OpenAI request count."
+**AI Response**: "Recorded K3 (carried over from U2) and J2 as passed, confirmed by Katherine Yang. J2's next-morning step stays pending (no controlled clock; TZ kept America/New_York). Verified from the server log: 2 OpenAI requests in total, both ok on the first attempt; reopening Today and Tomorrow made no AI request and today's plan was not changed. 8 of 10 remain."
+**Context**: CONSTRUCTION - U3 Code Generation Step 21 (browser checks)
+
+---
+
+## U3 Code Generation - Browser Check: J4 and K2
+**Timestamp**: 2026-12-13T03:56:41Z
+**User Input**: "J4 and K2 passed, please record and verify the request count"
+**AI Response**: "Recorded J4 and K2 (carried over from U2) as passed, confirmed by Katherine Yang. Verified from the server log: 5 OpenAI requests in total (daily, daily for tomorrow, parse_event, occasion, refine_occasion), each ok on the first attempt with no validator retry; 5 of the 10 allowed remain unused. Read-only check of the saved occasion plan agrees: curated black_tie guidance, place of worship matched, below dress code, 2 to-buy cards, refined once. All browser checks are done except J2's next-morning step, which stays pending. Live test modules not run. Code Generation not marked complete."
+**Context**: CONSTRUCTION - U3 Code Generation Step 21 (browser checks done; J2 next morning pending)
+
+---
