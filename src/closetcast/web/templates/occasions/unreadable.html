@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ saved.title or "Event" }}</h1>
+<p class="notice" data-testid="plan-unreadable">This saved plan can't be read. Plan the event again to get a new outfit.</p>
+<p><a href="/occasions" class="pill" data-testid="plan-back-link">All events</a></p>
+{% endblock %}

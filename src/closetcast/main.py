@@ -18,7 +18,16 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from closetcast.api.errors import ErrorResponder
-from closetcast.api.routes import closet, gaps, health, jobs, profile, ratings
+from closetcast.api.routes import (
+    closet,
+    gaps,
+    health,
+    jobs,
+    occasions,
+    outfits,
+    profile,
+    ratings,
+)
 from closetcast.config import BIND_HOST, Settings, SettingsError, load_settings
 from closetcast.container import AppContainer, Overrides, build_container
 from closetcast.domain.errors import ClosetCastError
@@ -34,8 +43,10 @@ from closetcast.security.middleware import (
 )
 from closetcast.web.routes.closet import build_closet_router
 from closetcast.web.routes.gaps import build_gaps_router
+from closetcast.web.routes.occasions import build_occasions_router
 from closetcast.web.routes.pages import add_placeholders, build_router
 from closetcast.web.routes.profile import build_profile_router
+from closetcast.web.routes.today import build_today_router
 from closetcast.web.templating import STATIC_DIR, TemplateErrorRenderer, build_templates
 
 logger = logging.getLogger("closetcast")
@@ -54,7 +65,15 @@ def add_closet_profile_gaps(app: FastAPI, container: AppContainer) -> None:
         container.body_limits.set("POST", path, PHOTO_BATCH_BODY_LIMIT)
 
 
-EXTENSIONS: list[Extension] = [add_closet_profile_gaps]
+def add_daily_occasions(app: FastAPI, container: AppContainer) -> None:
+    """U3 routes. They replace the ``/today`` and ``/occasions`` placeholders."""
+    for router in (outfits.router, occasions.router):
+        app.include_router(router)
+    for build in (build_today_router, build_occasions_router):
+        app.include_router(build(app.state.templates))
+
+
+EXTENSIONS: list[Extension] = [add_closet_profile_gaps, add_daily_occasions]
 
 
 def create_app(

@@ -1,0 +1,37 @@
+{
+  "generic_label": "General guidance (place not identified)",
+  "entries": [
+    {
+      "place_type": "place_of_worship", "label": "Place of worship",
+      "recommendation": "Modest attire is often expected, such as covered shoulders and knees; rules vary by venue and tradition. Check the venue's own rules."
+    },
+    {
+      "place_type": "restaurant_bar", "label": "Restaurant or bar",
+      "recommendation": "Smart casual is usually a safe choice; upscale places often expect more. Check the venue's own rules."
+    },
+    {
+      "place_type": "museum_gallery", "label": "Museum or gallery",
+      "recommendation": "Comfortable shoes are recommended for a lot of standing and walking. Check the venue's own rules."
+    },
+    {
+      "place_type": "theater_concert", "label": "Theater or concert hall",
+      "recommendation": "Smart casual is usually appropriate. Check the venue's own rules."
+    },
+    {
+      "place_type": "beach", "label": "Beach",
+      "recommendation": "Swimwear and sandals are usually fine on the beach itself. Check the venue's own rules."
+    },
+    {
+      "place_type": "park_outdoors", "label": "Park or outdoors",
+      "recommendation": "Comfortable, sturdy shoes are recommended. Check the venue's own rules."
+    },
+    {
+      "place_type": "office_government", "label": "Office or government building",
+      "recommendation": "Business casual is usually appropriate. Check the venue's own rules."
+    },
+    {
+      "place_type": "other", "label": "Other",
+      "recommendation": "Dress for the activity and the weather. Check the venue's own rules."
+    }
+  ]
+}

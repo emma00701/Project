@@ -80,10 +80,30 @@ Open <http://127.0.0.1:8000> (or the port set in `PORT`). Invalid settings stop 
 | **Closet** (`/closet`) | Upload up to 20 photos at once and have them tagged; review and edit tags; add items by hand; filter; delete | Only for tagging photos |
 | **Profile** (`/profile`) | Home city, temperature sensitivity, units, styles, colors, colors to avoid, comfort rules | No |
 | **Gaps** (`/gaps`) | What to buy for upcoming plans, most useful first, with web search links | No |
+| **Today** (`/today`) | An outfit for today or tomorrow from your closet and the forecast, with an alternative; optional plans text and another city (this time only); Regenerate; "Change this outfit"; rate; "I wore this" (today only) | Yes, to plan; saved outfits open without AI |
+| **Occasions** (`/occasions`) | Describe an event, check the details the AI read, then get one outfit with dress-code guidance (18 curated guides, or labeled low-confidence guidance), recommendations for the venue, and to-buy cards; refine it later | Yes, to read and plan; saved plans open without AI |
 
-Daily outfits, occasions and trips are still being built (U3 and U4). Until they save plans, the gaps page has nothing to compare and says so.
+Trips are still being built (U4). The gaps page uses the to-buy needs of your saved daily and occasion plans.
 
-Before the first photo upload, the app shows what is sent to OpenAI and asks you to accept it.
+Before the first AI request, the app shows what is sent to OpenAI and other services and asks you to accept it. The notice changed (version 2) when venue lookups were added, so it is shown again once.
+
+### External services
+
+| Service | Used for | What is sent |
+| --- | --- | --- |
+| OpenAI | Photo tagging, outfits, reading event descriptions | See the privacy notice: tags, closet descriptions, profile, plans text, event details. No photos are sent for outfits |
+| [Open-Meteo](https://open-meteo.com) | City lookup, forecasts, typical weather | City names and coordinates |
+| [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org) | Identifying an event's venue (for example a place of worship) | The venue name and city you enter. At most 1 request a second, results cached |
+
+If Nominatim is unavailable, the plan still goes ahead with general guidance labeled "General guidance (place not identified)".
+
+### Dates and timezone (interim)
+
+"Today" is the date on the computer running ClosetCast. GitHub Codespaces runs in UTC, so in a codespace start the app with your timezone until the reviewed timezone setting is merged:
+
+```bash
+TZ=America/New_York uv run closetcast
+```
 
 ### Develop without an OpenAI key (Ollama)
 
@@ -136,10 +156,24 @@ Tests use a fake LLM and fake HTTP: they need no key and make no network calls.
 Makes a few small real calls to OpenAI and Open-Meteo with the key in your `.env` (cost: a few cents). Never run in CI.
 
 ```bash
-RUN_LIVE_TESTS=1 uv run pytest -m live tests/live
+RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_smoke.py
 ```
 
 It prints the latency of each check and writes `data/live-smoke-results.json` (check names, outcomes, latency and model names only; no key, prompt or response content).
+
+Run each live module on purpose, by name: `pytest -m live tests/live` runs all of them, including the U3 modules below, which make many more AI calls.
+
+### U3 live checks (Checkpoint 3)
+
+Real OpenAI calls with the key in your `.env`; weather and Nominatim are faked, and the closet and profile are synthetic. Never run in CI. Add `-s` to see the printed results.
+
+| Command | What it runs | OpenAI calls |
+| --- | --- | --- |
+| `RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u3_timing.py -s` | 5 runs each of daily outfit, refinement, event parsing and occasion plan; medians and token counts | About 20 to 35 |
+| `RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u3_scenarios.py -s` | The 20 weather situations (0 saved outfits may break a weather rule) and 8 scenarios for a teammate to judge | About 30 to 60 |
+| `RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u3_places_live.py` | One real Nominatim lookup of the Sagrada Família | None |
+
+They print item IDs, codes, timings and token counts only, never prompts or response text.
 
 ### Tagging accuracy check
 
@@ -181,11 +215,14 @@ pyproject.toml, uv.lock    # Project metadata and locked dependencies
 .github/workflows/ci.yml   # Quality gate and dependency audit
 src/closetcast/            # Application code
   domain/                  # Pure models and rules (no I/O)
+  knowledge/               # Curated dress-code guide and place recommendations (JSON, checked at startup)
   db/                      # SQLite tables and repositories
-  tools/                   # Geocoding, weather, photo tagging, closet search, style profile, search links
+  tools/                   # Geocoding, weather, photo tagging, closet search, style profile, search links,
+                           # dress-code guidance, venue lookup, event parsing
   agent/                   # LLM client, agent engine, tool registry, use cases, prompts
   jobs/                    # Background job runner
-  services/                # Closet, tagging, profile, gaps, AI status, privacy notice, health, context builder
+  services/                # Closet, tagging, profile, gaps, AI status, privacy notice, health, context builder,
+                           # daily outfits, occasions, refinement
   security/                # Middleware and upload handling
   api/                     # JSON routes and error responses
   web/                     # Page routes, templates, static files

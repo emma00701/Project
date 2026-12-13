@@ -5,6 +5,7 @@ Later units add their repositories, tools, use cases, job handlers and services 
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -12,6 +13,7 @@ import httpx
 
 from closetcast.agent.engine import AgentEngine
 from closetcast.agent.llm import LLMClient, OpenAILLMClient
+from closetcast.agent.prompts.u3 import U3_USE_CASES
 from closetcast.agent.tools_registry import ToolRegistry
 from closetcast.agent.usecases import UseCaseRegistry
 from closetcast.config import Settings
@@ -19,30 +21,44 @@ from closetcast.db.cache import CacheRepository
 from closetcast.db.closet import ClosetRepository
 from closetcast.db.jobs import JobRepository
 from closetcast.db.photos import PhotoFiles, PhotoRepository
+from closetcast.db.plans import PlanRepository
 from closetcast.db.profile import ProfileRepository
 from closetcast.db.session import Database
+from closetcast.db.worn_log import WornLog
 from closetcast.domain.clock import Clock, RandomSource, SystemClock, SystemRandom
 from closetcast.domain.models import ClosetFilters, JobType
 from closetcast.jobs.runner import JobRunner
+from closetcast.knowledge.loader import Knowledge, load_knowledge
 from closetcast.security.middleware import BodyLimits
 from closetcast.services.ai_status import AIStatusService
 from closetcast.services.closet import ClosetService
 from closetcast.services.closet_cleanup import ClosetCleanup
 from closetcast.services.context_builder import ContextBuilder
+from closetcast.services.daily import DailyOutfitService
 from closetcast.services.deadline import Deadline
 from closetcast.services.gaps import GapService
 from closetcast.services.health import HealthService
+from closetcast.services.occasion import OccasionService
 from closetcast.services.plan_sources import PlanSources
 from closetcast.services.privacy import PrivacyService
 from closetcast.services.profile import ProfileService
+from closetcast.services.refinement import RefinementService
 from closetcast.services.tagging import TaggingService, TagPhotoPayload
+from closetcast.services.u3_context import U3Context
 from closetcast.tools.closet_search import (
     SEARCH_CLOSET_DESCRIPTION,
     ClosetSearch,
     make_closet_search_tool,
 )
+from closetcast.tools.dress_codes import TOOL_DESCRIPTION as DRESS_CODE_DESCRIPTION
+from closetcast.tools.dress_codes import TOOL_NAME as DRESS_CODE_TOOL
+from closetcast.tools.dress_codes import DressCodeArgs, make_dress_code_tool
 from closetcast.tools.geocoding import Geocoder
-from closetcast.tools.http import Sleep, create_http_client
+from closetcast.tools.http import MinIntervalLimiter, Sleep, create_http_client
+from closetcast.tools.parsing import EventParser
+from closetcast.tools.places import NOMINATIM_INTERVAL_S, PlaceArgs, PlaceLookup, make_place_tool
+from closetcast.tools.places import TOOL_DESCRIPTION as PLACE_DESCRIPTION
+from closetcast.tools.places import TOOL_NAME as PLACE_TOOL
 from closetcast.tools.style_profile import (
     GET_STYLE_PROFILE_DESCRIPTION,
     GetStyleProfileArgs,
@@ -99,6 +115,13 @@ class AppContainer:
     profile: ProfileService
     gaps: GapService
     closet_cleanup: ClosetCleanup
+    # U3
+    knowledge: Knowledge
+    plan_store: PlanRepository  # registered in ``plans`` as a PlanUsage and PlanNeedsSource
+    places: PlaceLookup
+    daily: DailyOutfitService
+    occasions: OccasionService
+    refinement: RefinementService
 
     async def aclose(self) -> None:
         """Shutdown steps 3 and 4 (logical-components 2)."""
@@ -169,6 +192,40 @@ def build_container(settings: Settings, overrides: Overrides | None = None) -> A
     closet = ClosetService(
         closet_items, photos, photo_files, jobs, runner, privacy, ai_status, plans
     )
+    engine = AgentEngine(llm, tools)
+    context_builder = ContextBuilder(geocoder, weather, clock, closet_search, style_profile)
+    deadline = Deadline(settings.ai_request_deadline_s)
+    profile = ProfileService(profiles, closet_items, geocoder, clock)
+    gaps = GapService(closet_items, plans, clock)
+
+    # U3: daily, occasion and refinement (U3 logical-components 2a and 4)
+    knowledge = load_knowledge()  # a broken content file stops startup (BR-DC1)
+    plan_store = PlanRepository(db, clock)
+    plans.add_usage(plan_store)
+    plans.add_needs(plan_store)
+    nominatim = MinIntervalLimiter(NOMINATIM_INTERVAL_S, clock, o.sleep or asyncio.sleep)
+    places = PlaceLookup(http, cache, nominatim)  # U4 uses the same limiter
+    tools.register(
+        DRESS_CODE_TOOL, DressCodeArgs, make_dress_code_tool(knowledge), DRESS_CODE_DESCRIPTION
+    )
+    tools.register(PLACE_TOOL, PlaceArgs, make_place_tool(places), PLACE_DESCRIPTION)
+    for config in U3_USE_CASES:
+        use_cases.add(config)  # no agent tools (U3 business-logic-model 1)
+    worn = WornLog(db)
+    u3_context = U3Context(context_builder, profile, profiles, worn, privacy, ai_status, clock)
+    daily = DailyOutfitService(u3_context, engine, plan_store, gaps, profile, worn, deadline, clock)
+    occasions = OccasionService(
+        u3_context,
+        engine,
+        EventParser(llm),
+        places,
+        knowledge,
+        plan_store,
+        gaps,
+        deadline,
+        clock,
+    )
+    refinement = RefinementService(u3_context, engine, plan_store, gaps, daily, deadline, clock)
 
     return AppContainer(
         settings=settings,
@@ -183,19 +240,25 @@ def build_container(settings: Settings, overrides: Overrides | None = None) -> A
         llm=llm,
         tools=tools,
         use_cases=use_cases,
-        engine=AgentEngine(llm, tools),
+        engine=engine,
         geocoder=geocoder,
         weather=weather,
-        context_builder=ContextBuilder(geocoder, weather, clock, closet_search, style_profile),
+        context_builder=context_builder,
         privacy=privacy,
-        deadline=Deadline(settings.ai_request_deadline_s),
+        deadline=deadline,
         runner=runner,
         health=HealthService(db, jobs, settings.llm_configured, lambda: runner.running),
         body_limits=BodyLimits(),
         plans=plans,
         closet=closet,
         closet_search=closet_search,
-        profile=ProfileService(profiles, closet_items, geocoder, clock),
-        gaps=GapService(closet_items, plans, clock),
+        profile=profile,
+        gaps=gaps,
         closet_cleanup=ClosetCleanup(photos, photo_files, closet.enqueue_tagging, clock),
+        knowledge=knowledge,
+        plan_store=plan_store,
+        places=places,
+        daily=daily,
+        occasions=occasions,
+        refinement=refinement,
     )

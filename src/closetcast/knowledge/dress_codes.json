@@ -1,0 +1,130 @@
+{
+  "entries": [
+    {
+      "type": "white_tie", "name": "White tie", "level": 5,
+      "expected": ["Tailcoat with white bow tie, or a floor-length evening gown", "Formal dress shoes"],
+      "avoid": ["Business suits", "Short or casual dresses", "Casual shoes"],
+      "notes": "The most formal dress code, usually for state dinners, balls and gala evenings.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "black_tie", "name": "Black tie", "level": 5,
+      "expected": ["Tuxedo or dinner jacket with a bow tie, or a long evening gown", "Formal dress shoes"],
+      "avoid": ["Business suits", "Casual fabrics", "Sneakers"],
+      "notes": "Formal evening wear, common at galas and evening weddings.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "black_tie_optional", "name": "Black tie optional", "level": 5,
+      "expected": ["Tuxedo, or a dark suit with a tie", "Evening gown or elegant cocktail dress", "Formal shoes"],
+      "avoid": ["Casual wear", "Light-colored daytime suits", "Sneakers"],
+      "notes": "A tuxedo is welcome but a dark formal suit is fine.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "formal_evening", "name": "Formal / evening", "level": 5,
+      "expected": ["Dark suit and tie, or a long or elegant evening dress", "Formal shoes"],
+      "avoid": ["Casual fabrics such as denim", "Sneakers"],
+      "notes": "Dress up as for an evening celebration.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "cocktail", "name": "Cocktail", "level": 4,
+      "expected": ["Suit, or a blazer with dress trousers", "Knee-length or midi dress", "Dress shoes or heels"],
+      "avoid": ["Jeans", "T-shirts", "Sneakers"],
+      "notes": "Smart and festive, less formal than black tie.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "semi_formal", "name": "Semi-formal", "level": 4,
+      "expected": ["Suit or blazer with dress trousers", "Dress or smart separates", "Dress shoes"],
+      "avoid": ["Jeans", "Athletic wear", "Sneakers"],
+      "notes": "Between business and cocktail; darker colors suit evening events.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "business_formal", "name": "Business formal", "level": 4,
+      "expected": ["Matching suit, with a tie if you wear one", "Tailored dress or skirt suit", "Polished closed-toe shoes"],
+      "avoid": ["Casual fabrics", "Sneakers", "Bright or loud patterns"],
+      "notes": "Conservative office attire for important meetings and formal workplaces.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "business_casual", "name": "Business casual", "level": 3,
+      "expected": ["Collared shirt, blouse or fine knit", "Chinos, dress trousers or a knee-length skirt", "Loafers, flats or clean leather shoes"],
+      "avoid": ["Ripped jeans", "T-shirts with graphics", "Flip-flops"],
+      "notes": "Polished but relaxed; a blazer is optional.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "smart_casual", "name": "Smart casual", "level": 3,
+      "expected": ["Neat top or shirt", "Dark jeans, chinos or a casual dress", "Clean shoes such as loafers or neat sneakers"],
+      "avoid": ["Athletic wear", "Worn or ripped clothes"],
+      "notes": "Casual pieces worn neatly; a blazer is optional.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "casual", "name": "Casual", "level": 2,
+      "expected": ["Comfortable everyday clothes such as jeans and a t-shirt", "Comfortable shoes"],
+      "avoid": ["Clothes that are stained or damaged"],
+      "notes": "Relaxed; dress for comfort and the weather.",
+      "jacket_allowed": false
+    },
+    {
+      "type": "wedding_guest", "name": "Wedding guest (no dress code stated)", "level": 4,
+      "expected": ["Suit, or a blazer with dress trousers", "Cocktail or midi dress", "Dress shoes or heels"],
+      "avoid": ["White or ivory outfits", "Jeans", "Sneakers"],
+      "notes": "Without a stated dress code, dress as for a cocktail event and avoid white.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "garden_party", "name": "Garden or outdoor party", "level": 3,
+      "expected": ["Light, breathable fabrics", "Sundress, or chinos with a neat shirt", "Shoes suited to grass or uneven ground, such as block heels, flats or loafers"],
+      "avoid": ["Stiletto heels", "Heavy dark fabrics in warm weather"],
+      "notes": "Smart but relaxed; plan for sun, grass and changing weather.",
+      "jacket_allowed": false
+    },
+    {
+      "type": "funeral", "name": "Funeral or memorial", "level": 4,
+      "expected": ["Dark, muted colors such as black, navy or grey", "Suit, or a simple dress or dark separates", "Closed, polished shoes"],
+      "avoid": ["Bright colors and loud patterns", "Casual wear"],
+      "notes": "Respectful and understated. Follow any wishes the family has shared.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "job_interview", "name": "Job interview", "level": 4,
+      "expected": ["Suit, or a blazer with dress trousers or a skirt", "Simple, well-fitting pieces", "Polished closed-toe shoes"],
+      "avoid": ["Casual wear", "Strong patterns", "Worn shoes"],
+      "notes": "Dress slightly more formally than the people who work there.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "religious_service", "name": "Religious service", "level": 3,
+      "expected": ["Neat, smart casual clothes", "Clean, comfortable shoes"],
+      "avoid": ["Beachwear", "Athletic wear"],
+      "notes": "Modest attire may be appropriate depending on the venue and religious tradition. Follow the venue's own guidance.",
+      "jacket_allowed": false
+    },
+    {
+      "type": "graduation", "name": "Graduation ceremony", "level": 3,
+      "expected": ["Smart casual or business casual clothes", "Comfortable shoes for standing and walking"],
+      "avoid": ["Athletic wear", "Shoes you can't walk in"],
+      "notes": "Ceremonies can be long and partly outdoors; dress for the weather.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "theater_concert", "name": "Theater, opera or concert", "level": 3,
+      "expected": ["Smart casual clothes", "Dressier clothes for opening nights or the opera"],
+      "avoid": ["Athletic wear", "Large hats that block the view"],
+      "notes": "Most performances are smart casual.",
+      "jacket_allowed": true
+    },
+    {
+      "type": "beach_resort", "name": "Beach or resort", "level": 2,
+      "expected": ["Light, breathable fabrics", "Sandals or other open shoes"],
+      "avoid": ["Heavy fabrics", "Formal shoes"],
+      "notes": "Relaxed; resort restaurants may ask for a cover-up or smarter clothes in the evening.",
+      "jacket_allowed": false
+    }
+  ]
+}

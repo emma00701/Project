@@ -9,6 +9,12 @@
 <p>OpenAI's handling of API data is described in its
   <a href="https://openai.com/policies/" rel="noopener noreferrer" data-testid="privacy-openai-policy-link">policies</a>.
   Features that don't use AI (browsing your closet, editing items and your profile, viewing saved plans) send nothing.</p>
+{% if notice.other_services %}
+<p>Some features also use other services:</p>
+<ul data-testid="privacy-other-services">
+  {% for item in notice.other_services %}<li>{{ item }}</li>{% endfor %}
+</ul>
+{% endif %}
 <p><small>Notice version {{ notice.version }}</small></p>
 {% if acknowledgement %}
 <p data-testid="privacy-accepted-text">You accepted this notice on {{ acknowledgement.acknowledged_at.day }} {{ acknowledgement.acknowledged_at.strftime("%B %Y") }}.</p>

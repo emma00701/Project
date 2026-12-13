@@ -28,7 +28,7 @@ class Clock(Protocol):
 | Method | Input | Output | Notes |
 | --- | --- | --- | --- |
 | `AgentEngine.run(config, context, user_data, validator)` | `UseCaseConfig`, pre-gathered `PlanningContext`, delimited user text, `validator: Callable[[T], list[str]]` supplied by the service (updated 2026-12-11, U1 FD Q4) | `AgentResult[T]` (`output: T`, `partial: bool`, `note: str \| None`, `tool_calls: int`, `validation_retry_used: bool`) | Enforces the 8-call cap; user data never goes into the system prompt; on validator problems, one corrective turn with tools disabled, then `LLM_OUTPUT_INVALID` |
-| `UseCaseConfig` (dataclass) | `name`, `system_prompt`, `allowed_tools`, `output_schema`, `model_role` | — | Configs: `DAILY`, `OCCASION`, `TRIP`, `REFINE` (`GAP_DETAILS` removed; gap text uses templates) (updated 2026-12-12, U2 Functional Design) |
+| `UseCaseConfig` (dataclass) | `name`, `system_prompt`, `allowed_tools`, `output_schema`, `model_role` | — | Configs: `DAILY`, `OCCASION`, `TRIP`, `REFINE` (`GAP_DETAILS` removed; gap text uses templates) (updated 2026-12-12, U2 Functional Design). `REFINE` is one config per plan kind, because a config has one output shape: `refine_daily`, `refine_occasion` (U3), `refine_trip` (U4) (updated 2026-12-12, U3 Functional Design) |
 
 ## C7 Tool Registry
 
@@ -38,7 +38,7 @@ class Clock(Protocol):
 | `declarations(names)` *(sync)* | allowed tool names | `list[ToolDeclaration]` |
 | `execute(name, raw_args)` | name + raw JSON from the LLM | `ToolResult` (ok data or structured error); rejects unknown tools and invalid arguments |
 
-**Agent-visible tools (all read-only)**: `search_closet`, `get_style_profile`, `get_dress_code_guidance`, `get_weather`, `lookup_place`. `geocode`, `optimize_packing` and `build_search_link` are called by services, not exposed to the agent (AD-1, AD-7). Functional Design may adjust the agent-visible subset per use case.
+**Agent-visible tools (all read-only)**: `search_closet`, `get_style_profile`, `get_dress_code_guidance`, `get_weather`, `lookup_place`. `geocode`, `optimize_packing` and `build_search_link` are called by services, not exposed to the agent (AD-1, AD-7). Functional Design may adjust the agent-visible subset per use case. U3 (updated 2026-12-12, U3 Functional Design review): `daily`, `occasion`, `refine_daily` and `refine_occasion` have **no** agent tools (empty `allowed_tools`), because code puts the whole ranked closet, profile summary, weather, guidance and place norms in the context. U3 calls `get_dress_code_guidance` and `lookup_place` from code. All the tools stay registered for U4.
 
 ## C9 Tools
 
@@ -48,7 +48,7 @@ class Clock(Protocol):
 | `get_weather(location, day, today)` | `GeoLocation`, `date`, `date` | `DailyWeather` (`source`: forecast \| historical_average) | `WEATHER_UNAVAILABLE` |
 | `get_forecast(...)` / `get_typical_weather(...)` | as above | `DailyWeather` | used by `get_weather` |
 | `lookup_place(name, city)` | `str`, `str` | `PlaceInfo` (place_type, confidence) or `None` | never raises on not-found; `PLACES_UNAVAILABLE` on failure |
-| `get_dress_code_guidance(event_or_venue_type)` | `str` | `DressCodeGuidance` (`source`: curated \| llm_low_confidence) | — |
+| `get_dress_code_guidance(event_or_venue_type)` | `str` | `DressCodeGuidance` (`source`: curated \| llm_low_confidence) | Updated 2026-12-12, U3 Functional Design: the tool returns curated guidance for one of the 18 guide types, or nothing. Low-confidence guidance is produced in the `occasion` agent's output, not by this tool. |
 | `search_closet(filters)` | `ClosetFilters` | `ClosetSearchResult` (ranked items, at most 10 per category, plus disliked pairs) (updated 2026-12-12, U2 Functional Design) | `CLOSET_EMPTY` |
 | `get_style_profile()` | — | `StyleProfileView` (profile + ratings summary) | `PROFILE_MISSING` |
 | `optimize_packing(plan, luggage, rewear_rules)` | `TripPlan`, `LuggageSize`, `RewearRules` | `PackingResult` | — |

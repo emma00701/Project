@@ -8,9 +8,17 @@ from closetcast.domain.privacy import NOTICE, safe_next
 
 
 def test_notice_version_and_items() -> None:
-    assert NOTICE.version == 1
+    assert NOTICE.version == 2  # U3-S7: version 2 adds the OpenStreetMap line
     assert len(NOTICE.items_sent) == 6
     assert any("photos" in text for text in NOTICE.items_sent)
+
+
+def test_notice_names_openstreetmap_for_venues() -> None:
+    """U3-S7: venue lookups are disclosed before any can happen."""
+    assert NOTICE.other_services == (
+        "Venue names you enter for events, with their city, are looked up on "
+        "OpenStreetMap (Nominatim).",
+    )
 
 
 @pytest.mark.parametrize("path", ["/", "/closet", "/trips/3?tab=days", "/a/b#c"])

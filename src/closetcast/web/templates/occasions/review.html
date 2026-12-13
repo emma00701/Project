@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "u3/macros.html" as u3 %}
+{% macro text_field(name, label, hint, required=False, max=100, autocomplete="off") %}
+<label for="review-{{ name }}">{{ label }}{% if not required %} (optional){% endif %}</label>
+<input type="text" id="review-{{ name }}" name="{{ name }}" maxlength="{{ max }}" value="{{ values.get(name) or '' }}"{% if required %} required{% endif %} autocomplete="{{ autocomplete }}"{{ u3.described(errors, name, "review") }} data-testid="review-{{ name | replace('_', '-') }}-input">
+<small id="review-{{ name }}-hint">{{ hint }}</small>
+{{ u3.field_error(errors, name, "review") }}
+{% endmacro %}
+{% block content %}
+<script src="/static/u3.js" defer></script>
+<h1>Check the event details</h1>
+<p class="lead">Correct anything that's wrong, then plan your outfit.</p>
+{% if setup_link %}<p><a href="{{ setup_link[0] }}" class="pill" data-testid="review-setup-link">{{ setup_link[1] }}</a></p>{% endif %}
+<form method="post" action="/occasions" class="panel" data-busy="Planning your outfit…" data-testid="review-form">
+  <input type="hidden" name="description" value="{{ values.get('description') or '' }}">
+  {{ text_field("title", "Event name", "Up to 100 characters.", required=True) }}
+  <label for="review-event_date">Date</label>
+  <input type="date" id="review-event_date" name="event_date" min="{{ today }}" required value="{{ values.get('event_date') or '' }}"{{ u3.described(errors, "event_date", "review") }} data-testid="review-event-date-input">
+  <small id="review-event_date-hint">Today or later.</small>
+  {{ u3.field_error(errors, "event_date", "review") }}
+  {{ text_field("city", "City", "Leave empty for your home city" ~ (" (" ~ home_city ~ ")" if home_city else "") ~ ".", autocomplete="address-level2") }}
+  {{ text_field("venue", "Venue", "A venue name is looked up on OpenStreetMap for place recommendations.") }}
+  {{ text_field("dress_code", "Dress code", "As written on the invitation, if there is one.") }}
+  <fieldset data-testid="review-setting-choices">
+    <legend>Setting</legend>
+    <div class="chips">
+      {% for value, words in settings %}
+      <label class="chip" for="review-setting-{{ value }}"><input type="radio" id="review-setting-{{ value }}" name="setting" value="{{ value }}"{% if (values.get("setting") or "unknown") == value %} checked{% endif %} data-testid="review-setting-{{ value }}-radio">{{ words }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <label for="review-guide_type">Dress-code guide</label>
+  <select id="review-guide_type" name="guide_type"{{ u3.described(errors, "guide_type", "review") }} data-testid="review-guide-type-select">
+    {% for value, name in guide_types %}<option value="{{ value }}"{% if values.get("guide_type") == value %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    <option value="{{ no_guide }}"{% if values.get("guide_type") in (None, "", no_guide) %} selected{% endif %}>None of these</option>
+  </select>
+  <small id="review-guide_type-hint">The guide that fits the event best.</small>
+  {{ u3.field_error(errors, "guide_type", "review") }}
+  <details data-testid="review-description-panel">
+    <summary data-testid="review-description-toggle">Your description</summary>
+    <p data-testid="review-description">{{ values.get("description") or "" }}</p>
+  </details>
+  {{ u3.ai_submit("Plan my outfit", "review-plan-button", ai_enabled) }}
+</form>
+{% if guidance %}
+{{ u3.guidance_panel(guidance, "review") }}
+{% else %}
+<p class="notice" data-testid="review-no-guide">{{ no_guide_text }}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+[
+  {
+    "place_id": 113561046,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 25025398,
+    "lat": "41.4036299",
+    "lon": "2.1743558",
+    "category": "amenity",
+    "type": "place_of_worship",
+    "place_rank": 30,
+    "importance": 0.62,
+    "addresstype": "amenity",
+    "name": "Basílica de la Sagrada Família",
+    "display_name": "Basílica de la Sagrada Família, 401, Carrer de Mallorca, la Sagrada Família, Eixample, Barcelona, Barcelonès, Barcelona, Catalunya, 08013, España",
+    "extratags": {
+      "building": "church",
+      "denomination": "catholic",
+      "religion": "christian",
+      "tourism": "attraction",
+      "wikidata": "Q48435"
+    },
+    "boundingbox": ["41.4030", "41.4042", "2.1736", "2.1751"]
+  }
+]

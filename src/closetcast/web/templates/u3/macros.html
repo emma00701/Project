@@ -1,0 +1,111 @@
+{# U3 components (FD frontend-components 2.2 to 2.6, 2.9, 2.10). No inline scripts or styles. #}
+{% from "macros.html" import rating_form, to_buy_card %}
+
+{# An AI submit button with its busy status. /static/u3.js disables the form's buttons
+   and fills the status while the request runs; without it the form still submits. #}
+{% macro ai_submit(label, testid, ai_enabled) -%}
+{% if ai_enabled %}
+<button type="submit" data-testid="{{ testid }}">{{ label }}</button>
+{% else %}
+<button type="submit" data-testid="{{ testid }}" disabled aria-describedby="ai-banner-text">{{ label }}</button>
+{% endif %}
+<p role="status" aria-live="polite" class="quiet" data-busy-status data-testid="{{ testid }}-status"></p>
+{%- endmacro %}
+
+{% macro field_error(errors, name, prefix) -%}
+{% if errors.get(name) %}<small id="{{ prefix }}-{{ name }}-error" class="field-error" data-testid="{{ prefix }}-{{ name | replace('_', '-') }}-error">{{ errors[name] }}</small>{% endif %}
+{%- endmacro %}
+
+{% macro described(errors, name, prefix, hint=True) -%}
+ aria-describedby="{% if hint %}{{ prefix }}-{{ name }}-hint{% endif %}{% if errors.get(name) %} {{ prefix }}-{{ name }}-error{% endif %}"{% if errors.get(name) %} aria-invalid="true"{% endif %}
+{%- endmacro %}
+
+{# A textarea with a character counter (FD 2.3, 2.6, 2.7). #}
+{% macro counted_textarea(prefix, name, label, max, value, errors, hint, required=False, rows=3) -%}
+<label for="{{ prefix }}-{{ name }}">{{ label }}</label>
+<textarea id="{{ prefix }}-{{ name }}" name="{{ name }}" maxlength="{{ max }}" rows="{{ rows }}"{% if required %} required{% endif %} data-counter{{ described(errors, name, prefix) }} data-testid="{{ prefix }}-{{ name | replace('_', '-') }}-input">{{ value or "" }}</textarea>
+<small id="{{ prefix }}-{{ name }}-hint">{{ hint }} <span data-counter-text>Up to {{ "{:,}".format(max) }} characters.</span></small>
+{{ field_error(errors, name, prefix) }}
+{%- endmacro %}
+
+{% macro weather_strip(weather, prefix) -%}
+<section class="panel weather-strip" aria-labelledby="{{ prefix }}-weather-heading" data-testid="{{ prefix }}-weather">
+  <h2 id="{{ prefix }}-weather-heading">Weather in <span data-testid="{{ prefix }}-weather-city">{{ weather.city }}</span>{% if weather.this_time_only %} <small>(this time only)</small>{% endif %}</h2>
+  <p><span data-testid="{{ prefix }}-weather-high">High {{ weather.high }}</span> · <span data-testid="{{ prefix }}-weather-low">Low {{ weather.low }}</span> · <span data-testid="{{ prefix }}-weather-rain">{{ weather.rain }}</span></p>
+  {% if weather.source %}<p class="quiet" data-testid="{{ prefix }}-weather-source">{{ weather.source }}</p>{% endif %}
+  {% for label in weather.labels %}<p class="weather-label" data-testid="{{ prefix }}-weather-label">{{ label }}</p>{% endfor %}
+</section>
+{%- endmacro %}
+
+{% macro outfit_card(view, next_path, prefix) -%}
+<article class="panel outfit-card" aria-labelledby="{{ prefix }}-{{ view.role }}-heading" data-testid="{{ prefix }}-outfit-{{ view.role }}">
+  <h2 id="{{ prefix }}-{{ view.role }}-heading">{{ view.heading }}</h2>
+  {% if view.incomplete_text %}<p class="badge" data-testid="{{ prefix }}-{{ view.role }}-incomplete">{{ view.incomplete_text }}</p>{% endif %}
+  {% if view.outfit.below_dress_code %}<p class="badge" data-testid="{{ prefix }}-{{ view.role }}-below-dress-code">Below the event's dress code</p>{% endif %}
+  <ul class="item-grid" data-testid="{{ prefix }}-{{ view.role }}-items">
+    {% for item in view.items %}
+    <li class="item-card" data-testid="{{ prefix }}-outfit-item" data-item-id="{{ item.id }}">
+      <span class="cutout"><img src="{{ item.photo_url or '/static/placeholder.svg' }}" alt="{{ item.description }}" loading="lazy"></span>
+      <p>{{ item.description | sentence }}{% if item.removed %} <small class="badge" data-testid="{{ prefix }}-item-removed">removed from closet</small>{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p data-testid="{{ prefix }}-{{ view.role }}-explanation">{{ view.outfit.explanation }}</p>
+  {% for reason in view.reasons %}<p class="quiet" data-testid="{{ prefix }}-{{ view.role }}-exception">{{ reason }}</p>{% endfor %}
+  {% for note in view.outfit.weather_notes %}<p class="weather-label" data-testid="{{ prefix }}-{{ view.role }}-weather-note">{{ note }}</p>{% endfor %}
+  {{ rating_form(view.item_ids, view.rating, next_path) }}
+  {% if view.worn %}
+  <p role="status" class="notice" data-testid="{{ prefix }}-{{ view.role }}-worn">Worn today</p>
+  {% elif view.can_wear %}
+  <form method="post" action="/today/worn">
+    <input type="hidden" name="role" value="{{ view.role }}">
+    <button type="submit" class="secondary" data-testid="{{ prefix }}-{{ view.role }}-worn-button">I wore this</button>
+  </form>
+  {% endif %}
+</article>
+{%- endmacro %}
+
+{# FD 2.5: after the outfit cards, never inside them (US-7.1). #}
+{% macro to_buy_section(gaps, prefix) -%}
+{% if gaps %}
+<section aria-labelledby="{{ prefix }}-to-buy-heading" data-testid="{{ prefix }}-to-buy">
+  <h2 id="{{ prefix }}-to-buy-heading">Not in your closet: to buy</h2>
+  <ol class="gap-list">
+    {% for suggestion in gaps %}<li>{{ to_buy_card(suggestion) }}</li>{% endfor %}
+  </ol>
+</section>
+{% endif %}
+{%- endmacro %}
+
+{% macro guidance_panel(guidance, prefix) -%}
+<section class="panel" aria-labelledby="{{ prefix }}-guidance-heading" data-testid="{{ prefix }}-guidance">
+  <h2 id="{{ prefix }}-guidance-heading">Dress code: {{ guidance.name }}</h2>
+  <p class="badge" data-testid="{{ prefix }}-guidance-label">{{ guidance.label }}</p>
+  <p data-testid="{{ prefix }}-guidance-level">Formality: {{ guidance.level }}</p>
+  {% if guidance.expected %}<p>Expected:</p><ul data-testid="{{ prefix }}-guidance-expected">{% for point in guidance.expected %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}
+  {% if guidance.avoid %}<p>Avoid:</p><ul data-testid="{{ prefix }}-guidance-avoid">{% for point in guidance.avoid %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}
+  {% if guidance.notes %}<p class="quiet" data-testid="{{ prefix }}-guidance-notes">{{ guidance.notes }}</p>{% endif %}
+</section>
+{%- endmacro %}
+
+{# FD 2.10: recommendations, never rules. #}
+{% macro place_panel(norms, note, prefix) -%}
+<section class="panel" aria-labelledby="{{ prefix }}-place-heading" data-testid="{{ prefix }}-place">
+  <h2 id="{{ prefix }}-place-heading">Recommendations for this place</h2>
+  <p>{% if norms.venue %}<span data-testid="{{ prefix }}-place-venue">{{ norms.venue }}</span>: {% endif %}<span class="badge" data-testid="{{ prefix }}-place-label">{{ norms.label }}</span></p>
+  <p data-testid="{{ prefix }}-place-recommendation">{{ norms.recommendation }}</p>
+  {% if note %}<p data-testid="{{ prefix }}-place-allowance">{{ note }}</p>{% endif %}
+</section>
+{%- endmacro %}
+
+{# FD 2.6: "Change this outfit". #}
+{% macro refine_form(action, prefix, values, errors, ai_enabled, open=False, hidden=None) -%}
+<details class="tool"{% if open %} open{% endif %} data-testid="{{ prefix }}-refine-panel">
+  <summary class="pill ghost" data-testid="{{ prefix }}-refine-toggle">Change this outfit</summary>
+  <form method="post" action="{{ action }}" class="panel" data-busy="Updating your outfit…" data-testid="{{ prefix }}-refine-form">
+    {% for name, value in (hidden or {}).items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    {{ counted_textarea(prefix ~ "-refine", "feedback", "What would you like to change?", 2000, values.get("feedback"), errors, "For example: casual Friday, or no tie.", required=True) }}
+    {{ ai_submit("Update outfit", prefix ~ "-refine-button", ai_enabled) }}
+  </form>
+</details>
+{%- endmacro %}

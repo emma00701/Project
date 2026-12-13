@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "u3/macros.html" as u3 %}
+{% macro rows(summaries, kind) %}
+<ul class="plan-list" data-testid="occasions-{{ kind }}-list">
+  {% for s in summaries %}
+  <li{% if kind == "past" %} class="quiet"{% endif %}>
+    <a href="/occasions/{{ s.id }}" data-testid="occasions-plan-link">{{ s.title }}</a>
+    <span data-testid="occasions-plan-date">{{ s.event_date.strftime("%a %b ") ~ s.event_date.day ~ s.event_date.strftime(", %Y") }}</span>
+    {% if s.city %}· <span>{{ s.city }}</span>{% endif %}
+    {% if s.guidance_name %}· <span>{{ s.guidance_name }}</span>{% endif %}
+    {% if not s.readable %}· <small>can't be read</small>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+{% block content %}
+<script src="/static/u3.js" defer></script>
+<h1>Occasions</h1>
+{% if setup_link %}<p><a href="{{ setup_link[0] }}" class="pill" data-testid="occasions-setup-link">{{ setup_link[1] }}</a></p>{% endif %}
+<section aria-labelledby="occasions-new-heading">
+  <h2 id="occasions-new-heading">Plan an event</h2>
+  <form method="post" action="/occasions/parse" class="panel" data-busy="Reading the event details…" data-testid="occasions-parse-form">
+    {{ u3.counted_textarea("occasions", "description", "Describe the event", 2000, values.get("description"), errors, "Say what it is, when and where, and any dress code. For example: my cousin's garden wedding in Ithaca on June 6, cocktail attire.", required=True, rows=4) }}
+    {{ u3.ai_submit("Read event details", "occasions-parse-button", ai_enabled) }}
+  </form>
+</section>
+{% if upcoming or past %}
+{% if upcoming %}
+<section aria-labelledby="occasions-upcoming-heading">
+  <h2 id="occasions-upcoming-heading">Upcoming</h2>
+  {{ rows(upcoming, "upcoming") }}
+</section>
+{% endif %}
+{% if past %}
+<section aria-labelledby="occasions-past-heading">
+  <h2 id="occasions-past-heading">Past</h2>
+  {{ rows(past, "past") }}
+</section>
+{% endif %}
+{% else %}
+<p class="empty" data-testid="occasions-empty">No events yet. Describe one above to plan an outfit.</p>
+{% endif %}
+{% endblock %}
