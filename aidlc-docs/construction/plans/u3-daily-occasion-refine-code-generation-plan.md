@@ -192,7 +192,7 @@
   - `tests/live/test_u3_timing.py` and `tests/live/test_u3_scenarios.py`, with a synthetic closet and profile fixture, fixed weather and the recorded Nominatim response through `Overrides.http_transport`, and the real OpenAI client.
   - They print medians, token counts, item IDs and rule results, never prompt or response text.
   - Written and checked to be skipped without `RUN_LIVE_TESTS=1`; **not run in this step**.
-- [ ] **Step 19: Documentation**
+- [x] **Step 19: Documentation**
   - README:
     - U3 features;
     - an "External services" section (Open-Meteo, OpenStreetMap Nominatim);
