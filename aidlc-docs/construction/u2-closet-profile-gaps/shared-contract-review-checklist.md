@@ -44,7 +44,7 @@ For each file:
 
 ## Sign-off
 
-- [ ] May Wu (U2 owner): reviewed. Date: ______ Notes: ______
+- [x] May Wu (U2 owner): reviewed. Date: 2026-12-13 Notes: "No further concerns."
 - [x] Katherine Yang (U3 owner): reviewed. Date: 2026-12-13 Notes: none
 - [ ] Emma Dai (U4 owner): reviewed. Date: ______ Notes: ______
 

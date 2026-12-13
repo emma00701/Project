@@ -1861,3 +1861,11 @@ Don't mark U3 complete until I approve."
 **Context**: U2 shared-contract checklist and U3 shared-contract review (Parts A and B); U3 Code Generation Step 21
 
 ---
+
+## Shared-Contract Reviews - Sign-off: May Wu
+**Timestamp**: 2026-12-13T05:26:49Z
+**User Input**: "May Wu: I approve the U2 checklist, U3 Part A and U3 Part B. No further concerns."
+**AI Response**: "Ticked only May Wu's (U2 owner) boxes: U2 shared-contract checklist (date 2026-12-13), U3 shared-contract review Part A and Part B (approved 2026-12-13), each with the note 'No further concerns.' Emma Dai's boxes not changed. Statement typed in Katherine Yang's session, signed 'May Wu' in her own words."
+**Context**: U2 checklist (2 of 3 signed), U3 Part A (2 of 3), U3 Part B (2 of 3); U3 Code Generation Step 21
+
+---

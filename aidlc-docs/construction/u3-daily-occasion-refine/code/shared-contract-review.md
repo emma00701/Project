@@ -33,7 +33,7 @@ This checklist covers two review rounds:
 
 ### Part A sign-off
 
-- [ ] May Wu (U2 owner)
+- [x] May Wu (U2 owner): approved 2026-12-13. Notes: "No further concerns."
 - [ ] Emma Dai (U4 owner)
 - [x] Katherine Yang (U3 owner): approved 2026-12-13. Notes: none
 
@@ -50,6 +50,6 @@ Row B2 (`main.py`) was added in Code Generation Step 14 and completed in Step 15
 
 ### Part B sign-off
 
-- [ ] May Wu (U2 owner)
+- [x] May Wu (U2 owner): approved 2026-12-13. Notes: "No further concerns."
 - [ ] Emma Dai (U4 owner)
 - [x] Katherine Yang (U3 owner): approved 2026-12-13. Notes: none
