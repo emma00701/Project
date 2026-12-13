@@ -45,7 +45,7 @@ For each file:
 ## Sign-off
 
 - [ ] May Wu (U2 owner): reviewed. Date: ______ Notes: ______
-- [ ] Katherine Yang (U3 owner): reviewed. Date: ______ Notes: ______
+- [x] Katherine Yang (U3 owner): reviewed. Date: 2026-12-13 Notes: none
 - [ ] Emma Dai (U4 owner): reviewed. Date: ______ Notes: ______
 
 The review is complete when all three boxes are ticked by the reviewers themselves. Record each sign-off in `aidlc-docs/audit.md` with the reviewer's own words.
