@@ -160,7 +160,7 @@
 
 ### API and pages
 
-- [ ] **Step 14: JSON routes and tests** (US-3.1 to 3.6, 4.1, 4.2, 4.4, 8.2)
+- [x] **Step 14: JSON routes and tests** (US-3.1 to 3.6, 4.1, 4.2, 4.4, 8.2)
   - `api/routes/outfits.py`, `api/routes/occasions.py`.
   - Tests:
     - success and each error code;

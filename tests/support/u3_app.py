@@ -140,6 +140,18 @@ def make_u3_container(
         data_dir, llm=llm or FakeLLMClient(), clock=clock or FixedClock(),
         cities=network or U3Network(), **settings,
     )  # fmt: skip
+    seed_u3(container, closet=closet, profile=profile, accept_notice=accept_notice)
+    return container
+
+
+def seed_u3(
+    container: AppContainer,
+    *,
+    closet: list[tuple[str, dict[str, Any]]] | None = None,
+    profile: bool = True,
+    accept_notice: bool = True,
+) -> None:
+    """The seeded closet (IDs 1 to 10), Ithaca as the home city, and the notice accepted."""
     for _, changes in CLOSET if closet is None else closet:
         container.closet.add_manual(make_tags(**changes))
     if profile:
@@ -148,4 +160,3 @@ def make_u3_container(
         )
     if accept_notice:
         container.privacy.acknowledge()
-    return container

@@ -41,11 +41,12 @@ This checklist covers two review rounds:
 
 ## Part B: wiring on `u3-daily-occasion-refine` (Code Generation Step 11)
 
-The `main.py` row is added in Code Generation Step 14, when the U3 routes exist.
+Row B2 (`main.py`) was added in Code Generation Step 14 and completed in Step 15, when the page routes exist.
 
 | # | File | Change | Additive? | What to check |
 | --- | --- | --- | --- | --- |
 | B1 | `src/closetcast/container.py` | New `AppContainer` fields `knowledge`, `plan_store`, `places`, `daily`, `occasions` and `refinement`. The curated content is loaded with `load_knowledge()` when the container is built, so a bad file stops startup. A `PlanRepository` is created and registered with U2's `plans.add_usage` and `plans.add_needs`. One Nominatim `MinIntervalLimiter` (1 request a second) and a `PlaceLookup`. The tools `get_dress_code_guidance` and `lookup_place` are registered, and the four U3 use cases are added. | Yes. `engine`, `context_builder`, `deadline`, `profile` and `gaps` are now made as local variables before the `AppContainer(...)` call, so U3 can share the same objects. Their constructor arguments are unchanged. No U1 or U2 field, type or call was removed or renamed. | U2's gaps page and item deletion now see U3 plans through the registered usage and needs contracts (`has_plans`, `is_item_used`). The tool registry has two more tools; no U2 use case lists them. The U1 and U2 tests pass unchanged (881 passed, 2026-12-13). |
+| B2 | `src/closetcast/main.py` | New extension `add_daily_occasions`, added to `EXTENSIONS` after U2's. It mounts the U3 JSON routers (`/api/outfits/daily`, `/api/occasions`) and, from Step 15, the `/today` and `/occasions` page routers. The import of `api.routes` now lists `occasions` and `outfits`. | Yes. Startup order, middleware, error handlers and U2's extension are unchanged. U3 routes get U1's default 1 MB body limit; no route gets a larger one. | The `/today` and `/occasions` placeholders disappear because `add_placeholders` runs last and skips claimed paths; no placeholder code changed. Every U3 POST route is covered by U1's Origin check (tests in `tests/integration/test_u3_api.py`). |
 
 ### Part B sign-off
 
