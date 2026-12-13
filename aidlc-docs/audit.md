@@ -1830,3 +1830,26 @@ Do not modify May's or Emma's sign-offs."
 **Context**: CONSTRUCTION - U3 Code Generation Step 21; U3 shared-contract review
 
 ---
+
+## U3 Code Generation - Live Runs and Remaining Sign-offs Requested
+**Timestamp**: 2026-12-13T05:18:34Z
+**User Input**: "May and Emma are here. Please:
+
+1. Complete all three shared-contract reviews and have each person sign their own boxes.
+2. Run both U3 live test modules efficiently. Reuse fixtures, avoid duplicate calls, and don't rerun passed tests.
+3. Preserve all required test coverage and track API calls, tokens and costs.
+4. Record results in `live-results.md`.
+
+Don't mark U3 complete until I approve."
+**AI Response**: "Running tests/live/test_u3_timing.py and tests/live/test_u3_scenarios.py once each (Katherine Yang's go-ahead for about 50 to 95 OpenAI calls), with results written to a separate file so the Checkpoint 1 smoke results are not overwritten; nothing that passes is rerun. May Wu's and Emma Dai's boxes are not ticked from Katherine's message: each reviewer's own verdict, in their own words, is needed before their box is ticked. U3 is not marked complete."
+**Context**: CONSTRUCTION - U3 Code Generation Step 21 (live runs)
+
+---
+
+## U3 Code Generation - Live Runs Done
+**Timestamp**: 2026-12-13T05:20:46Z
+**User Input**: "(none; running the live modules per the request logged above)"
+**AI Response**: "Ran tests/live/test_u3_timing.py and tests/live/test_u3_scenarios.py once each; all 3 tests passed on the first run, nothing rerun, no code changed. Timing medians (5 runs): daily 2.70 s, refinement 3.50 s, parsing 1.39 s, occasion 1.93 s, all within U3-P1 targets. Weather with the real AI: 20 saved, 0 refused, 0 saved outfits breaking a weather rule (U3-Q1 part 2 met). 8 AI-judged scenarios recorded as facts only; pass or fail left to a teammate (U3-Q3). API use: 50 OpenAI calls, 88,864 tokens in, 7,881 out, estimated about $0.25 (gpt-6.2-sol rate unconfirmed by OpenAI's page; check the usage dashboard). Results in code/live-results.md without keys, prompts or response text."
+**Context**: CONSTRUCTION - U3 Code Generation Step 21 (live runs done; teammate verdicts and sign-offs pending)
+
+---
